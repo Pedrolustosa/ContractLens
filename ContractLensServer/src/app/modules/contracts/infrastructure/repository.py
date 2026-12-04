@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from typing import Literal, cast
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.contracts.domain.entities import (
@@ -12,7 +12,7 @@ from app.modules.contracts.domain.entities import (
     TextChunk,
 )
 from app.modules.contracts.infrastructure.models import ContractChunkModel, ContractModel
-from app.shared.database import SqlAlchemyUnitOfWork
+from app.shared.database import Base, SqlAlchemyUnitOfWork
 from app.shared.timestamps import ensure_utc
 
 
@@ -105,6 +105,24 @@ class SqlAlchemyContractRepository:
             .order_by(ContractChunkModel.page, ContractChunkModel.position)
         )
         return [_chunk_to_entity(model) for model in result]
+
+    async def delete_for_owner(self, contract_id: UUID, owner_id: UUID) -> bool:
+        analyses = Base.metadata.tables["analyses"]
+        result = await self._session.execute(
+            delete(ContractModel).where(
+                ContractModel.id == contract_id,
+                ContractModel.owner_id == owner_id,
+            )
+        )
+        deleted = (result.rowcount or 0) > 0
+        if deleted:
+            await self._session.execute(
+                delete(analyses).where(
+                    analyses.c.contract_id == contract_id,
+                    analyses.c.owner_id == owner_id,
+                )
+            )
+        return deleted
 
 
 class SqlAlchemyContractsUnitOfWork(SqlAlchemyUnitOfWork):

@@ -10,6 +10,7 @@ from app.modules.contracts.application.ports import (
     PdfTextExtractor,
 )
 from app.modules.contracts.application.use_cases import (
+    DeleteContract,
     GetContract,
     GetContractFile,
     ListContracts,
@@ -56,3 +57,10 @@ def get_contract_file_use_case(
     storage: FileStorage = Depends(get_storage),
 ) -> GetContractFile:
     return GetContractFile(uow, storage)
+
+
+def delete_contract_use_case(
+    uow: ContractsUnitOfWork = Depends(get_contracts_uow),
+    storage: FileStorage = Depends(get_storage),
+) -> DeleteContract:
+    return DeleteContract(uow, storage)

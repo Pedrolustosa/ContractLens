@@ -101,3 +101,18 @@ class GetContractFile:
         return ContractFile(
             filename=contract.filename, content=await self._storage.read(contract.storage_key)
         )
+
+
+class DeleteContract:
+    def __init__(self, uow: ContractsUnitOfWork, storage: FileStorage) -> None:
+        self._uow = uow
+        self._storage = storage
+
+    async def execute(self, contract_id: UUID, owner_id: UUID) -> None:
+        async with self._uow as uow:
+            contract = await uow.contracts.get_for_owner(contract_id, owner_id)
+            if contract is None:
+                raise ContractNotFoundError(contract_id)
+            await uow.contracts.delete_for_owner(contract_id, owner_id)
+            await uow.commit()
+        await self._storage.delete(contract.storage_key)

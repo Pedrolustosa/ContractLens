@@ -90,10 +90,13 @@
     "clauseSummary": "{{clauses}} clauses · {{highRisk}} high risk"
   },
   "contracts": {
+    "title": "Contracts",
+    "description": "Uploaded files and the latest analysis status.",
     "loadError": "Could not load contracts",
     "empty": "You have not uploaded any contracts yet.",
     "caption": "Uploaded contracts",
     "file": "File",
+    "fileMeta": "{{pages}} pages · {{size}}",
     "pages": "Pages",
     "size": "Size",
     "uploaded": "Uploaded",
@@ -101,7 +104,9 @@
     "actions": "Actions",
     "notAnalyzed": "Not analyzed yet",
     "viewAnalysis": "View analysis",
-    "analyze": "Analyze"
+    "analyze": "Analyze",
+    "delete": "Delete contract",
+    "deleteConfirm": "Do you really want to delete this contract? This action cannot be undone."
   },
   "upload": {
     "title": "Upload a contract for analysis",

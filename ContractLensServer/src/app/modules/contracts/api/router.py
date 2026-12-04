@@ -3,6 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Response, UploadFile, status
 
 from app.modules.contracts.api.dependencies import (
+    delete_contract_use_case,
     get_contract_file_use_case,
     get_contract_use_case,
     list_contracts_use_case,
@@ -10,6 +11,7 @@ from app.modules.contracts.api.dependencies import (
 )
 from app.modules.contracts.api.schemas import ContractOut
 from app.modules.contracts.application.use_cases import (
+    DeleteContract,
     GetContract,
     GetContractFile,
     ListContracts,
@@ -64,3 +66,13 @@ async def get_contract_file(
         media_type="application/pdf",
         headers={"Content-Disposition": f'inline; filename="{contract_id}.pdf"'},
     )
+
+
+@router.delete("/{contract_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_contract(
+    contract_id: UUID,
+    current: CurrentUser = Depends(get_current_user),
+    use_case: DeleteContract = Depends(delete_contract_use_case),
+) -> Response:
+    await use_case.execute(contract_id, current.id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
