@@ -14,7 +14,7 @@ import {
   useClauseFilter,
   type Clause,
 } from '@/features/analysis'
-import { contractFileUrl, useContract } from '@/features/contracts'
+import { useContract, useContractFile } from '@/features/contracts'
 import { getErrorMessage } from '@/shared/lib/errors'
 import { Alert } from '@/shared/ui/alert'
 import { linkButtonClassName } from '@/shared/ui/button-styles'
@@ -26,6 +26,7 @@ export function AnalysisPage() {
   const { analysisId } = useParams()
   const analysis = useAnalysis(analysisId)
   const contract = useContract(analysis.data?.contract_id)
+  const pdf = useContractFile(analysis.data?.contract_id)
 
   const [selected, setSelected] = useState<{ clauseId: string; page: number } | null>(null)
   const [browsedPage, setBrowsedPage] = useState(1)
@@ -99,13 +100,17 @@ export function AnalysisPage() {
           <Card>
             <CardHeader title={t('analysis.documentTitle')} />
             <CardBody>
-              <PdfViewer
-                fileUrl={contractFileUrl(data.contract_id)}
-                page={browsedPage}
-                onPageChange={setBrowsedPage}
-                highlights={toHighlights(clauses)}
-                selectedClauseId={selected?.clauseId ?? null}
-              />
+              {pdf.isLoading && <Spinner label={t('analysis.loadingPdf')} className="p-6" />}
+              {pdf.error && <Alert tone="error">{pdf.error}</Alert>}
+              {pdf.fileUrl && (
+                <PdfViewer
+                  fileUrl={pdf.fileUrl}
+                  page={browsedPage}
+                  onPageChange={setBrowsedPage}
+                  highlights={toHighlights(clauses)}
+                  selectedClauseId={selected?.clauseId ?? null}
+                />
+              )}
             </CardBody>
           </Card>
         </div>

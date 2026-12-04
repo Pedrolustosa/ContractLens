@@ -1,4 +1,5 @@
-import { api, apiUrl, unwrap } from '@/shared/lib/http'
+import { ApiError } from '@/shared/lib/errors'
+import { api, apiUrl, authHeaders, unwrap } from '@/shared/lib/http'
 
 import type { Contract } from '../types'
 
@@ -34,3 +35,9 @@ export async function uploadContract(file: File): Promise<Contract> {
 
 export const contractFileUrl = (contractId: string): string =>
   apiUrl(`/api/v1/contracts/${contractId}/file`)
+
+export async function fetchContractFile(contractId: string): Promise<Blob> {
+  const response = await fetch(contractFileUrl(contractId), { headers: authHeaders() })
+  if (!response.ok) throw await ApiError.fromResponse(response)
+  return response.blob()
+}

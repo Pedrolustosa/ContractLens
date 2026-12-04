@@ -27,9 +27,9 @@ class StartAnalysis:
         self._uow = uow
         self._text_reader = text_reader
 
-    async def execute(self, contract_id: UUID) -> Analysis:
-        await self._text_reader.ensure_exists(contract_id)
-        analysis = Analysis.create(contract_id)
+    async def execute(self, contract_id: UUID, owner_id: UUID) -> Analysis:
+        await self._text_reader.ensure_exists(contract_id, owner_id)
+        analysis = Analysis.create(contract_id, owner_id)
         async with self._uow as uow:
             await uow.analyses.add(analysis)
             await uow.commit()
@@ -84,7 +84,7 @@ class RunAnalysis:
             )
 
     async def _analyze(self, analysis: Analysis) -> None:
-        text = await self._text_reader.read(analysis.contract_id)
+        text = await self._text_reader.read(analysis.contract_id, analysis.owner_id)
         detection = await self._llm.detect_contract_type(build_sample(text.chunks))
         contract_type = detection.contract_type
         config = get_config(contract_type)
@@ -110,7 +110,7 @@ class FailInterruptedAnalyses:
     async def execute(self) -> int:
         count = 0
         async with self._uow_factory() as uow:
-            for analysis in await uow.analyses.list_all():
+            for analysis in await uow.analyses.list_interrupted():
                 if analysis.status in (JobStatus.PENDING, JobStatus.RUNNING):
                     analysis.fail("The analysis was interrupted by a server restart.")
                     await uow.analyses.save(analysis)
@@ -125,9 +125,9 @@ class GetAnalysis:
     def __init__(self, uow: AnalysisUnitOfWork) -> None:
         self._uow = uow
 
-    async def execute(self, analysis_id: UUID) -> Analysis:
+    async def execute(self, analysis_id: UUID, owner_id: UUID) -> Analysis:
         async with self._uow as uow:
-            analysis = await uow.analyses.get(analysis_id)
+            analysis = await uow.analyses.get_for_owner(analysis_id, owner_id)
         if analysis is None:
             raise AnalysisNotFoundError(analysis_id)
         return analysis
@@ -137,6 +137,6 @@ class ListAnalyses:
     def __init__(self, uow: AnalysisUnitOfWork) -> None:
         self._uow = uow
 
-    async def execute(self, contract_id: UUID | None = None) -> Sequence[Analysis]:
+    async def execute(self, owner_id: UUID, contract_id: UUID | None = None) -> Sequence[Analysis]:
         async with self._uow as uow:
-            return await uow.analyses.list_all(contract_id)
+            return await uow.analyses.list_by_owner(owner_id, contract_id)

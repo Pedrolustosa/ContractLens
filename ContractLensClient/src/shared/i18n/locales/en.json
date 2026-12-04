@@ -28,8 +28,18 @@
     "signIn": "Sign in",
     "signOut": "Sign out",
     "userMenu": "User menu",
-    "myProfile": "My profile",
-    "settings": "Settings"
+    "register": "Create account",
+    "createAccount": "Create account",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "loginTitle": "Sign in",
+    "loginDescription": "Access your contracts and analyses.",
+    "registerTitle": "Create your account",
+    "registerDescription": "Upload contracts and keep analyses private to your account.",
+    "sessionExpired": "Your session expired. Please sign in again."
   },
   "routes": {
     "dashboard": "Dashboard",
@@ -37,7 +47,9 @@
     "upload": "Upload contract",
     "analysis": "Contract analysis",
     "financing": "Financing",
-    "notFound": "Page not found"
+    "notFound": "Page not found",
+    "login": "Sign in",
+    "register": "Create account"
   },
   "common": {
     "loading": "Loading…",

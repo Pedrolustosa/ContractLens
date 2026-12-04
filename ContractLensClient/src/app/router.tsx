@@ -1,6 +1,8 @@
 import type { ComponentType } from 'react'
 import { createBrowserRouter, type RouteObject } from 'react-router-dom'
 
+import { RequireAuth } from '@/features/auth'
+
 import { AppLayout } from './layout/app-layout'
 import type { RouteHandle } from './layout/navbar'
 import { RouteError } from './route-error'
@@ -15,8 +17,22 @@ const page = (titleKey: RouteHandle['titleKey']): { handle: RouteHandle } => ({
 
 export const routes: RouteObject[] = [
   {
+    path: '/entrar',
+    ...page('routes.login'),
+    lazy: lazyPage(() => import('@/pages/login-page'), 'LoginPage'),
+  },
+  {
+    path: '/cadastrar',
+    ...page('routes.register'),
+    lazy: lazyPage(() => import('@/pages/register-page'), 'RegisterPage'),
+  },
+  {
     path: '/',
-    element: <AppLayout />,
+    element: (
+      <RequireAuth>
+        <AppLayout />
+      </RequireAuth>
+    ),
     children: [
       {
         errorElement: <RouteError />,

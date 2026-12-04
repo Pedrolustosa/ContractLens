@@ -12,9 +12,10 @@ ContractLens/
 │   ├── src/app/
 │   │   ├── main.py                # composition root (create_app)
 │   │   ├── config.py              # Settings (.env)
-│   │   ├── shared/                # errors, events, DB/UoW, logging, http
+│   │   ├── shared/                # errors, events, DB/UoW, logging, http, CurrentUser
 │   │   └── modules/
-│   │       ├── contracts/         # upload, PDF text/position extraction
+│   │       ├── auth/              # register/login, Argon2 + JWT access tokens
+│   │       ├── contracts/         # upload, PDF text/position extraction (per owner)
 │   │       ├── analysis/          # type, clauses, risk, summary (LLM as a port)
 │   │       └── financing/         # installment/CET recalculation, extra amortization
 │   │           └── {domain, application, infrastructure, api}
@@ -55,7 +56,8 @@ No Docker, queue, or external database: everything runs locally with uv and npm.
 ```
 
 - **Layers per module:** `api | infrastructure` → `application` → `domain`. Domain and application do not import FastAPI, SQLAlchemy, or SDKs; infrastructure implements the ports. import-linter enforces this (`uv run lint-imports`).
-- **Independent modules:** `analysis` reads text from `contracts` through an anti-corruption adapter (`contract_text_reader`) — the only two exceptions declared in import-linter. `financing` only uses analysis ids.
+- **Auth:** email/password (`POST /api/v1/auth/register`, `/login`, `/me`). Passwords hashed with Argon2; access tokens are JWT HS256 (`SECRET_KEY`, `ACCESS_TOKEN_EXPIRE_MINUTES`). Protected routes take `Authorization: Bearer`. Contracts, analyses, and financing are scoped by `owner_id` (cross-user access returns **404**).
+- **Independent modules:** `analysis` reads text from `contracts` through an anti-corruption adapter (`contract_text_reader`). `financing` checks analysis ownership via `AnalysisAccessPolicy` (declared import-linter exceptions).
 - **SQLite:** connections with `foreign_keys=ON`, `journal_mode=WAL`, and `busy_timeout`; Alembic migrations use `render_as_batch=True`.
 - **LLM as a port:** `LLMGateway` with real Anthropic and Bedrock adapters plus a deterministic `FakeLLMGateway` (default). Versioned prompts live in `analysis/infrastructure/prompts/v1`. LLM output is validated with Pydantic, with retries; final risk is the **max** of the model proposal and deterministic rules.
 - **Traceability:** each clause stores source `chunk_id`s (page + bbox). The client turns those into highlight rectangles on the PDF.
@@ -74,10 +76,14 @@ cd ContractLensServer
 uv sync                                    # install dependencies
 cp ../.env.example .env                    # config (LLM_PROVIDER=fake by default)
 uv run alembic upgrade head                # create/update SQLite at data/app.db
+uv run python scripts/seed_dev_user.py     # create local demo user (idempotent)
+# Set SECRET_KEY in .env for production (required). Local/test have a safe fallback.
 uv run uvicorn app.main:create_app --factory --reload --port 8000
 ```
 
 - API: http://localhost:8000 · health: `/health`
+- Auth UI (client): `/entrar` (sign in) and `/cadastrar` (register)
+- **Dev profile (after seed):** email `demo@contractlens.local` · password `Password1`
 - **Swagger (OpenAPI):** http://localhost:8000/docs · ReDoc: `/redoc` · schema: `/openapi.json`
 
 Other backend commands:
@@ -88,6 +94,7 @@ uv run ruff check . && uv run ruff format --check .
 uv run mypy                                # strict typing
 uv run lint-imports                        # layer and module boundaries
 uv run python scripts/export_openapi.py    # export OpenAPI for the client
+uv run python scripts/seed_dev_user.py     # seed demo@contractlens.local / Password1
 ```
 
 ### Frontend — `ContractLensClient/`
@@ -136,7 +143,7 @@ Cool slate neutrals + brand blue (`brand-600` `#2A4EE0` light / `#5D86FF` dark).
 
 - Analysis runs in the API process: a restart mid-job interrupts it (marked `failed` on boot).
 - SQLite allows one writer at a time (WAL + `busy_timeout` help); multi-process or heavy concurrent writes would need a new `DATABASE_URL` and migration review.
-- The `financing` module does not validate that the analysis exists and has no FK to it (module independence); the route is only useful for completed financing analyses.
 - PDF text extraction is synchronous on upload; only LLM analysis runs in the background.
 - No OCR: scanned PDFs are rejected by design.
-- The client `auth` module is a session placeholder (no real login in the MVP).
+- Access tokens are stored in the browser `localStorage` (XSS-sensitive); there is no refresh-token rotation.
+- Migration `0002_auth_and_owner` **deletes** pre-auth contracts/analyses so `owner_id` can be NOT NULL.

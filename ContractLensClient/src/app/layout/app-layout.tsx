@@ -1,16 +1,37 @@
 import { Scale } from 'lucide-react'
-import { Suspense } from 'react'
+import { Suspense, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useNavigate } from 'react-router-dom'
 
+import { useSession } from '@/features/auth'
 import { LanguageSelect } from '@/shared/i18n/language-select'
+import { setUnauthorizedHandler } from '@/shared/lib/http'
 import { Spinner } from '@/shared/ui/spinner'
 
+import { queryClient } from '../query-client'
 import { Navbar } from './navbar'
 import { Sidebar } from './sidebar'
 
 export function AppLayout() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const signOut = useSession((state) => state.signOut)
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      signOut()
+      queryClient.clear()
+      void navigate('/entrar', {
+        replace: true,
+        state: {
+          from: `${window.location.pathname}${window.location.search}`,
+          sessionExpired: true,
+        },
+      })
+    })
+    return () => setUnauthorizedHandler(null)
+  }, [navigate, signOut])
+
   return (
     <div className="flex h-full bg-surface text-fg">
       <a

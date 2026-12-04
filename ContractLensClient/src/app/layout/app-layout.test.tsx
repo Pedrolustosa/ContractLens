@@ -1,9 +1,10 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
 import type { RouteObject } from 'react-router-dom'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import { renderRoutes } from '@/test/render'
+import { seedSession } from '@/test/session'
 
 import { AppLayout } from './app-layout'
 
@@ -16,6 +17,10 @@ const layoutRoutes: RouteObject[] = [
 ]
 
 describe('AppLayout', () => {
+  beforeEach(() => {
+    seedSession()
+  })
+
   it('shows the fixed legal disclaimer and configured navigation items', async () => {
     renderRoutes(layoutRoutes, ['/'])
 

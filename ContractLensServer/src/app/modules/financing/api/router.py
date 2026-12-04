@@ -8,6 +8,7 @@ from app.modules.financing.api.dependencies import (
 )
 from app.modules.financing.api.schemas import FinancingInputsIn, FinancingOut
 from app.modules.financing.application.use_cases import CalculateFinancing, GetFinancing
+from app.shared.auth import CurrentUser, get_current_user
 
 router = APIRouter(prefix="/api/v1/analyses/{analysis_id}/financing", tags=["financing"])
 
@@ -16,13 +17,18 @@ router = APIRouter(prefix="/api/v1/analyses/{analysis_id}/financing", tags=["fin
 async def calculate_financing(
     analysis_id: UUID,
     body: FinancingInputsIn,
+    current: CurrentUser = Depends(get_current_user),
     use_case: CalculateFinancing = Depends(calculate_financing_use_case),
 ) -> FinancingOut:
-    return FinancingOut.from_outcome(await use_case.execute(analysis_id, body.to_domain()))
+    return FinancingOut.from_outcome(
+        await use_case.execute(analysis_id, current.id, body.to_domain())
+    )
 
 
 @router.get("", response_model=FinancingOut)
 async def get_financing(
-    analysis_id: UUID, use_case: GetFinancing = Depends(get_financing_use_case)
+    analysis_id: UUID,
+    current: CurrentUser = Depends(get_current_user),
+    use_case: GetFinancing = Depends(get_financing_use_case),
 ) -> FinancingOut:
-    return FinancingOut.from_outcome(await use_case.execute(analysis_id))
+    return FinancingOut.from_outcome(await use_case.execute(analysis_id, current.id))

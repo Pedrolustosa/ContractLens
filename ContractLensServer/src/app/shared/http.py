@@ -8,9 +8,11 @@ from app.shared.errors import (
     InvalidInputError,
     NotFoundError,
     PayloadTooLargeError,
+    UnauthorizedError,
 )
 
 _STATUS_BY_ERROR: tuple[tuple[type[DomainError], int], ...] = (
+    (UnauthorizedError, 401),
     (NotFoundError, 404),
     (InvalidInputError, 422),
     (ConflictError, 409),

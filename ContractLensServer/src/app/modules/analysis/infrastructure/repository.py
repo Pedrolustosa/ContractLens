@@ -124,6 +124,7 @@ def _to_entity(model: AnalysisModel) -> Analysis:
     return Analysis(
         id=model.id,
         contract_id=model.contract_id,
+        owner_id=model.owner_id,
         status=JobStatus(model.status),
         created_at=ensure_utc(model.created_at),
         updated_at=ensure_utc(model.updated_at),
@@ -138,6 +139,7 @@ def _to_entity(model: AnalysisModel) -> Analysis:
 
 def _apply(model: AnalysisModel, analysis: Analysis) -> None:
     model.contract_id = analysis.contract_id
+    model.owner_id = analysis.owner_id
     model.status = analysis.status.value
     model.contract_type = analysis.contract_type.value if analysis.contract_type else None
     model.summary = analysis.summary
@@ -169,11 +171,35 @@ class SqlAlchemyAnalysisRepository:
         model = await self._session.get(AnalysisModel, analysis_id)
         return _to_entity(model) if model else None
 
-    async def list_all(self, contract_id: UUID | None = None) -> Sequence[Analysis]:
-        statement = select(AnalysisModel).order_by(AnalysisModel.created_at.desc())
+    async def get_for_owner(self, analysis_id: UUID, owner_id: UUID) -> Analysis | None:
+        result = await self._session.scalars(
+            select(AnalysisModel).where(
+                AnalysisModel.id == analysis_id,
+                AnalysisModel.owner_id == owner_id,
+            )
+        )
+        model = result.first()
+        return _to_entity(model) if model else None
+
+    async def list_by_owner(
+        self, owner_id: UUID, contract_id: UUID | None = None
+    ) -> Sequence[Analysis]:
+        statement = (
+            select(AnalysisModel)
+            .where(AnalysisModel.owner_id == owner_id)
+            .order_by(AnalysisModel.created_at.desc())
+        )
         if contract_id is not None:
             statement = statement.where(AnalysisModel.contract_id == contract_id)
         return [_to_entity(model) for model in await self._session.scalars(statement)]
+
+    async def list_interrupted(self) -> Sequence[Analysis]:
+        result = await self._session.scalars(
+            select(AnalysisModel).where(
+                AnalysisModel.status.in_([JobStatus.PENDING.value, JobStatus.RUNNING.value])
+            )
+        )
+        return [_to_entity(model) for model in result]
 
 
 class SqlAlchemyAnalysisUnitOfWork(SqlAlchemyUnitOfWork):

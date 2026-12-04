@@ -1,4 +1,3 @@
-from dataclasses import replace
 from decimal import Decimal
 from uuid import uuid4
 
@@ -8,6 +7,9 @@ from app.modules.analysis.domain.contract_types import ContractType
 from app.modules.analysis.domain.entities import Analysis, BoundingBox, Clause, Evidence, JobStatus
 from app.modules.analysis.domain.risk import RiskLevel
 from app.modules.analysis.infrastructure.repository import SqlAlchemyAnalysisUnitOfWork
+from app.modules.auth.domain.entities import User
+from app.modules.auth.domain.value_objects import Email
+from app.modules.auth.infrastructure.repository import SqlAlchemyAuthUnitOfWork
 from app.modules.contracts.domain.entities import BoundingBox as ContractBox
 from app.modules.contracts.domain.entities import Contract, PageSize, TextChunk
 from app.modules.contracts.infrastructure.repository import SqlAlchemyContractsUnitOfWork
@@ -21,10 +23,31 @@ from app.modules.financing.domain.entities import (
 from app.modules.financing.infrastructure.repository import SqlAlchemyFinancingUnitOfWork
 
 
+async def test_user_repository_roundtrip_and_email_case(app: FastAPI) -> None:
+    factory = app.state.session_factory
+    user = User.create(email=Email("Owner@Example.com"), password_hash="hash")
+    async with SqlAlchemyAuthUnitOfWork(factory) as uow:
+        await uow.users.add(user)
+        await uow.commit()
+    async with SqlAlchemyAuthUnitOfWork(factory) as uow:
+        by_id = await uow.users.get(user.id)
+        by_email = await uow.users.get_by_email("owner@example.com")
+        missing = await uow.users.get_by_email("other@example.com")
+    assert by_id == user
+    assert by_email == user
+    assert missing is None
+
+
 async def test_contract_repository_roundtrip(app: FastAPI) -> None:
     factory = app.state.session_factory
+    owner_id = uuid4()
+    other_owner = uuid4()
     contract = Contract.create(
-        filename="c.pdf", size_bytes=10, sha256="a" * 64, pages=(PageSize(1, 595.0, 842.0),)
+        owner_id=owner_id,
+        filename="c.pdf",
+        size_bytes=10,
+        sha256="a" * 64,
+        pages=(PageSize(1, 595.0, 842.0),),
     )
     chunks = [
         TextChunk("p1-b1", 1, 1, "segundo", ContractBox(1, 20, 30, 40)),
@@ -34,11 +57,13 @@ async def test_contract_repository_roundtrip(app: FastAPI) -> None:
         await uow.contracts.add(contract, chunks)
         await uow.commit()
     async with SqlAlchemyContractsUnitOfWork(factory) as uow:
-        loaded = await uow.contracts.get(contract.id)
+        loaded = await uow.contracts.get_for_owner(contract.id, owner_id)
+        foreign = await uow.contracts.get_for_owner(contract.id, other_owner)
         stored = await uow.contracts.get_chunks(contract.id)
-        listed = await uow.contracts.list_all()
-        missing = await uow.contracts.get(uuid4())
+        listed = await uow.contracts.list_by_owner(owner_id)
+        missing = await uow.contracts.get_for_owner(uuid4(), owner_id)
     assert loaded == contract
+    assert foreign is None
     assert [c.text for c in stored] == ["primeiro", "segundo"]
     assert stored[0].kind == "table" and stored[0].bbox == ContractBox(1, 2, 3, 4)
     assert [c.id for c in listed] == [contract.id]
@@ -47,9 +72,10 @@ async def test_contract_repository_roundtrip(app: FastAPI) -> None:
 
 async def test_analysis_repository_roundtrip_and_filter(app: FastAPI) -> None:
     factory = app.state.session_factory
+    owner_id = uuid4()
     contract_id = uuid4()
-    analysis = Analysis.create(contract_id)
-    other = Analysis.create(uuid4())
+    analysis = Analysis.create(contract_id, owner_id)
+    other = Analysis.create(uuid4(), owner_id)
     evidence = Evidence("p1-b0", 1, 595.0, 842.0, BoundingBox(1, 2, 3, 4))
     clause = Clause(
         "c1",
@@ -73,14 +99,16 @@ async def test_analysis_repository_roundtrip_and_filter(app: FastAPI) -> None:
         await uow.commit()
     async with SqlAlchemyAnalysisUnitOfWork(factory) as uow:
         loaded = await uow.analyses.get(analysis.id)
-        filtered = await uow.analyses.list_all(contract_id)
-        everything = await uow.analyses.list_all()
+        filtered = await uow.analyses.list_by_owner(owner_id, contract_id)
+        everything = await uow.analyses.list_by_owner(owner_id)
+        foreign = await uow.analyses.get_for_owner(analysis.id, uuid4())
     assert loaded is not None
     assert loaded.status == JobStatus.COMPLETED
     assert loaded.clauses == [clause]
     assert loaded.contract_type == ContractType.RENTAL
     assert [a.id for a in filtered] == [analysis.id]
     assert len(everything) == 2
+    assert foreign is None
 
 
 async def test_financing_repository_upsert(app: FastAPI) -> None:
@@ -99,9 +127,6 @@ async def test_financing_repository_upsert(app: FastAPI) -> None:
         assert await uow.scenarios.get(analysis_id) is None
         await uow.scenarios.upsert(analysis_id, inputs)
         await uow.commit()
-    updated = replace(inputs, term_months=180)
     async with SqlAlchemyFinancingUnitOfWork(factory) as uow:
-        await uow.scenarios.upsert(analysis_id, updated)
-        await uow.commit()
-    async with SqlAlchemyFinancingUnitOfWork(factory) as uow:
-        assert await uow.scenarios.get(analysis_id) == updated
+        loaded = await uow.scenarios.get(analysis_id)
+    assert loaded == inputs

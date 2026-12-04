@@ -183,7 +183,7 @@ def build_run(store: dict, chunks=RENTAL_TEXT, bus: EventBus | None = None) -> R
 
 async def test_run_analysis_completes_publishes_event_and_splits_long_contracts() -> None:
     store: dict = {}
-    analysis = Analysis.create(uuid4())
+    analysis = Analysis.create(uuid4(), uuid4())
     store[analysis.id] = analysis
     events: list[AnalysisCompleted] = []
     bus = EventBus()
@@ -206,7 +206,7 @@ async def test_run_analysis_completes_publishes_event_and_splits_long_contracts(
 
 async def test_run_analysis_fails_with_clear_message_for_unknown_type() -> None:
     store: dict = {}
-    analysis = Analysis.create(uuid4())
+    analysis = Analysis.create(uuid4(), uuid4())
     store[analysis.id] = analysis
     await build_run(store, chunks=[chunk("p1-b0", "receita de bolo de cenoura")]).execute(
         analysis.id
@@ -219,20 +219,23 @@ async def test_start_analysis_creates_pending_analysis() -> None:
     store: dict = {}
     use_case = StartAnalysis(InMemoryAnalysisUnitOfWork(store), StaticTextReader([]))
     contract_id = uuid4()
-    analysis = await use_case.execute(contract_id)
+    owner_id = uuid4()
+    analysis = await use_case.execute(contract_id, owner_id)
     assert analysis.status == JobStatus.PENDING
     assert store[analysis.id].contract_id == contract_id
+    assert store[analysis.id].owner_id == owner_id
 
 
 async def test_start_analysis_requires_existing_contract() -> None:
     use_case = StartAnalysis(InMemoryAnalysisUnitOfWork({}), StaticTextReader([], exists=False))
     with pytest.raises(ContractNotFoundError):
-        await use_case.execute(uuid4())
+        await use_case.execute(uuid4(), uuid4())
 
 
 async def test_interrupted_analyses_are_failed_on_startup() -> None:
     store: dict = {}
-    running, pending, done = (Analysis.create(uuid4()) for _ in range(3))
+    owner_id = uuid4()
+    running, pending, done = (Analysis.create(uuid4(), owner_id) for _ in range(3))
     running.mark_running()
     done.status = JobStatus.COMPLETED
     for analysis in (running, pending, done):

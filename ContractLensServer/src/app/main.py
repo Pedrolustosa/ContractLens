@@ -7,18 +7,28 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import Settings, get_settings
 from app.modules.analysis.api.router import router as analysis_router
-from app.modules.analysis.application.use_cases import FailInterruptedAnalyses, RunAnalysis
+from app.modules.analysis.application.use_cases import (
+    FailInterruptedAnalyses,
+    GetAnalysis,
+    RunAnalysis,
+)
 from app.modules.analysis.domain.events import AnalysisCompleted
 from app.modules.analysis.infrastructure.contract_text_reader import ContractsModuleTextReader
 from app.modules.analysis.infrastructure.event_handlers import log_analysis_completed
 from app.modules.analysis.infrastructure.llm_factory import build_llm_gateway
 from app.modules.analysis.infrastructure.repository import SqlAlchemyAnalysisUnitOfWork
+from app.modules.auth.api.router import router as auth_router
+from app.modules.auth.application.use_cases import GetCurrentUser
+from app.modules.auth.infrastructure.jwt_tokens import build_access_token_service
+from app.modules.auth.infrastructure.password_hasher import build_password_hasher
+from app.modules.auth.infrastructure.repository import SqlAlchemyAuthUnitOfWork
 from app.modules.contracts.api.router import router as contracts_router
 from app.modules.contracts.application.use_cases import GetContractText
 from app.modules.contracts.infrastructure.pdf_extractor import PdfPlumberTextExtractor
 from app.modules.contracts.infrastructure.repository import SqlAlchemyContractsUnitOfWork
 from app.modules.contracts.infrastructure.storage import LocalFileStorage
 from app.modules.financing.api.router import router as financing_router
+from app.modules.financing.infrastructure.analysis_access import AnalysisModuleAccessPolicy
 from app.modules.financing.infrastructure.repository import SqlAlchemyFinancingUnitOfWork
 from app.shared.database import build_engine, build_session_factory
 from app.shared.events import EventBus
@@ -35,6 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     event_bus.subscribe(AnalysisCompleted, log_analysis_completed)
     contracts_uow_factory = partial(SqlAlchemyContractsUnitOfWork, session_factory)
     analysis_uow_factory = partial(SqlAlchemyAnalysisUnitOfWork, session_factory)
+    auth_uow_factory = partial(SqlAlchemyAuthUnitOfWork, session_factory)
     text_reader = ContractsModuleTextReader(lambda: GetContractText(contracts_uow_factory()))
     run_analysis = RunAnalysis(
         uow_factory=analysis_uow_factory,
@@ -42,6 +53,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         llm=build_llm_gateway(settings),
         event_bus=event_bus,
         part_max_chars=settings.analysis_part_max_chars,
+    )
+    password_hasher = build_password_hasher()
+    access_token_service = build_access_token_service(
+        secret_key=settings.resolved_secret_key,
+        expire_minutes=settings.access_token_expire_minutes,
     )
 
     @asynccontextmanager
@@ -71,13 +87,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.contracts_uow_factory = contracts_uow_factory
     app.state.analysis_uow_factory = analysis_uow_factory
     app.state.financing_uow_factory = partial(SqlAlchemyFinancingUnitOfWork, session_factory)
+    app.state.auth_uow_factory = auth_uow_factory
+    app.state.password_hasher = password_hasher
+    app.state.access_token_service = access_token_service
+    app.state.get_current_user_factory = lambda: GetCurrentUser(auth_uow_factory())
     app.state.contract_text_reader = text_reader
+    app.state.analysis_access_policy = AnalysisModuleAccessPolicy(
+        lambda: GetAnalysis(analysis_uow_factory())
+    )
     app.state.run_analysis = run_analysis
 
     @app.get("/health", tags=["health"])
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    app.include_router(auth_router)
     app.include_router(contracts_router)
     app.include_router(analysis_router)
     app.include_router(financing_router)

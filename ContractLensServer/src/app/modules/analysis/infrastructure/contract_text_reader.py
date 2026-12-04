@@ -11,11 +11,11 @@ class ContractsModuleTextReader:
     def __init__(self, use_case_factory: Callable[[], GetContractText]) -> None:
         self._use_case_factory = use_case_factory
 
-    async def ensure_exists(self, contract_id: UUID) -> None:
-        await self._use_case_factory().execute(contract_id)
+    async def ensure_exists(self, contract_id: UUID, owner_id: UUID) -> None:
+        await self._use_case_factory().execute(contract_id, owner_id)
 
-    async def read(self, contract_id: UUID) -> ContractTextSnapshot:
-        text: ContractText = await self._use_case_factory().execute(contract_id)
+    async def read(self, contract_id: UUID, owner_id: UUID) -> ContractTextSnapshot:
+        text: ContractText = await self._use_case_factory().execute(contract_id, owner_id)
         sizes = {page.page: page for page in text.contract.pages}
         return ContractTextSnapshot(
             chunks=tuple(

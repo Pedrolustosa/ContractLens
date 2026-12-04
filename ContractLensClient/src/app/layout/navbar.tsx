@@ -1,8 +1,8 @@
-import { LogOut, Menu, Moon, PanelLeft, Settings, Sun, UserRound } from 'lucide-react'
+import { LogOut, Menu, Moon, PanelLeft, Sun } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useMatches } from 'react-router-dom'
+import { useMatches, useNavigate } from 'react-router-dom'
 
-import { UserAvatar, useSession } from '@/features/auth'
+import { UserAvatar, useSession, useSignOut } from '@/features/auth'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { LanguageSelect } from '@/shared/i18n/language-select'
 import { Button } from '@/shared/ui/button'
@@ -25,6 +25,8 @@ export interface RouteHandle {
     | 'routes.analysis'
     | 'routes.financing'
     | 'routes.notFound'
+    | 'routes.login'
+    | 'routes.register'
 }
 
 function usePageTitle(): string {
@@ -56,17 +58,12 @@ function ThemeToggle() {
 
 function UserMenu() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const user = useSession((state) => state.user)
-  const signOut = useSession((state) => state.signOut)
-  const signInAsDefault = useSession((state) => state.signInAsDefault)
+  const signOut = useSignOut()
 
-  if (!user) {
-    return (
-      <Button size="sm" onClick={signInAsDefault}>
-        {t('auth.signIn')}
-      </Button>
-    )
-  }
+  if (!user) return null
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -75,19 +72,18 @@ function UserMenu() {
           aria-label={t('auth.userMenu')}
           className="cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         >
-          <UserAvatar name={user.name} />
+          <UserAvatar name={user.email} />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuLabel>{user.email}</DropdownMenuLabel>
-        <DropdownMenuItem disabled>
-          <UserRound className="size-4" aria-hidden /> {t('auth.myProfile')}
-        </DropdownMenuItem>
-        <DropdownMenuItem disabled>
-          <Settings className="size-4" aria-hidden /> {t('auth.settings')}
-        </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={signOut}>
+        <DropdownMenuItem
+          onSelect={() => {
+            signOut()
+            void navigate('/entrar', { replace: true })
+          }}
+        >
           <LogOut className="size-4" aria-hidden /> {t('auth.signOut')}
         </DropdownMenuItem>
       </DropdownMenuContent>

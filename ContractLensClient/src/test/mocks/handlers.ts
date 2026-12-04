@@ -9,6 +9,11 @@ const url = (path: string) => `${env.apiBaseUrl}${path}`
 export const handlers = [
   http.get(url('/api/v1/contracts'), () => HttpResponse.json([makeContract()])),
   http.get(url('/api/v1/contracts/:id'), () => HttpResponse.json(makeContract())),
+  http.get(url('/api/v1/contracts/:id/file'), () =>
+    HttpResponse.arrayBuffer(new TextEncoder().encode('%PDF-1.4 mock').buffer, {
+      headers: { 'Content-Type': 'application/pdf' },
+    }),
+  ),
   http.post(url('/api/v1/contracts'), () => HttpResponse.json(makeContract(), { status: 201 })),
   http.get(url('/api/v1/analyses'), () =>
     HttpResponse.json([

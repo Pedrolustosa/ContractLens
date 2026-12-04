@@ -65,6 +65,7 @@ class FinancingFigure:
 class Analysis:
     id: UUID
     contract_id: UUID
+    owner_id: UUID
     status: JobStatus
     created_at: datetime
     updated_at: datetime
@@ -76,11 +77,12 @@ class Analysis:
     error: str | None = None
 
     @classmethod
-    def create(cls, contract_id: UUID) -> Analysis:
+    def create(cls, contract_id: UUID, owner_id: UUID) -> Analysis:
         now = utcnow()
         return cls(
             id=uuid4(),
             contract_id=contract_id,
+            owner_id=owner_id,
             status=JobStatus.PENDING,
             created_at=now,
             updated_at=now,

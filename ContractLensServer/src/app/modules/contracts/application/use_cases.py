@@ -32,7 +32,7 @@ class UploadContract:
         self._extractor = extractor
         self._max_upload_bytes = max_upload_bytes
 
-    async def execute(self, *, filename: str, content: bytes) -> Contract:
+    async def execute(self, *, owner_id: UUID, filename: str, content: bytes) -> Contract:
         if len(content) > self._max_upload_bytes:
             limit_mb = self._max_upload_bytes // (1024 * 1024)
             raise FileTooLargeError(f"The file exceeds the {limit_mb} MB limit.")
@@ -41,6 +41,7 @@ class UploadContract:
         document = await asyncio.to_thread(self._extractor.extract, content)
         ensure_selectable_text(list(document.chunks))
         contract = Contract.create(
+            owner_id=owner_id,
             filename=filename,
             size_bytes=len(content),
             sha256=hashlib.sha256(content).hexdigest(),
@@ -57,18 +58,18 @@ class ListContracts:
     def __init__(self, uow: ContractsUnitOfWork) -> None:
         self._uow = uow
 
-    async def execute(self) -> Sequence[Contract]:
+    async def execute(self, owner_id: UUID) -> Sequence[Contract]:
         async with self._uow as uow:
-            return await uow.contracts.list_all()
+            return await uow.contracts.list_by_owner(owner_id)
 
 
 class GetContract:
     def __init__(self, uow: ContractsUnitOfWork) -> None:
         self._uow = uow
 
-    async def execute(self, contract_id: UUID) -> Contract:
+    async def execute(self, contract_id: UUID, owner_id: UUID) -> Contract:
         async with self._uow as uow:
-            contract = await uow.contracts.get(contract_id)
+            contract = await uow.contracts.get_for_owner(contract_id, owner_id)
         if contract is None:
             raise ContractNotFoundError(contract_id)
         return contract
@@ -78,9 +79,9 @@ class GetContractText:
     def __init__(self, uow: ContractsUnitOfWork) -> None:
         self._uow = uow
 
-    async def execute(self, contract_id: UUID) -> ContractText:
+    async def execute(self, contract_id: UUID, owner_id: UUID) -> ContractText:
         async with self._uow as uow:
-            contract = await uow.contracts.get(contract_id)
+            contract = await uow.contracts.get_for_owner(contract_id, owner_id)
             if contract is None:
                 raise ContractNotFoundError(contract_id)
             chunks = await uow.contracts.get_chunks(contract_id)
@@ -92,9 +93,9 @@ class GetContractFile:
         self._uow = uow
         self._storage = storage
 
-    async def execute(self, contract_id: UUID) -> ContractFile:
+    async def execute(self, contract_id: UUID, owner_id: UUID) -> ContractFile:
         async with self._uow as uow:
-            contract = await uow.contracts.get(contract_id)
+            contract = await uow.contracts.get_for_owner(contract_id, owner_id)
         if contract is None:
             raise ContractNotFoundError(contract_id)
         return ContractFile(
