@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Document, Page, pdfjs } from 'react-pdf'
 import 'react-pdf/dist/Page/TextLayer.css'
@@ -41,7 +41,12 @@ export function PdfViewer({
   const { t } = useTranslation()
   const [numPages, setNumPages] = useState(0)
   const [containerWidth, containerRef] = useContainerWidth()
-  const pageHighlights = highlights.filter((highlight) => highlight.page === page)
+  const safePage = numPages > 0 ? Math.min(Math.max(page, 1), numPages) : Math.max(page, 1)
+  const pageHighlights = highlights.filter((highlight) => highlight.page === safePage)
+
+  useEffect(() => {
+    if (numPages > 0 && page !== safePage) onPageChange(safePage)
+  }, [numPages, page, safePage, onPageChange])
 
   return (
     <div className="flex flex-col gap-3">
@@ -50,20 +55,20 @@ export function PdfViewer({
           variant="secondary"
           size="sm"
           aria-label={t('analysis.prevPage')}
-          disabled={page <= 1}
-          onClick={() => onPageChange(page - 1)}
+          disabled={safePage <= 1}
+          onClick={() => onPageChange(safePage - 1)}
         >
           <ChevronLeft className="size-4" aria-hidden />
         </Button>
         <p className="text-sm text-fg-muted" aria-live="polite">
-          {t('analysis.pageOf', { page, total: numPages || '…' })}
+          {t('analysis.pageOf', { page: safePage, total: numPages || '…' })}
         </p>
         <Button
           variant="secondary"
           size="sm"
           aria-label={t('analysis.nextPage')}
-          disabled={numPages === 0 || page >= numPages}
-          onClick={() => onPageChange(page + 1)}
+          disabled={numPages === 0 || safePage >= numPages}
+          onClick={() => onPageChange(safePage + 1)}
         >
           <ChevronRight className="size-4" aria-hidden />
         </Button>
@@ -81,7 +86,7 @@ export function PdfViewer({
         >
           <div className="relative mx-auto w-fit shadow">
             <Page
-              pageNumber={page}
+              pageNumber={safePage}
               width={Math.max(containerWidth - 16, 240)}
               renderAnnotationLayer={false}
             />
