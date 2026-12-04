@@ -43,10 +43,11 @@ export function PdfViewer({
   const [containerWidth, containerRef] = useContainerWidth()
   const safePage = numPages > 0 ? Math.min(Math.max(page, 1), numPages) : Math.max(page, 1)
   const pageHighlights = highlights.filter((highlight) => highlight.page === safePage)
+  const pageWidth = Math.max((containerWidth || 640) - 16, 240)
 
   useEffect(() => {
-    if (numPages > 0 && page !== safePage) onPageChange(safePage)
-  }, [numPages, page, safePage, onPageChange])
+    if (numPages > 0 && page > numPages) onPageChange(numPages)
+  }, [numPages, page, onPageChange])
 
   return (
     <div className="flex flex-col gap-3">
@@ -80,14 +81,16 @@ export function PdfViewer({
       >
         <Document
           file={fileUrl}
-          onLoadSuccess={({ numPages: total }) => setNumPages(total)}
           loading={<Spinner label={t('analysis.loadingPdf')} className="p-6" />}
           error={<Alert tone="error">{t('analysis.pdfError')}</Alert>}
+          onLoadSuccess={({ numPages: total }) => {
+            setNumPages((current) => (current === total ? current : total))
+          }}
         >
           <div className="relative mx-auto w-fit shadow">
             <Page
               pageNumber={safePage}
-              width={Math.max(containerWidth - 16, 240)}
+              width={pageWidth}
               renderAnnotationLayer={false}
             />
             {pageHighlights.map((highlight) => {

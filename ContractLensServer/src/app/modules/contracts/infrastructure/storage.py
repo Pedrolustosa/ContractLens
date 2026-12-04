@@ -17,3 +17,8 @@ class LocalFileStorage:
 
     async def read(self, key: str) -> bytes:
         return await asyncio.to_thread(self._path(key).read_bytes)
+
+    async def delete(self, key: str) -> None:
+        path = self._path(key)
+        if await asyncio.to_thread(path.exists):
+            await asyncio.to_thread(path.unlink)

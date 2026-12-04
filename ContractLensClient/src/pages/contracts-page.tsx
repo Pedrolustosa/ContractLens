@@ -1,4 +1,4 @@
-import { FileText } from 'lucide-react'
+import { FileText, Upload } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
@@ -8,11 +8,11 @@ import {
   useAnalyses,
   type AnalysisSummary,
 } from '@/features/analysis'
-import { ContractTable, useContracts } from '@/features/contracts'
+import { ContractTable, useContracts, useDeleteContract } from '@/features/contracts'
 import { getErrorMessage } from '@/shared/lib/errors'
 import { Alert } from '@/shared/ui/alert'
 import { linkButtonClassName } from '@/shared/ui/button-styles'
-import { Card } from '@/shared/ui/card'
+import { Card, CardHeader } from '@/shared/ui/card'
 import { EmptyState } from '@/shared/ui/empty-state'
 import { Skeleton } from '@/shared/ui/skeleton'
 
@@ -30,6 +30,7 @@ export function ContractsPage() {
   const { t } = useTranslation()
   const contracts = useContracts()
   const analyses = useAnalyses()
+  const removeContract = useDeleteContract()
 
   if (contracts.isPending || analyses.isPending) {
     return (
@@ -51,6 +52,16 @@ export function ContractsPage() {
   return (
     <div className="mx-auto max-w-5xl">
       <Card>
+        <CardHeader
+          title={t('contracts.title')}
+          description={t('contracts.description')}
+          action={
+            <Link to="/upload" className={linkButtonClassName('primary', 'sm')}>
+              <Upload className="size-4" aria-hidden />
+              {t('nav.upload')}
+            </Link>
+          }
+        />
         {contracts.data.length === 0 ? (
           <EmptyState
             icon={FileText}
@@ -71,6 +82,9 @@ export function ContractsPage() {
               <ContractAnalysisAction
                 contractId={contract.id}
                 latest={latestByContract.get(contract.id)}
+                onDelete={(id) => removeContract.mutate(id)}
+                isDeleting={removeContract.isPending}
+                deleteError={removeContract.isError ? getErrorMessage(removeContract.error) : null}
               />
             )}
           />

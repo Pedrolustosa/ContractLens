@@ -41,3 +41,11 @@ export async function fetchContractFile(contractId: string): Promise<Blob> {
   if (!response.ok) throw await ApiError.fromResponse(response)
   return response.blob()
 }
+
+export async function deleteContract(contractId: string): Promise<void> {
+  const response = await fetch(apiUrl(`/api/v1/contracts/${contractId}`), {
+    method: 'DELETE',
+    headers: authHeaders(),
+  })
+  if (!response.ok) throw await ApiError.fromResponse(response)
+}

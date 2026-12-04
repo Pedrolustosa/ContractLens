@@ -1,6 +1,6 @@
 export { contractFileUrl } from './api/contracts.api'
 export { useContractFile } from './hooks/use-contract-file'
-export { useContract, useContracts, useCreateContract } from './api/queries'
+export { useContract, useContracts, useCreateContract, useDeleteContract } from './api/queries'
 export { ContractTable } from './components/contract-table'
 export { UploadDropzone } from './components/upload-dropzone'
 export { pdfFileSchema, validatePdfFile } from './schemas/upload.schema'

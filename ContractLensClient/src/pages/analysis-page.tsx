@@ -1,5 +1,5 @@
 import { Calculator } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 
@@ -28,15 +28,17 @@ export function AnalysisPage() {
   const contract = useContract(analysis.data?.contract_id)
   const pdf = useContractFile(analysis.data?.contract_id)
 
-  const [selected, setSelected] = useState<{ clauseId: string; page: number } | null>(null)
-  const [browsedPage, setBrowsedPage] = useState(1)
+  const [selected, setSelected] = useState<{ analysisId: string; clauseId: string; page: number } | null>(
+    null,
+  )
+  const [browsedPageState, setBrowsedPageState] = useState<{ analysisId: string; page: number } | null>(
+    null,
+  )
   const clauses = analysis.data?.clauses ?? []
   const { filter, setFilter, counts, visible } = useClauseFilter(clauses)
-
-  useEffect(() => {
-    setSelected(null)
-    setBrowsedPage(1)
-  }, [analysisId])
+  const currentAnalysisId = analysisId ?? ''
+  const selectedClauseId = selected?.analysisId === currentAnalysisId ? selected.clauseId : null
+  const browsedPage = browsedPageState?.analysisId === currentAnalysisId ? browsedPageState.page : 1
 
   if (analysis.isPending) return <Spinner label={t('analysis.loading')} />
   if (analysis.isError) {
@@ -52,8 +54,8 @@ export function AnalysisPage() {
 
   const handleSelect = (clause: Clause) => {
     const page = clause.evidences[0]?.page ?? browsedPage
-    setSelected({ clauseId: clause.id, page })
-    setBrowsedPage(page)
+    setSelected({ analysisId: currentAnalysisId, clauseId: clause.id, page })
+    setBrowsedPageState({ analysisId: currentAnalysisId, page })
   }
 
   return (
@@ -93,7 +95,7 @@ export function AnalysisPage() {
                 clauses={visible}
                 filter={filter}
                 counts={counts}
-                selectedId={selected?.clauseId ?? null}
+                selectedId={selectedClauseId}
                 onFilterChange={setFilter}
                 onSelect={handleSelect}
               />
@@ -109,12 +111,12 @@ export function AnalysisPage() {
               {pdf.error && <Alert tone="error">{pdf.error}</Alert>}
               {pdf.fileUrl && (
                 <PdfViewer
-                  key={analysis.data?.contract_id ?? pdf.fileUrl}
+                  key={data.contract_id}
                   fileUrl={pdf.fileUrl}
                   page={browsedPage}
-                  onPageChange={setBrowsedPage}
+                  onPageChange={(page) => setBrowsedPageState({ analysisId: currentAnalysisId, page })}
                   highlights={toHighlights(clauses)}
-                  selectedClauseId={selected?.clauseId ?? null}
+                  selectedClauseId={selectedClauseId}
                 />
               )}
             </CardBody>

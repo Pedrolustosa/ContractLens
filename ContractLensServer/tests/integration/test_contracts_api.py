@@ -106,3 +106,28 @@ async def test_users_are_isolated(
     assert (
         await client.get(f"/api/v1/contracts/{created['id']}/file", headers=other_headers)
     ).status_code == 404
+
+
+async def test_delete_contract_removes_contract_and_related_analysis(
+    client: httpx.AsyncClient, auth_headers: dict[str, str]
+) -> None:
+    created = (await upload(client, make_pdf(FINANCING_PAGES), auth_headers)).json()
+    analysis = await client.post(
+        f"/api/v1/contracts/{created['id']}/analyses",
+        headers=auth_headers,
+    )
+    assert analysis.status_code == 202
+
+    deleted = await client.delete(f"/api/v1/contracts/{created['id']}", headers=auth_headers)
+    assert deleted.status_code == 204
+
+    listed = await client.get("/api/v1/contracts", headers=auth_headers)
+    assert listed.status_code == 200
+    assert listed.json() == []
+
+    missing_contract = await client.get(f"/api/v1/contracts/{created['id']}", headers=auth_headers)
+    assert missing_contract.status_code == 404
+
+    analyses = await client.get("/api/v1/analyses", headers=auth_headers)
+    assert analyses.status_code == 200
+    assert all(item["contract_id"] != created["id"] for item in analyses.json())

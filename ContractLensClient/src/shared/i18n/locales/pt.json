@@ -90,10 +90,13 @@
     "clauseSummary": "{{clauses}} cláusulas · {{highRisk}} alto risco"
   },
   "contracts": {
+    "title": "Contratos",
+    "description": "Arquivos enviados e o status da análise mais recente.",
     "loadError": "Não foi possível carregar os contratos",
     "empty": "Você ainda não enviou nenhum contrato.",
     "caption": "Contratos enviados",
     "file": "Arquivo",
+    "fileMeta": "{{pages}} páginas · {{size}}",
     "pages": "Páginas",
     "size": "Tamanho",
     "uploaded": "Enviado",
@@ -101,7 +104,9 @@
     "actions": "Ações",
     "notAnalyzed": "Ainda não analisado",
     "viewAnalysis": "Ver análise",
-    "analyze": "Analisar"
+    "analyze": "Analisar",
+    "delete": "Excluir contrato",
+    "deleteConfirm": "Deseja realmente excluir este contrato? Esta ação não pode ser desfeita."
   },
   "upload": {
     "title": "Envie um contrato para análise",
