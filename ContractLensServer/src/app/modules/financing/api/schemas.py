@@ -44,10 +44,7 @@ class FinancingInputsIn(BaseModel):
             monthly_fee=self.monthly_fee,
             upfront_fees=self.upfront_fees,
             extra_amortizations=tuple(
-                
-                    ExtraAmortization(month=e.month, amount=e.amount)
-                    for e in self.extra_amortizations
-                
+                ExtraAmortization(month=e.month, amount=e.amount) for e in self.extra_amortizations
             ),
             declared=DeclaredValues(
                 installment=self.declared_installment,
