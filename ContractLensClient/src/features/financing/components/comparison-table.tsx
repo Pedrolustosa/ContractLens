@@ -39,8 +39,8 @@ export function ComparisonTable({ items }: { items: ComparisonItem[] }) {
         }
       />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[32rem] text-left text-sm">
-          <thead className="border-b border-border-subtle text-xs text-fg-muted uppercase">
+        <table className="w-full min-w-128 text-left text-sm">
+          <thead className="border-b border-border text-xs tracking-wide text-fg-muted uppercase">
             <tr>
               <th scope="col" className="px-4 py-3 font-medium">
                 {t('financing.item')}
@@ -59,15 +59,21 @@ export function ComparisonTable({ items }: { items: ComparisonItem[] }) {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border-subtle">
+          <tbody className="divide-y divide-border">
             {items.map((item) => (
               <tr key={item.key}>
                 <th scope="row" className="px-4 py-3 font-medium">
                   {itemLabel(t, item)}
                 </th>
-                <td className="px-4 py-3 tabular-nums">{formatValue(item, item.declared)}</td>
-                <td className="px-4 py-3 tabular-nums">{formatValue(item, item.calculated)}</td>
-                <td className="px-4 py-3 tabular-nums">{formatValue(item, item.difference)}</td>
+                <td className="px-4 py-3 text-right tabular-nums">
+                  {formatValue(item, item.declared)}
+                </td>
+                <td className="px-4 py-3 text-right tabular-nums">
+                  {formatValue(item, item.calculated)}
+                </td>
+                <td className="px-4 py-3 text-right tabular-nums">
+                  {formatValue(item, item.difference)}
+                </td>
                 <td className="px-4 py-3">
                   <Verdict item={item} />
                 </td>

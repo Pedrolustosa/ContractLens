@@ -7,9 +7,9 @@ import type { Financing } from '../types'
 
 function Metric({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <Card className="p-4">
+    <Card variant="kpi" className="p-4">
       <p className="text-xs text-fg-muted">{label}</p>
-      <p className="mt-1 text-xl font-semibold">{value}</p>
+      <p className="mt-1 text-xl font-semibold tabular-nums tracking-tight">{value}</p>
       {hint && <p className="mt-1 text-xs text-fg-muted">{hint}</p>}
     </Card>
   )
@@ -43,7 +43,10 @@ export function SummaryCards({ financing }: { financing: Financing }) {
       />
       <Metric label={t('financing.totalInterest')} value={formatCurrency(scenario.total_interest)} />
       {hasExtras && (
-        <Card className="border-emerald-300 bg-emerald-50 p-4 sm:col-span-2 xl:col-span-4 dark:border-emerald-900 dark:bg-emerald-950/40">
+        <Card
+          variant="emphasis"
+          className="border-success-soft-border bg-success-soft p-4 text-success-soft-fg sm:col-span-2 xl:col-span-4"
+        >
           <p className="text-sm font-medium">
             {t('financing.extrasEffect', {
               interest: formatCurrency(financing.interest_saved),

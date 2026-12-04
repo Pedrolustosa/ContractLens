@@ -41,18 +41,22 @@ export function UploadDropzone({ onFile, disabled = false, error }: UploadDropzo
       <div
         {...dropProps}
         className={cn(
-          'flex flex-col items-center gap-3 rounded-card border-2 border-dashed p-10 text-center transition-colors',
-          isDragging ? 'border-brand-500 bg-brand-50 dark:bg-brand-950' : 'border-border-subtle',
+          'flex flex-col items-center gap-3 rounded-card border-2 border-dashed p-10 text-center transition-colors duration-150',
+          isDragging
+            ? 'border-brand bg-brand-50 dark:bg-brand-950/40'
+            : 'border-border bg-surface-muted/40',
           disabled && 'opacity-60',
         )}
       >
-        <FileUp className="size-10 text-brand-600" aria-hidden />
+        <span className="inline-flex size-12 items-center justify-center rounded-xl bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-200">
+          <FileUp className="size-6" aria-hidden />
+        </span>
         <p className="font-medium">{t('upload.drag')}</p>
         <p className="text-sm text-fg-muted">{t('upload.orChoose', { maxMb: MAX_UPLOAD_MB })}</p>
         <label
           htmlFor={inputId}
           className={cn(
-            'inline-flex h-10 cursor-pointer items-center rounded-lg bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-500',
+            'inline-flex h-10 min-h-10 cursor-pointer items-center rounded-lg bg-brand px-4 text-sm font-medium text-brand-fg transition-colors duration-150 hover:bg-brand-700 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring dark:hover:bg-brand-400',
             disabled && 'pointer-events-none opacity-50',
           )}
         >

@@ -27,7 +27,7 @@ function SourceTrace({ figures, keys }: { figures: SourceFigure[]; keys: string[
   const found = figures.filter((figure) => keys.includes(figure.key))
   if (found.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed border-border-subtle p-3 text-xs text-fg-muted">
+      <p className="rounded-lg border border-dashed border-border p-3 text-xs text-fg-muted">
         {t('financing.missingFigure')}
       </p>
     )
@@ -50,7 +50,7 @@ function SourceTrace({ figures, keys }: { figures: SourceFigure[]; keys: string[
 
 function Row({ children, trace }: { children: React.ReactNode; trace: React.ReactNode }) {
   return (
-    <div className="grid gap-4 border-b border-border-subtle p-4 last:border-b-0 md:grid-cols-2">
+    <div className="grid gap-4 border-b border-border p-4 last:border-b-0 md:grid-cols-2">
       <div className="flex flex-col gap-3">{children}</div>
       {trace}
     </div>
@@ -203,7 +203,7 @@ function FiguresConfirmationFormInner({
             </div>
           ))}
         </div>
-        <div className="flex flex-col gap-3 border-t border-border-subtle p-4">
+        <div className="flex flex-col gap-3 border-t border-border p-4">
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="mt-0.5 size-4" {...typedRegister('confirmed')} />
             <span>{t('financing.confirmCheckbox')}</span>

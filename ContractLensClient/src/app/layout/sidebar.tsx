@@ -12,11 +12,13 @@ import { navigationItems, type NavItem } from './navigation.config'
 
 function Brand({ collapsed }: { collapsed: boolean }) {
   return (
-    <div className="flex h-navbar items-center gap-3 border-b border-border-subtle px-5">
-      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white">
+    <div className="flex h-navbar items-center gap-3 border-b border-border px-4">
+      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-fg shadow-xs">
         <Search className="size-5" aria-hidden />
       </span>
-      {!collapsed && <span className="text-lg font-semibold tracking-tight">{APP_NAME}</span>}
+      {!collapsed && (
+        <span className="text-lg font-semibold tracking-tight text-fg">{APP_NAME}</span>
+      )}
     </div>
   )
 }
@@ -45,10 +47,10 @@ function SidebarLink({
         title={collapsed ? label : undefined}
         className={({ isActive }) =>
           cn(
-            'flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors',
+            'flex h-11 min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-150',
             collapsed && 'justify-center px-0',
             isActive
-              ? 'bg-brand-600 text-white'
+              ? 'bg-brand text-brand-fg shadow-xs'
               : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
           )
         }
@@ -95,7 +97,7 @@ export function Sidebar() {
         data-testid="sidebar"
         data-collapsed={collapsed}
         className={cn(
-          'hidden shrink-0 flex-col border-r border-border-subtle bg-surface-raised transition-[width] duration-200 lg:flex',
+          'hidden shrink-0 flex-col border-r border-border bg-surface-raised transition-[width] duration-200 lg:flex',
           collapsed ? 'w-sidebar-collapsed' : 'w-sidebar',
         )}
       >
@@ -104,10 +106,10 @@ export function Sidebar() {
 
       <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50 lg:hidden" />
+          <Dialog.Overlay className="fixed inset-0 z-40 bg-fg/40 backdrop-blur-[1px] lg:hidden" />
           <Dialog.Content
             aria-describedby={undefined}
-            className="fixed inset-y-0 left-0 z-50 flex w-sidebar max-w-[85vw] flex-col bg-surface-raised shadow-xl lg:hidden"
+            className="fixed inset-y-0 left-0 z-50 flex w-sidebar max-w-[85vw] flex-col bg-surface-raised shadow-md lg:hidden"
           >
             <Dialog.Title className="sr-only">{t('nav.menu')}</Dialog.Title>
             <SidebarContent collapsed={false} onNavigate={() => setMobileOpen(false)} />

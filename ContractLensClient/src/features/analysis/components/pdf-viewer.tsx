@@ -18,9 +18,9 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 ).toString()
 
 const HIGHLIGHT_STYLES: Record<RiskLevel, string> = {
-  high: 'border-red-500 bg-red-500',
-  medium: 'border-amber-500 bg-amber-500',
-  low: 'border-emerald-500 bg-emerald-500',
+  high: 'border-danger-500 bg-danger-500',
+  medium: 'border-warning-500 bg-warning-500',
+  low: 'border-success-500 bg-success-500',
 }
 
 interface PdfViewerProps {
@@ -71,7 +71,7 @@ export function PdfViewer({
 
       <div
         ref={containerRef}
-        className="overflow-auto rounded-lg border border-border-subtle bg-surface-muted p-2"
+        className="overflow-auto rounded-lg border border-border bg-surface-muted p-2"
       >
         <Document
           file={fileUrl}

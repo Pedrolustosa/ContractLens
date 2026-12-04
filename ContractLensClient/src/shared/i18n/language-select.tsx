@@ -13,7 +13,7 @@ export function LanguageSelect({ className }: { className?: string }) {
   return (
     <label
       className={cn(
-        'inline-flex h-9 items-center gap-2 rounded-lg border border-border-subtle bg-surface-muted px-2 text-sm',
+        'inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-surface-raised px-2.5 text-sm shadow-xs',
         className,
       )}
     >

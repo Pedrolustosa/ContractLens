@@ -17,7 +17,8 @@ import {
 import { contractFileUrl, useContract } from '@/features/contracts'
 import { getErrorMessage } from '@/shared/lib/errors'
 import { Alert } from '@/shared/ui/alert'
-import { Card, CardHeader } from '@/shared/ui/card'
+import { linkButtonClassName } from '@/shared/ui/button-styles'
+import { Card, CardBody, CardHeader } from '@/shared/ui/card'
 import { Spinner } from '@/shared/ui/spinner'
 
 export function AnalysisPage() {
@@ -53,33 +54,35 @@ export function AnalysisPage() {
     <div className="mx-auto flex max-w-7xl flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="truncate text-xl font-semibold">
+          <h2 className="truncate text-xl font-semibold tracking-tight">
             {contract.data?.filename ?? t('common.contract')}
           </h2>
           <p className="mt-1 flex items-center gap-2 text-sm text-fg-muted">
             <StatusBadge status={data.status} />{' '}
-            {t('analysis.clausesIdentified', { count: data.clauses.length })}
+            <span className="tabular-nums">
+              {t('analysis.clausesIdentified', { count: data.clauses.length })}
+            </span>
           </p>
         </div>
         {data.contract_type === 'financing' && (
           <Link
             to={`/analyses/${data.id}/financing`}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700"
+            className={linkButtonClassName('primary', 'md')}
           >
             <Calculator className="size-4" aria-hidden /> {t('analysis.confirmFigures')}
           </Link>
         )}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-5">
           <SummaryPanel analysis={data} />
           <Card>
             <CardHeader
               title={t('analysis.clausesTitle')}
               description={t('analysis.clausesDescription')}
             />
-            <div className="p-4">
+            <CardBody>
               <ClauseList
                 clauses={visible}
                 filter={filter}
@@ -88,14 +91,14 @@ export function AnalysisPage() {
                 onFilterChange={setFilter}
                 onSelect={handleSelect}
               />
-            </div>
+            </CardBody>
           </Card>
         </div>
 
-        <div className="min-w-0 lg:sticky lg:top-0 lg:self-start">
+        <div className="min-w-0 lg:sticky lg:top-0 lg:col-span-7 lg:self-start">
           <Card>
             <CardHeader title={t('analysis.documentTitle')} />
-            <div className="p-4">
+            <CardBody>
               <PdfViewer
                 fileUrl={contractFileUrl(data.contract_id)}
                 page={browsedPage}
@@ -103,7 +106,7 @@ export function AnalysisPage() {
                 highlights={toHighlights(clauses)}
                 selectedClauseId={selected?.clauseId ?? null}
               />
-            </div>
+            </CardBody>
           </Card>
         </div>
       </div>
