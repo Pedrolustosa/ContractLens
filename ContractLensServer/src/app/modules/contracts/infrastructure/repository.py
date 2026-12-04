@@ -7,7 +7,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.contracts.domain.entities import (
     BoundingBox,
-    ChunkKind,
     Contract,
     PageSize,
     TextChunk,
@@ -20,6 +19,7 @@ from app.shared.timestamps import ensure_utc
 def _to_entity(model: ContractModel) -> Contract:
     return Contract(
         id=model.id,
+        owner_id=model.owner_id,
         filename=model.filename,
         storage_key=model.storage_key,
         size_bytes=model.size_bytes,
@@ -51,6 +51,7 @@ class SqlAlchemyContractRepository:
         self._session.add(
             ContractModel(
                 id=contract.id,
+                owner_id=contract.owner_id,
                 filename=contract.filename,
                 storage_key=contract.storage_key,
                 size_bytes=contract.size_bytes,
@@ -79,13 +80,21 @@ class SqlAlchemyContractRepository:
             for chunk in chunks
         )
 
-    async def get(self, contract_id: UUID) -> Contract | None:
-        model = await self._session.get(ContractModel, contract_id)
+    async def get_for_owner(self, contract_id: UUID, owner_id: UUID) -> Contract | None:
+        result = await self._session.scalars(
+            select(ContractModel).where(
+                ContractModel.id == contract_id,
+                ContractModel.owner_id == owner_id,
+            )
+        )
+        model = result.first()
         return _to_entity(model) if model else None
 
-    async def list_all(self) -> Sequence[Contract]:
+    async def list_by_owner(self, owner_id: UUID) -> Sequence[Contract]:
         result = await self._session.scalars(
-            select(ContractModel).order_by(ContractModel.created_at.desc())
+            select(ContractModel)
+            .where(ContractModel.owner_id == owner_id)
+            .order_by(ContractModel.created_at.desc())
         )
         return [_to_entity(model) for model in result]
 
@@ -103,6 +112,3 @@ class SqlAlchemyContractsUnitOfWork(SqlAlchemyUnitOfWork):
 
     def _init_repositories(self) -> None:
         self.contracts = SqlAlchemyContractRepository(self.session)
-
-
-__all__ = ["ChunkKind", "SqlAlchemyContractRepository", "SqlAlchemyContractsUnitOfWork"]

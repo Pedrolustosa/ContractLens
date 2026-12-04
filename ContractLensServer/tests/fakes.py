@@ -4,7 +4,7 @@ from typing import Self
 from uuid import UUID
 
 from app.modules.analysis.application.dtos import ChunkRef, ContractTextSnapshot
-from app.modules.analysis.domain.entities import Analysis
+from app.modules.analysis.domain.entities import Analysis, JobStatus
 from app.modules.contracts.domain.errors import ContractNotFoundError
 
 
@@ -21,8 +21,25 @@ class InMemoryAnalysisRepository:
     async def get(self, analysis_id: UUID) -> Analysis | None:
         return self._store.get(analysis_id)
 
-    async def list_all(self, contract_id: UUID | None = None) -> Sequence[Analysis]:
-        return [a for a in self._store.values() if contract_id in (None, a.contract_id)]
+    async def get_for_owner(self, analysis_id: UUID, owner_id: UUID) -> Analysis | None:
+        analysis = self._store.get(analysis_id)
+        if analysis is None or analysis.owner_id != owner_id:
+            return None
+        return analysis
+
+    async def list_by_owner(
+        self, owner_id: UUID, contract_id: UUID | None = None
+    ) -> Sequence[Analysis]:
+        return [
+            a
+            for a in self._store.values()
+            if a.owner_id == owner_id and contract_id in (None, a.contract_id)
+        ]
+
+    async def list_interrupted(self) -> Sequence[Analysis]:
+        return [
+            a for a in self._store.values() if a.status in (JobStatus.PENDING, JobStatus.RUNNING)
+        ]
 
 
 class InMemoryAnalysisUnitOfWork:
@@ -50,10 +67,10 @@ class StaticTextReader:
         self._chunks = tuple(chunks)
         self._exists = exists
 
-    async def ensure_exists(self, contract_id: UUID) -> None:
+    async def ensure_exists(self, contract_id: UUID, owner_id: UUID) -> None:
         if not self._exists:
             raise ContractNotFoundError(contract_id)
 
-    async def read(self, contract_id: UUID) -> ContractTextSnapshot:
-        await self.ensure_exists(contract_id)
+    async def read(self, contract_id: UUID, owner_id: UUID) -> ContractTextSnapshot:
+        await self.ensure_exists(contract_id, owner_id)
         return ContractTextSnapshot(chunks=self._chunks)

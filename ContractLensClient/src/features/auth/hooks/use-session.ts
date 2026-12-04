@@ -4,30 +4,31 @@ import { persist } from 'zustand/middleware'
 import { persistedSessionSchema } from '../schemas/session.schema'
 import type { SessionUser } from '../types'
 
-export const DEFAULT_USER: SessionUser = {
-  name: 'ContractLens User',
-  email: 'user@contractlens.local',
-  permissions: ['*'],
-}
-
 interface SessionState {
   user: SessionUser | null
   token: string | null
+  expiresAt: number | null
+  signIn: (input: { token: string; expiresIn: number; user: SessionUser }) => void
   signOut: () => void
-  signInAsDefault: () => void
 }
 
 export const useSession = create<SessionState>()(
   persist(
     (set) => ({
-      user: DEFAULT_USER,
+      user: null,
       token: null,
-      signOut: () => set({ user: null, token: null }),
-      signInAsDefault: () => set({ user: DEFAULT_USER }),
+      expiresAt: null,
+      signIn: ({ token, expiresIn, user }) =>
+        set({
+          token,
+          user,
+          expiresAt: Date.now() + expiresIn * 1000,
+        }),
+      signOut: () => set({ user: null, token: null, expiresAt: null }),
     }),
     {
       name: 'contractlens-session',
-      partialize: ({ user, token }) => ({ user, token }),
+      partialize: ({ user, token, expiresAt }) => ({ user, token, expiresAt }),
       merge: (persisted, current) => {
         const parsed = persistedSessionSchema.safeParse(persisted)
         return parsed.success ? { ...current, ...parsed.data } : current
@@ -36,8 +37,11 @@ export const useSession = create<SessionState>()(
   ),
 )
 
+export function useIsAuthenticated(): boolean {
+  return Boolean(useSession((state) => state.token && state.user))
+}
+
 export function useCan(permission?: string): boolean {
-  const permissions = useSession((state) => state.user?.permissions)
-  if (!permission) return true
-  return Boolean(permissions && (permissions.includes('*') || permissions.includes(permission)))
+  void permission
+  return useIsAuthenticated()
 }

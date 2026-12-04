@@ -5,7 +5,7 @@ from uuid import UUID
 import pandas as pd
 
 from app.modules.financing.application.dtos import FinancingOutcome, YearSummary
-from app.modules.financing.application.ports import FinancingUnitOfWork
+from app.modules.financing.application.ports import AnalysisAccessPolicy, FinancingUnitOfWork
 from app.modules.financing.domain.calculations import calculate
 from app.modules.financing.domain.entities import FinancingInputs, ScheduleRow
 from app.modules.financing.domain.errors import FinancingNotFoundError
@@ -49,10 +49,14 @@ def _outcome(inputs: FinancingInputs) -> FinancingOutcome:
 
 
 class CalculateFinancing:
-    def __init__(self, uow: FinancingUnitOfWork) -> None:
+    def __init__(self, uow: FinancingUnitOfWork, access: AnalysisAccessPolicy) -> None:
         self._uow = uow
+        self._access = access
 
-    async def execute(self, analysis_id: UUID, inputs: FinancingInputs) -> FinancingOutcome:
+    async def execute(
+        self, analysis_id: UUID, owner_id: UUID, inputs: FinancingInputs
+    ) -> FinancingOutcome:
+        await self._access.ensure_accessible_financing(analysis_id, owner_id)
         outcome = _outcome(inputs)
         async with self._uow as uow:
             await uow.scenarios.upsert(analysis_id, inputs)
@@ -61,10 +65,12 @@ class CalculateFinancing:
 
 
 class GetFinancing:
-    def __init__(self, uow: FinancingUnitOfWork) -> None:
+    def __init__(self, uow: FinancingUnitOfWork, access: AnalysisAccessPolicy) -> None:
         self._uow = uow
+        self._access = access
 
-    async def execute(self, analysis_id: UUID) -> FinancingOutcome:
+    async def execute(self, analysis_id: UUID, owner_id: UUID) -> FinancingOutcome:
+        await self._access.ensure_accessible_financing(analysis_id, owner_id)
         async with self._uow as uow:
             inputs = await uow.scenarios.get(analysis_id)
         if inputs is None:

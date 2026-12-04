@@ -12,6 +12,7 @@ class AnalysisModel(Base):
     __tablename__ = "analyses"
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
     contract_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    owner_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
     status: Mapped[str] = mapped_column(String(16), index=True)
     contract_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
     summary: Mapped[str | None] = mapped_column(Text, nullable=True)

@@ -25,3 +25,7 @@ class PayloadTooLargeError(DomainError):
 
 class ExternalServiceError(DomainError):
     code = "external_service_error"
+
+
+class UnauthorizedError(DomainError):
+    code = "unauthorized"

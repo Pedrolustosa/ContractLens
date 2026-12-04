@@ -38,6 +38,7 @@ class TextChunk:
 @dataclass(frozen=True, slots=True)
 class Contract:
     id: UUID
+    owner_id: UUID
     filename: str
     storage_key: str
     size_bytes: int
@@ -48,13 +49,20 @@ class Contract:
 
     @classmethod
     def create(
-        cls, *, filename: str, size_bytes: int, sha256: str, pages: tuple[PageSize, ...]
+        cls,
+        *,
+        owner_id: UUID,
+        filename: str,
+        size_bytes: int,
+        sha256: str,
+        pages: tuple[PageSize, ...],
     ) -> Contract:
         if not filename.lower().endswith(".pdf"):
             raise InvalidPdfError("Please upload a PDF file.")
         contract_id = uuid4()
         return cls(
             id=contract_id,
+            owner_id=owner_id,
             filename=filename,
             storage_key=f"{contract_id}.pdf",
             size_bytes=size_bytes,

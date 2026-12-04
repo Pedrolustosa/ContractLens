@@ -11,6 +11,10 @@ class FinancingScenarioRepository(Protocol):
     async def upsert(self, analysis_id: UUID, inputs: FinancingInputs) -> None: ...
 
 
+class AnalysisAccessPolicy(Protocol):
+    async def ensure_accessible_financing(self, analysis_id: UUID, owner_id: UUID) -> None: ...
+
+
 class FinancingUnitOfWork(Protocol):
     @property
     def scenarios(self) -> FinancingScenarioRepository: ...

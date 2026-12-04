@@ -12,6 +12,11 @@ export function createQueryClient(): QueryClient {
           !(error instanceof ApiError && error.status >= 400 && error.status < 500) &&
           failureCount < 2,
       },
+      mutations: {
+        throwOnError: false,
+      },
     },
   })
 }
+
+export const queryClient = createQueryClient()

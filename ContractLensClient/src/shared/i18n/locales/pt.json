@@ -28,8 +28,18 @@
     "signIn": "Entrar",
     "signOut": "Sair",
     "userMenu": "Menu do usuário",
-    "myProfile": "Meu perfil",
-    "settings": "Configurações"
+    "register": "Criar conta",
+    "createAccount": "Criar conta",
+    "email": "E-mail",
+    "password": "Senha",
+    "confirmPassword": "Confirmar senha",
+    "noAccount": "Não tem uma conta?",
+    "hasAccount": "Já tem uma conta?",
+    "loginTitle": "Entrar",
+    "loginDescription": "Acesse seus contratos e análises.",
+    "registerTitle": "Criar sua conta",
+    "registerDescription": "Envie contratos e mantenha as análises privadas na sua conta.",
+    "sessionExpired": "Sua sessão expirou. Entre novamente."
   },
   "routes": {
     "dashboard": "Painel",
@@ -37,7 +47,9 @@
     "upload": "Enviar contrato",
     "analysis": "Análise do contrato",
     "financing": "Financiamento",
-    "notFound": "Página não encontrada"
+    "notFound": "Página não encontrada",
+    "login": "Entrar",
+    "register": "Criar conta"
   },
   "common": {
     "loading": "Carregando…",

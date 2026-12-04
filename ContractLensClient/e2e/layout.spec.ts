@@ -1,13 +1,69 @@
 import { expect, test, type Page } from '@playwright/test'
 
 async function mockApi(page: Page) {
-  await page.route('**/api/v1/**', (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
-  )
+  await page.route('**/api/v1/**', async (route) => {
+    const url = route.request().url()
+    if (url.includes('/api/v1/auth/login')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          access_token: 'e2e-token',
+          token_type: 'bearer',
+          expires_in: 3600,
+          user: {
+            id: '11111111-1111-1111-1111-111111111111',
+            email: 'user@example.com',
+            created_at: '2026-01-01T00:00:00Z',
+          },
+        }),
+      })
+    }
+    if (url.includes('/api/v1/auth/register')) {
+      return route.fulfill({
+        status: 201,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          id: '11111111-1111-1111-1111-111111111111',
+          email: 'user@example.com',
+          created_at: '2026-01-01T00:00:00Z',
+        }),
+      })
+    }
+    if (url.includes('/api/v1/auth/me')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          id: '11111111-1111-1111-1111-111111111111',
+          email: 'user@example.com',
+          created_at: '2026-01-01T00:00:00Z',
+        }),
+      })
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+  })
+}
+
+async function seedAuth(page: Page) {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'contractlens-session',
+      JSON.stringify({
+        state: {
+          token: 'e2e-token',
+          expiresAt: Date.now() + 60 * 60 * 1000,
+          user: { id: '11111111-1111-1111-1111-111111111111', email: 'user@example.com' },
+        },
+        version: 0,
+      }),
+    )
+  })
 }
 
 test.beforeEach(async ({ page }) => {
   await mockApi(page)
+  await seedAuth(page)
   await page.goto('/')
 })
 

@@ -3,24 +3,30 @@ import httpx
 from tests.factories import FINANCING_PAGES, RENTAL_PAGES, UNSUPPORTED_PAGES, make_pdf
 
 
-async def analyze(client: httpx.AsyncClient, pages: list[list[str]]) -> dict:
+async def analyze(
+    client: httpx.AsyncClient, pages: list[list[str]], headers: dict[str, str]
+) -> dict:
     contract = (
         await client.post(
-            "/api/v1/contracts", files={"file": ("c.pdf", make_pdf(pages), "application/pdf")}
+            "/api/v1/contracts",
+            files={"file": ("c.pdf", make_pdf(pages), "application/pdf")},
+            headers=headers,
         )
     ).json()
-    started = await client.post(f"/api/v1/contracts/{contract['id']}/analyses")
+    started = await client.post(f"/api/v1/contracts/{contract['id']}/analyses", headers=headers)
     assert started.status_code == 202
     assert started.json()["status"] == "pending"
-    return (await client.get(f"/api/v1/analyses/{started.json()['id']}")).json()
+    return (await client.get(f"/api/v1/analyses/{started.json()['id']}", headers=headers)).json()
 
 
 async def test_health(client: httpx.AsyncClient) -> None:
     assert (await client.get("/health")).json() == {"status": "ok"}
 
 
-async def test_financing_contract_flow_with_traceable_findings(client: httpx.AsyncClient) -> None:
-    analysis = await analyze(client, FINANCING_PAGES)
+async def test_financing_contract_flow_with_traceable_findings(
+    client: httpx.AsyncClient, auth_headers: dict[str, str]
+) -> None:
+    analysis = await analyze(client, FINANCING_PAGES, auth_headers)
     assert analysis["status"] == "completed"
     assert analysis["contract_type"] == "financing"
     assert analysis["contract_type_label"] == "Financing"
@@ -52,15 +58,21 @@ async def test_financing_contract_flow_with_traceable_findings(client: httpx.Asy
     assert figures["cet_annual"]["value"] == "10.35"
     assert "R$ 300.000,00" in figures["principal"]["quote"]
     listed = (
-        await client.get("/api/v1/analyses", params={"contract_id": analysis["contract_id"]})
+        await client.get(
+            "/api/v1/analyses",
+            params={"contract_id": analysis["contract_id"]},
+            headers=auth_headers,
+        )
     ).json()
     assert listed[0]["id"] == analysis["id"] and listed[0]["high_risk_count"] >= 1
 
 
-async def test_financing_confirmation_calculation_and_divergence(client: httpx.AsyncClient) -> None:
-    analysis = await analyze(client, FINANCING_PAGES)
+async def test_financing_confirmation_calculation_and_divergence(
+    client: httpx.AsyncClient, auth_headers: dict[str, str]
+) -> None:
+    analysis = await analyze(client, FINANCING_PAGES, auth_headers)
     url = f"/api/v1/analyses/{analysis['id']}/financing"
-    assert (await client.get(url)).status_code == 404
+    assert (await client.get(url, headers=auth_headers)).status_code == 404
     payload = {
         "confirmed": True,
         "principal": 300000,
@@ -73,7 +85,7 @@ async def test_financing_confirmation_calculation_and_divergence(client: httpx.A
         "declared_installment": 2900,
         "declared_cet_annual_percent": 10.35,
     }
-    response = await client.post(url, json=payload)
+    response = await client.post(url, json=payload, headers=auth_headers)
     assert response.status_code == 200
     body = response.json()
     assert round(body["first_payment"], 2) == 3655.0
@@ -84,13 +96,13 @@ async def test_financing_confirmation_calculation_and_divergence(client: httpx.A
     assert body["with_extras"]["months"] < body["baseline"]["months"] == 240
     assert len(body["baseline_schedule"]) == 240
     assert body["yearly"][0]["year"] == 1 and body["cet_annual_percent"] > 9.5
-    saved = (await client.get(url)).json()
+    saved = (await client.get(url, headers=auth_headers)).json()
     assert saved["inputs"]["principal"] == 300000
     assert saved["first_payment"] == body["first_payment"]
 
 
 async def test_financing_requires_human_confirmation_and_valid_numbers(
-    client: httpx.AsyncClient,
+    client: httpx.AsyncClient, auth_headers: dict[str, str]
 ) -> None:
     url = "/api/v1/analyses/6f9619ff-8b86-d011-b42d-00c04fc964ff/financing"
     base = {
@@ -100,19 +112,23 @@ async def test_financing_requires_human_confirmation_and_valid_numbers(
         "term_months": 12,
         "system": "price",
     }
-    assert (await client.post(url, json={**base, "confirmed": False})).status_code == 422
-    assert (await client.post(url, json={**base})).status_code == 422
+    assert (
+        await client.post(url, json={**base, "confirmed": False}, headers=auth_headers)
+    ).status_code == 422
+    assert (await client.post(url, json={**base}, headers=auth_headers)).status_code == 422
     invalid = await client.post(
-        url, json={**base, "confirmed": True, "extra_amortizations": [{"month": 99, "amount": 10}]}
+        url,
+        json={**base, "confirmed": True, "extra_amortizations": [{"month": 99, "amount": 10}]},
+        headers=auth_headers,
     )
     assert invalid.status_code == 422
     assert invalid.json()["error"]["code"] == "invalid_financing_inputs"
 
 
 async def test_rental_contract_flags_auto_renewal_penalty_and_foro(
-    client: httpx.AsyncClient,
+    client: httpx.AsyncClient, auth_headers: dict[str, str]
 ) -> None:
-    analysis = await analyze(client, RENTAL_PAGES)
+    analysis = await analyze(client, RENTAL_PAGES, auth_headers)
     assert analysis["status"] == "completed"
     assert analysis["contract_type"] == "rental"
     assert analysis["figures"] == []
@@ -122,19 +138,58 @@ async def test_rental_contract_flags_auto_renewal_penalty_and_foro(
     assert risks["jurisdiction"] == "medium"
 
 
-async def test_unsupported_contract_fails_with_clear_error(client: httpx.AsyncClient) -> None:
+async def test_unsupported_contract_fails_with_clear_error(
+    client: httpx.AsyncClient, auth_headers: dict[str, str]
+) -> None:
     pages = [
         [*UNSUPPORTED_PAGES[0], "Texto adicional para atingir o mínimo de caracteres do documento."]
     ]
-    analysis = await analyze(client, pages)
+    analysis = await analyze(client, pages, auth_headers)
     assert analysis["status"] == "failed"
     assert "Supported types" in analysis["error"]
     assert analysis["clauses"] == []
 
 
-async def test_analysis_of_unknown_contract_is_404(client: httpx.AsyncClient) -> None:
-    response = await client.post("/api/v1/contracts/6f9619ff-8b86-d011-b42d-00c04fc964ff/analyses")
+async def test_analysis_of_unknown_contract_is_404(
+    client: httpx.AsyncClient, auth_headers: dict[str, str]
+) -> None:
+    response = await client.post(
+        "/api/v1/contracts/6f9619ff-8b86-d011-b42d-00c04fc964ff/analyses",
+        headers=auth_headers,
+    )
     assert response.status_code == 404
     assert (
-        await client.get("/api/v1/analyses/6f9619ff-8b86-d011-b42d-00c04fc964ff")
+        await client.get(
+            "/api/v1/analyses/6f9619ff-8b86-d011-b42d-00c04fc964ff",
+            headers=auth_headers,
+        )
     ).status_code == 404
+
+
+async def test_cross_user_isolation_for_analysis_and_financing(
+    client: httpx.AsyncClient,
+    auth_headers: dict[str, str],
+    other_headers: dict[str, str],
+) -> None:
+    analysis = await analyze(client, FINANCING_PAGES, auth_headers)
+    assert (await client.get("/api/v1/analyses", headers=other_headers)).json() == []
+    assert (
+        await client.get(f"/api/v1/analyses/{analysis['id']}", headers=other_headers)
+    ).status_code == 404
+    assert (
+        await client.post(
+            f"/api/v1/contracts/{analysis['contract_id']}/analyses",
+            headers=other_headers,
+        )
+    ).status_code == 404
+    url = f"/api/v1/analyses/{analysis['id']}/financing"
+    payload = {
+        "confirmed": True,
+        "principal": 300000,
+        "annual_rate_percent": 9.5,
+        "rate_kind": "nominal",
+        "term_months": 240,
+        "system": "sac",
+    }
+    assert (await client.post(url, json=payload, headers=other_headers)).status_code == 404
+    assert (await client.get(url, headers=other_headers)).status_code == 404
