@@ -1,6 +1,8 @@
+import { useTranslation } from 'react-i18next'
+
 import { cn } from '@/shared/lib/cn'
 
-import { RISK_LABELS } from '../labels'
+import { riskLabel } from '../labels'
 import type { RiskFilter } from '../schemas/risk-filter.schema'
 import type { Clause } from '../types'
 import { RiskBadge } from './risk-badge'
@@ -14,13 +16,6 @@ interface ClauseListProps {
   onSelect: (clause: Clause) => void
 }
 
-const FILTERS: { value: RiskFilter; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'high', label: RISK_LABELS.high },
-  { value: 'medium', label: RISK_LABELS.medium },
-  { value: 'low', label: RISK_LABELS.low },
-]
-
 export function ClauseList({
   clauses,
   filter,
@@ -29,10 +24,18 @@ export function ClauseList({
   onFilterChange,
   onSelect,
 }: ClauseListProps) {
+  const { t } = useTranslation()
+  const filters: { value: RiskFilter; label: string }[] = [
+    { value: 'all', label: t('labels.filterAll') },
+    { value: 'high', label: riskLabel(t, 'high') },
+    { value: 'medium', label: riskLabel(t, 'medium') },
+    { value: 'low', label: riskLabel(t, 'low') },
+  ]
+
   return (
     <div className="flex flex-col gap-3">
-      <div role="group" aria-label="Filter by risk" className="flex flex-wrap gap-2">
-        {FILTERS.map(({ value, label }) => (
+      <div role="group" aria-label={t('analysis.filterByRisk')} className="flex flex-wrap gap-2">
+        {filters.map(({ value, label }) => (
           <button
             key={value}
             type="button"
@@ -51,7 +54,7 @@ export function ClauseList({
       </div>
 
       {clauses.length === 0 ? (
-        <p className="py-6 text-center text-sm text-fg-muted">No clauses in this filter.</p>
+        <p className="py-6 text-center text-sm text-fg-muted">{t('analysis.noClauses')}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {clauses.map((clause) => {
@@ -74,7 +77,9 @@ export function ClauseList({
                     <span className="font-semibold">{clause.title}</span>
                     <span className="flex items-center gap-2">
                       {page !== undefined && (
-                        <span className="text-xs text-fg-muted">p. {page}</span>
+                        <span className="text-xs text-fg-muted">
+                          {t('analysis.pageAbbr', { page })}
+                        </span>
                       )}
                       <RiskBadge risk={clause.risk} />
                     </span>

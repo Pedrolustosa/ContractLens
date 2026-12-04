@@ -1,4 +1,5 @@
 import { ArrowLeft } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 
 import { useAnalysis } from '@/features/analysis'
@@ -18,6 +19,7 @@ import { Alert } from '@/shared/ui/alert'
 import { Spinner } from '@/shared/ui/spinner'
 
 export function FinancingPage() {
+  const { t } = useTranslation()
   const { analysisId = '' } = useParams()
   const analysis = useAnalysis(analysisId)
   const financing = useFinancing(analysisId)
@@ -34,13 +36,13 @@ export function FinancingPage() {
   if (analysis.isPending || financing.isPending) return <Spinner />
   if (analysis.isError || financing.isError) {
     return (
-      <Alert tone="error" title="Could not load financing">
+      <Alert tone="error" title={t('financing.loadError')}>
         {getErrorMessage(analysis.error ?? financing.error)}
       </Alert>
     )
   }
   if (analysis.data.contract_type !== 'financing') {
-    return <Alert tone="warning">This analysis is not for a financing contract.</Alert>
+    return <Alert tone="warning">{t('financing.notFinancing')}</Alert>
   }
 
   const result = calculate.data ?? financing.data
@@ -51,7 +53,7 @@ export function FinancingPage() {
         to={`/analyses/${analysisId}`}
         className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline"
       >
-        <ArrowLeft className="size-4" aria-hidden /> Back to analysis
+        <ArrowLeft className="size-4" aria-hidden /> {t('financing.back')}
       </Link>
 
       <FiguresConfirmationForm
@@ -62,13 +64,13 @@ export function FinancingPage() {
         onSubmit={(request) => calculate.mutate(request)}
       />
       {calculate.isError && (
-        <Alert tone="error" title="Could not calculate">
+        <Alert tone="error" title={t('financing.calcError')}>
           {getErrorMessage(calculate.error)}
         </Alert>
       )}
 
       {result && (
-        <section aria-label="Calculation result" className="flex flex-col gap-6">
+        <section aria-label={t('financing.result')} className="flex flex-col gap-6">
           <SummaryCards financing={result} />
           <ComparisonTable items={result.comparisons} />
           <AmortizationChart financing={result} />

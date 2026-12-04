@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import i18n from '@/shared/i18n'
 import { parseDecimal } from '@/shared/lib/format'
 
 import type { Financing, FinancingRequest, SourceFigure } from '../types'
@@ -8,57 +9,65 @@ const required = (label: string) =>
   z
     .string()
     .trim()
-    .min(1, `Enter ${label}.`)
-    .refine((value) => !Number.isNaN(parseDecimal(value)), 'Invalid number.')
+    .min(1, i18n.t('financing.enter', { label }))
+    .refine((value) => !Number.isNaN(parseDecimal(value)), i18n.t('financing.invalidNumber'))
 
-const optional = z
-  .string()
-  .trim()
-  .refine((value) => value === '' || !Number.isNaN(parseDecimal(value)), 'Invalid number.')
+const optional = () =>
+  z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === '' || !Number.isNaN(parseDecimal(value)),
+      i18n.t('financing.invalidNumber'),
+    )
 
-export const financingFormSchema = z
-  .object({
-    principal: required('the financed amount').refine(
-      (v) => parseDecimal(v) > 0,
-      'Must be greater than zero.',
-    ),
-    annualRate: required('the annual rate').refine((v) => {
-      const n = parseDecimal(v)
-      return n >= 0 && n <= 200
-    }, 'Use a value between 0 and 200.'),
-    rateKind: z.enum(['nominal', 'effective']),
-    termMonths: required('the term').refine((v) => {
-      const n = parseDecimal(v)
-      return Number.isInteger(n) && n >= 1 && n <= 600
-    }, 'Use an integer between 1 and 600.'),
-    system: z.enum(['price', 'sac']),
-    monthlyFee: optional,
-    upfrontFees: optional,
-    declaredInstallment: optional,
-    declaredCet: optional,
-    extras: z.array(z.object({ month: z.string().trim(), amount: z.string().trim() })),
-    confirmed: z.boolean().refine((value) => value, 'Confirm that you reviewed the figures.'),
-  })
-  .superRefine((values, ctx) => {
-    const term = parseDecimal(values.termMonths)
-    values.extras.forEach((extra, index) => {
-      const month = parseDecimal(extra.month)
-      if (!Number.isInteger(month) || month < 1 || month > term) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['extras', index, 'month'],
-          message: 'Month must be within the term.',
-        })
-      }
-      if (!(parseDecimal(extra.amount) > 0)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['extras', index, 'amount'],
-          message: 'Positive amount.',
-        })
-      }
+export function createFinancingFormSchema() {
+  return z
+    .object({
+      principal: required(i18n.t('financing.financedAmount')).refine(
+        (v) => parseDecimal(v) > 0,
+        i18n.t('financing.gtZero'),
+      ),
+      annualRate: required(i18n.t('financing.theAnnualRate')).refine((v) => {
+        const n = parseDecimal(v)
+        return n >= 0 && n <= 200
+      }, i18n.t('financing.rateRange')),
+      rateKind: z.enum(['nominal', 'effective']),
+      termMonths: required(i18n.t('financing.theTerm')).refine((v) => {
+        const n = parseDecimal(v)
+        return Number.isInteger(n) && n >= 1 && n <= 600
+      }, i18n.t('financing.termRange')),
+      system: z.enum(['price', 'sac']),
+      monthlyFee: optional(),
+      upfrontFees: optional(),
+      declaredInstallment: optional(),
+      declaredCet: optional(),
+      extras: z.array(z.object({ month: z.string().trim(), amount: z.string().trim() })),
+      confirmed: z.boolean().refine((value) => value, i18n.t('financing.confirmRequired')),
     })
-  })
+    .superRefine((values, ctx) => {
+      const term = parseDecimal(values.termMonths)
+      values.extras.forEach((extra, index) => {
+        const month = parseDecimal(extra.month)
+        if (!Number.isInteger(month) || month < 1 || month > term) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['extras', index, 'month'],
+            message: i18n.t('financing.monthInTerm'),
+          })
+        }
+        if (!(parseDecimal(extra.amount) > 0)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['extras', index, 'amount'],
+            message: i18n.t('financing.positiveAmount'),
+          })
+        }
+      })
+    })
+}
+
+export const financingFormSchema = createFinancingFormSchema()
 
 export type FinancingFormValues = z.infer<typeof financingFormSchema>
 

@@ -1,7 +1,8 @@
 import { FileSearch, ShieldAlert, Files, Upload } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
-import { CONTRACT_TYPE_LABELS, StatusBadge, useAnalyses } from '@/features/analysis'
+import { contractTypeLabel, StatusBadge, useAnalyses } from '@/features/analysis'
 import { useContracts } from '@/features/contracts'
 import { getErrorMessage } from '@/shared/lib/errors'
 import { formatDate } from '@/shared/lib/format'
@@ -24,13 +25,14 @@ function Kpi({ icon: Icon, label, value }: { icon: typeof Files; label: string; 
 }
 
 export function DashboardPage() {
+  const { t } = useTranslation()
   const contracts = useContracts()
   const analyses = useAnalyses()
 
   if (contracts.isPending || analyses.isPending) return <Spinner />
   if (contracts.isError || analyses.isError) {
     return (
-      <Alert tone="error" title="Could not load the dashboard">
+      <Alert tone="error" title={t('dashboard.loadError')}>
         {getErrorMessage(contracts.error ?? analyses.error)}
       </Alert>
     )
@@ -42,28 +44,26 @@ export function DashboardPage() {
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <section aria-label="Metrics" className="grid gap-4 sm:grid-cols-3">
-        <Kpi icon={Files} label="Uploaded contracts" value={contracts.data.length} />
-        <Kpi icon={FileSearch} label="Completed analyses" value={completed.length} />
-        <Kpi icon={ShieldAlert} label="High-risk clauses" value={highRisk} />
+      <section aria-label={t('dashboard.metrics')} className="grid gap-4 sm:grid-cols-3">
+        <Kpi icon={Files} label={t('dashboard.uploadedContracts')} value={contracts.data.length} />
+        <Kpi icon={FileSearch} label={t('dashboard.completedAnalyses')} value={completed.length} />
+        <Kpi icon={ShieldAlert} label={t('dashboard.highRiskClauses')} value={highRisk} />
       </section>
 
       <Card>
         <CardHeader
-          title="Recent analyses"
+          title={t('dashboard.recentAnalyses')}
           action={
             <Link
               to="/upload"
               className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-sm font-medium text-white hover:bg-brand-700"
             >
-              <Upload className="size-4" aria-hidden /> Upload contract
+              <Upload className="size-4" aria-hidden /> {t('nav.upload')}
             </Link>
           }
         />
         {analyses.data.length === 0 ? (
-          <p className="p-8 text-center text-sm text-fg-muted">
-            No analyses yet. Upload a PDF contract to get started.
-          </p>
+          <p className="p-8 text-center text-sm text-fg-muted">{t('dashboard.empty')}</p>
         ) : (
           <ul className="divide-y divide-border-subtle">
             {analyses.data.slice(0, 5).map((analysis) => (
@@ -74,19 +74,22 @@ export function DashboardPage() {
                 >
                   <span className="min-w-0">
                     <span className="block truncate font-medium">
-                      {filenames.get(analysis.contract_id) ?? 'Contract'}
+                      {filenames.get(analysis.contract_id) ?? t('common.contract')}
                     </span>
                     <span className="text-xs text-fg-muted">
                       {analysis.contract_type
-                        ? CONTRACT_TYPE_LABELS[analysis.contract_type]
-                        : 'Type pending'}{' '}
+                        ? contractTypeLabel(t, analysis.contract_type)
+                        : t('dashboard.typePending')}{' '}
                       · {formatDate(analysis.created_at)}
                     </span>
                   </span>
                   <span className="flex items-center gap-3 text-xs text-fg-muted">
                     {analysis.status === 'completed' && (
                       <span>
-                        {analysis.clause_count} clauses · {analysis.high_risk_count} high risk
+                        {t('dashboard.clauseSummary', {
+                          clauses: analysis.clause_count,
+                          highRisk: analysis.high_risk_count,
+                        })}
                       </span>
                     )}
                     <StatusBadge status={analysis.status} />

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 import { Alert } from '@/shared/ui/alert'
 import { Card } from '@/shared/ui/card'
 import { Spinner } from '@/shared/ui/spinner'
@@ -5,26 +7,20 @@ import { Spinner } from '@/shared/ui/spinner'
 import type { Analysis } from '../types'
 
 export function AnalysisProgress({ analysis }: { analysis: Analysis }) {
+  const { t } = useTranslation()
   if (analysis.status === 'failed') {
     return (
-      <Alert tone="error" title="Could not complete the analysis">
-        {analysis.error ?? 'Try uploading the contract again.'}
+      <Alert tone="error" title={t('analysis.failedTitle')}>
+        {analysis.error ?? t('analysis.failedFallback')}
       </Alert>
     )
   }
   return (
     <Card className="flex flex-col items-center gap-3 p-10 text-center">
       <Spinner
-        label={
-          analysis.status === 'pending'
-            ? 'Queued…'
-            : 'Reading the contract and classifying risks…'
-        }
+        label={analysis.status === 'pending' ? t('analysis.queued') : t('analysis.running')}
       />
-      <p className="max-w-md text-sm text-fg-muted">
-        This may take a few moments. You can leave this screen and come back later — processing
-        continues in the background.
-      </p>
+      <p className="max-w-md text-sm text-fg-muted">{t('analysis.progressHint')}</p>
     </Card>
   )
 }

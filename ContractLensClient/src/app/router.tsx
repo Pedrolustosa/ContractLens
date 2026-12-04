@@ -9,7 +9,9 @@ const lazyPage =
   <T extends Record<string, ComponentType>>(load: () => Promise<T>, name: keyof T) =>
   async () => ({ Component: (await load())[name] })
 
-const page = (title: string): { handle: RouteHandle } => ({ handle: { title } })
+const page = (titleKey: RouteHandle['titleKey']): { handle: RouteHandle } => ({
+  handle: { titleKey },
+})
 
 export const routes: RouteObject[] = [
   {
@@ -21,32 +23,32 @@ export const routes: RouteObject[] = [
         children: [
           {
             index: true,
-            ...page('Dashboard'),
+            ...page('routes.dashboard'),
             lazy: lazyPage(() => import('@/pages/dashboard-page'), 'DashboardPage'),
           },
           {
             path: 'contracts',
-            ...page('Contracts'),
+            ...page('routes.contracts'),
             lazy: lazyPage(() => import('@/pages/contracts-page'), 'ContractsPage'),
           },
           {
             path: 'upload',
-            ...page('Upload contract'),
+            ...page('routes.upload'),
             lazy: lazyPage(() => import('@/pages/upload-page'), 'UploadPage'),
           },
           {
             path: 'analyses/:analysisId',
-            ...page('Contract analysis'),
+            ...page('routes.analysis'),
             lazy: lazyPage(() => import('@/pages/analysis-page'), 'AnalysisPage'),
           },
           {
             path: 'analyses/:analysisId/financing',
-            ...page('Financing'),
+            ...page('routes.financing'),
             lazy: lazyPage(() => import('@/pages/financing-page'), 'FinancingPage'),
           },
           {
             path: '*',
-            ...page('Page not found'),
+            ...page('routes.notFound'),
             lazy: lazyPage(() => import('@/pages/not-found-page'), 'NotFoundPage'),
           },
         ],
