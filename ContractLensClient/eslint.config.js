@@ -8,7 +8,7 @@ const FEATURES = ['contracts', 'analysis', 'financing', 'auth']
 
 const relativeParentImports = {
   group: ['../../*'],
-  message: 'Use o alias "@/" em vez de caminhos relativos que sobem pastas.',
+  message: 'Use the "@/" alias instead of relative paths that go up directories.',
 }
 
 const restrict = (patterns) => ({
@@ -53,15 +53,15 @@ export default tseslint.config(
     ...restrict([
       {
         group: ['@/features/*', '@/features/**'],
-        message: 'shared não pode depender de features.',
+        message: 'shared cannot depend on features.',
       },
-      { group: ['@/pages/*', '@/app/*'], message: 'shared não pode depender de pages ou app.' },
+      { group: ['@/pages/*', '@/app/*'], message: 'shared cannot depend on pages or app.' },
     ]),
   },
 
   {
     files: ['src/pages/**/*.{ts,tsx}'],
-    ...restrict([{ group: ['@/app/*', '@/app/**'], message: 'pages não podem importar de app.' }]),
+    ...restrict([{ group: ['@/app/*', '@/app/**'], message: 'pages cannot import from app.' }]),
   },
 
   ...FEATURES.map((feature) => ({
@@ -69,7 +69,7 @@ export default tseslint.config(
     ...restrict([
       {
         group: ['@/app/*', '@/app/**', '@/pages/*', '@/pages/**'],
-        message: 'features não importam de app/pages.',
+        message: 'features do not import from app/pages.',
       },
       {
         group: FEATURES.filter((other) => other !== feature).flatMap((other) => [
@@ -77,7 +77,7 @@ export default tseslint.config(
           `@/features/${other}/*`,
         ]),
         message:
-          'Uma feature não importa de outra: suba o código para shared ou componha na página.',
+          'A feature must not import another feature: move shared code up or compose in the page.',
       },
     ]),
   })),

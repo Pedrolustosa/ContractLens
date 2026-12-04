@@ -198,17 +198,17 @@ class FakeLLMGateway:
         high = [c for c in clauses if c.risk == RiskLevel.HIGH]
         medium = [c for c in clauses if c.risk == RiskLevel.MEDIUM]
         lines = [
-            f"Contrato de **{label}** com {len(clauses)} cláusulas identificadas: "
-            f"{len(high)} de risco alto, {len(medium)} de risco médio."
+            f"**{label}** contract with {len(clauses)} identified clauses: "
+            f"{len(high)} high risk, {len(medium)} medium risk."
         ]
         attention = [*high, *medium][:4]
         if attention:
             lines.append("")
-            lines.append("Pontos de atenção:")
+            lines.append("Points of attention:")
             lines.extend(f"- **{c.title}**: {c.risk_reason}" for c in attention)
         lines.append("")
         lines.append(
-            "_Resumo gerado em modo de demonstração. Ele é apoio à leitura e não "
-            "substitui a orientação de um advogado ou consultor financeiro._"
+            "_Summary generated in demo mode. It is a reading aid and does not "
+            "replace advice from a lawyer or financial advisor._"
         )
         return SummaryResult(summary="\n".join(lines))

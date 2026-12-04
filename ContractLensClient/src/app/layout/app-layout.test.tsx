@@ -1,46 +1,53 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import type { RouteObject } from 'react-router-dom'
 
 import { renderRoutes } from '@/test/render'
 
-import { routes } from '../router'
+import { AppLayout } from './app-layout'
+
+const layoutRoutes: RouteObject[] = [
+  {
+    path: '/',
+    element: <AppLayout />,
+    children: [{ index: true, element: <div>Home</div> }],
+  },
+]
 
 describe('AppLayout', () => {
-  it('mostra o aviso legal fixo e os itens de navegação da configuração', async () => {
-    renderRoutes(routes, ['/contratos'])
+  it('shows the fixed legal disclaimer and configured navigation items', async () => {
+    renderRoutes(layoutRoutes, ['/'])
 
-    expect(await screen.findByRole('note', {}, { timeout: 5000 })).toHaveTextContent(
-      /não substitui/i,
-    )
+    expect(await screen.findByRole('note')).toHaveTextContent(/does not replace/i)
     const nav = screen.getAllByRole('navigation')[0]
-    expect(nav).toHaveTextContent('Painel')
-    expect(nav).toHaveTextContent('Contratos')
-    expect(nav).toHaveTextContent('Enviar contrato')
+    expect(nav).toHaveTextContent('Dashboard')
+    expect(nav).toHaveTextContent('Contracts')
+    expect(nav).toHaveTextContent('Upload contract')
   })
 
-  it('recolhe e expande a sidebar', async () => {
+  it('collapses and expands the sidebar', async () => {
     const user = userEvent.setup()
-    renderRoutes(routes, ['/contratos'])
+    renderRoutes(layoutRoutes, ['/'])
     const sidebar = await screen.findByTestId('sidebar')
     expect(sidebar).toHaveAttribute('data-collapsed', 'false')
 
-    await user.click(screen.getByRole('button', { name: /recolher menu lateral/i }))
+    await user.click(screen.getByRole('button', { name: /collapse sidebar/i }))
     expect(sidebar).toHaveAttribute('data-collapsed', 'true')
 
-    await user.click(screen.getByRole('button', { name: /expandir menu lateral/i }))
+    await user.click(screen.getByRole('button', { name: /expand sidebar/i }))
     expect(sidebar).toHaveAttribute('data-collapsed', 'false')
   })
 
-  it('alterna o tema escuro e persiste a escolha', async () => {
+  it('toggles dark theme and persists the choice', async () => {
     const user = userEvent.setup()
-    renderRoutes(routes, ['/contratos'])
+    renderRoutes(layoutRoutes, ['/'])
 
-    await user.click(await screen.findByRole('button', { name: /ativar tema escuro/i }))
+    await user.click(await screen.findByRole('button', { name: /enable dark theme/i }))
     expect(document.documentElement).toHaveClass('dark')
     expect(localStorage.getItem('contractlens-layout')).toContain('dark')
 
-    await user.click(screen.getByRole('button', { name: /ativar tema claro/i }))
+    await user.click(screen.getByRole('button', { name: /enable light theme/i }))
     expect(document.documentElement).not.toHaveClass('dark')
   })
 })

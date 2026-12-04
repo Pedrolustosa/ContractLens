@@ -15,7 +15,7 @@ def main() -> None:
     target.write_text(
         json.dumps(app.openapi(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    print(f"OpenAPI exportado em {target}")
+    print(f"OpenAPI exported to {target}")
 
 
 if __name__ == "__main__":

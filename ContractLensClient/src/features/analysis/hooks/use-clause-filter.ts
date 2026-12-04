@@ -6,14 +6,14 @@ import type { Clause } from '../types'
 
 export function useClauseFilter(clauses: Clause[]) {
   const [params, setParams] = useSearchParams()
-  const filter = parseRiskFilter(params.get('risco'))
+  const filter = parseRiskFilter(params.get('risk'))
 
   const setFilter = (next: RiskFilter) => {
     setParams(
       (current) => {
         const updated = new URLSearchParams(current)
-        if (next === 'all') updated.delete('risco')
-        else updated.set('risco', next)
+        if (next === 'all') updated.delete('risk')
+        else updated.set('risk', next)
         return updated
       },
       { replace: true },

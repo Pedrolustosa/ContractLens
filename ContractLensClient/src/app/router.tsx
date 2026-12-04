@@ -21,32 +21,32 @@ export const routes: RouteObject[] = [
         children: [
           {
             index: true,
-            ...page('Painel'),
+            ...page('Dashboard'),
             lazy: lazyPage(() => import('@/pages/dashboard-page'), 'DashboardPage'),
           },
           {
-            path: 'contratos',
-            ...page('Contratos'),
+            path: 'contracts',
+            ...page('Contracts'),
             lazy: lazyPage(() => import('@/pages/contracts-page'), 'ContractsPage'),
           },
           {
-            path: 'enviar',
-            ...page('Enviar contrato'),
+            path: 'upload',
+            ...page('Upload contract'),
             lazy: lazyPage(() => import('@/pages/upload-page'), 'UploadPage'),
           },
           {
-            path: 'analises/:analysisId',
-            ...page('Análise do contrato'),
+            path: 'analyses/:analysisId',
+            ...page('Contract analysis'),
             lazy: lazyPage(() => import('@/pages/analysis-page'), 'AnalysisPage'),
           },
           {
-            path: 'analises/:analysisId/financiamento',
-            ...page('Financiamento'),
+            path: 'analyses/:analysisId/financing',
+            ...page('Financing'),
             lazy: lazyPage(() => import('@/pages/financing-page'), 'FinancingPage'),
           },
           {
             path: '*',
-            ...page('Página não encontrada'),
+            ...page('Page not found'),
             lazy: lazyPage(() => import('@/pages/not-found-page'), 'NotFoundPage'),
           },
         ],

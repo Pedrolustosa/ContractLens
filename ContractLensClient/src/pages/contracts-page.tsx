@@ -29,7 +29,7 @@ export function ContractsPage() {
   if (contracts.isPending || analyses.isPending) return <Spinner />
   if (contracts.isError || analyses.isError) {
     return (
-      <Alert tone="error" title="Não foi possível carregar os contratos">
+      <Alert tone="error" title="Could not load contracts">
         {getErrorMessage(contracts.error ?? analyses.error)}
       </Alert>
     )
@@ -42,12 +42,12 @@ export function ContractsPage() {
       <Card>
         {contracts.data.length === 0 ? (
           <div className="flex flex-col items-center gap-3 p-10 text-center">
-            <p className="font-medium">Você ainda não enviou nenhum contrato.</p>
+            <p className="font-medium">You have not uploaded any contracts yet.</p>
             <Link
-              to="/enviar"
+              to="/upload"
               className="inline-flex h-10 items-center rounded-lg bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700"
             >
-              Enviar contrato
+              Upload contract
             </Link>
           </div>
         ) : (

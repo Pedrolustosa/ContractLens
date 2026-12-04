@@ -1,23 +1,23 @@
-Tipo do contrato: $contract_type_label
+Contract type: $contract_type_label
 
-Extraia do texto abaixo as cláusulas da lista, classifique o risco de cada uma e explique em linguagem simples.
+From the text below, extract the listed clauses, classify the risk of each, and explain in plain language.
 
-Cláusulas procuradas (use o campo `key` exatamente como está):
+Clauses to look for (use the `key` field exactly as given):
 $clauses_block
 
 $figures_block
-Regras:
-- `quote`: copie literalmente o trecho da cláusula (no máximo 3 frases). Não parafraseie.
-- `chunk_ids`: ids dos trechos (entre colchetes) onde a cláusula aparece. Use apenas ids fornecidos.
-- `plain_summary`: 1 a 2 frases em linguagem simples explicando o que a cláusula significa para quem assina.
-- `risk`: "low", "medium" ou "high". Use "high" para cláusulas que podem causar prejuízo relevante ou desequilíbrio claro; "medium" quando vale conferir; "low" caso contrário.
-- `risk_reason`: justificativa curta (uma frase) do nível escolhido.
-- `values`: pares chave/valor úteis da cláusula (ex.: {"valor": "R$$ 2.500,00", "prazo": "30 meses"}). Pode ser {}.
-- Se uma cláusula não aparecer neste texto, simplesmente não a inclua.
-- Números em `figures`: use ponto como separador decimal e sem símbolos (ex.: "300000.00", "9.50"). `raw_text` é o texto original.
+Rules:
+- `quote`: copy the clause excerpt literally (at most 3 sentences). Do not paraphrase.
+- `chunk_ids`: ids of the chunks (in brackets) where the clause appears. Use only provided ids.
+- `plain_summary`: 1–2 plain-language sentences explaining what the clause means for the signer.
+- `risk`: "low", "medium", or "high". Use "high" for clauses that may cause material harm or clear imbalance; "medium" when worth reviewing; "low" otherwise.
+- `risk_reason`: short justification (one sentence) for the chosen level.
+- `values`: useful key/value pairs from the clause (e.g. {"amount": "R$$ 2,500.00", "term": "30 months"}). May be {}.
+- If a clause does not appear in this text, simply omit it.
+- Numbers in `figures`: use a dot as the decimal separator and no symbols (e.g. "300000.00", "9.50"). `raw_text` is the original text.
 
-Formato da resposta:
+Response format:
 {"clauses": [{"key": "...", "quote": "...", "chunk_ids": ["..."], "plain_summary": "...", "risk": "low", "risk_reason": "...", "values": {}}], "figures": [{"key": "...", "value": "...", "raw_text": "...", "chunk_ids": ["..."]}]}
 
-Texto do contrato (cada trecho tem id e página):
+Contract text (each chunk has an id and page):
 $chunks_block

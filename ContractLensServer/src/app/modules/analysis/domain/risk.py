@@ -28,7 +28,7 @@ class RiskAssessment:
     reason: str
 
 
-DEFAULT_LOW_REASON = "Nenhum ponto de atenção evidente neste trecho."
+DEFAULT_LOW_REASON = "No clear concern in this excerpt."
 
 
 def assess_risk(
@@ -43,5 +43,5 @@ def assess_risk(
     if not reason and strongest is not None and (strongest.level == proposed_level):
         reason = strongest.reason
     if not reason:
-        reason = DEFAULT_LOW_REASON if proposed_level == RiskLevel.LOW else "Revise este trecho."
+        reason = DEFAULT_LOW_REASON if proposed_level == RiskLevel.LOW else "Review this excerpt."
     return RiskAssessment(proposed_level, reason)

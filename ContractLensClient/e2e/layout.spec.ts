@@ -11,46 +11,46 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-test('exibe o aviso legal fixo e a navegação', async ({ page }) => {
-  await expect(page.getByRole('note')).toContainText('não substitui')
+test('shows the fixed legal disclaimer and navigation', async ({ page }) => {
+  await expect(page.getByRole('note')).toContainText('does not replace')
   const sidebar = page.getByTestId('sidebar')
-  await expect(sidebar.getByRole('link', { name: 'Contratos' })).toBeVisible()
-  await sidebar.getByRole('link', { name: 'Enviar contrato' }).click()
-  await expect(page).toHaveURL(/\/enviar$/)
+  await expect(sidebar.getByRole('link', { name: 'Contracts' })).toBeVisible()
+  await sidebar.getByRole('link', { name: 'Upload contract' }).click()
+  await expect(page).toHaveURL(/\/upload$/)
 })
 
-test('abre e fecha a sidebar', async ({ page }) => {
+test('collapses and expands the sidebar', async ({ page }) => {
   const sidebar = page.getByTestId('sidebar')
   await expect(sidebar).toHaveAttribute('data-collapsed', 'false')
 
-  await page.getByRole('button', { name: 'Recolher menu lateral' }).click()
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click()
   await expect(sidebar).toHaveAttribute('data-collapsed', 'true')
 
-  await page.getByRole('button', { name: 'Expandir menu lateral' }).click()
+  await page.getByRole('button', { name: 'Expand sidebar' }).click()
   await expect(sidebar).toHaveAttribute('data-collapsed', 'false')
 })
 
-test('alterna o tema e mantém a escolha após recarregar', async ({ page }) => {
+test('toggles theme and keeps the choice after reload', async ({ page }) => {
   const html = page.locator('html')
-  await page.getByRole('button', { name: 'Ativar tema escuro' }).click()
+  await page.getByRole('button', { name: 'Enable dark theme' }).click()
   await expect(html).toHaveClass(/dark/)
 
   await page.reload()
   await expect(html).toHaveClass(/dark/)
 
-  await page.getByRole('button', { name: 'Ativar tema claro' }).click()
+  await page.getByRole('button', { name: 'Enable light theme' }).click()
   await expect(html).not.toHaveClass(/dark/)
 })
 
 test.describe('mobile', () => {
   test.use({ viewport: { width: 390, height: 800 } })
 
-  test('abre a sidebar como drawer e fecha com Esc', async ({ page }) => {
+  test('opens the sidebar as a drawer and closes it with Esc', async ({ page }) => {
     await expect(page.getByTestId('sidebar')).toBeHidden()
 
-    await page.getByRole('button', { name: 'Abrir menu' }).click()
+    await page.getByRole('button', { name: 'Open menu' }).click()
     const drawer = page.getByRole('dialog')
-    await expect(drawer.getByRole('link', { name: 'Contratos' })).toBeVisible()
+    await expect(drawer.getByRole('link', { name: 'Contracts' })).toBeVisible()
 
     await page.keyboard.press('Escape')
     await expect(drawer).toBeHidden()

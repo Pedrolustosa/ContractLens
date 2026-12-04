@@ -10,11 +10,11 @@ const formatValue = (item: ComparisonItem, value: number | null): string => {
 }
 
 function Verdict({ item }: { item: ComparisonItem }) {
-  if (item.declared === null) return <Badge>Sem valor declarado</Badge>
+  if (item.declared === null) return <Badge>No declared value</Badge>
   return item.diverges ? (
-    <Badge tone="danger">Divergente</Badge>
+    <Badge tone="danger">Diverges</Badge>
   ) : (
-    <Badge tone="success">Confere</Badge>
+    <Badge tone="success">Matches</Badge>
   )
 }
 
@@ -23,11 +23,11 @@ export function ComparisonTable({ items }: { items: ComparisonItem[] }) {
   return (
     <Card>
       <CardHeader
-        title="Declarado no contrato x recalculado"
+        title="Declared in contract vs recalculated"
         description={
           divergent
-            ? 'Há divergência entre o contrato e o cálculo: vale pedir esclarecimento à instituição.'
-            : 'Compara o que o contrato declara com o recálculo a partir dos números confirmados.'
+            ? 'There is a divergence between the contract and the calculation: ask the institution for clarification.'
+            : 'Compares what the contract declares with the recalculation from the confirmed figures.'
         }
       />
       <div className="overflow-x-auto">
@@ -38,16 +38,16 @@ export function ComparisonTable({ items }: { items: ComparisonItem[] }) {
                 Item
               </th>
               <th scope="col" className="px-4 py-3 font-medium">
-                Declarado
+                Declared
               </th>
               <th scope="col" className="px-4 py-3 font-medium">
-                Recalculado
+                Recalculated
               </th>
               <th scope="col" className="px-4 py-3 font-medium">
-                Diferença
+                Difference
               </th>
               <th scope="col" className="px-4 py-3 font-medium">
-                Situação
+                Status
               </th>
             </tr>
           </thead>
@@ -57,9 +57,9 @@ export function ComparisonTable({ items }: { items: ComparisonItem[] }) {
                 <th scope="row" className="px-4 py-3 font-medium">
                   {item.label}
                 </th>
-                <td className="px-4 py-3">{formatValue(item, item.declared)}</td>
-                <td className="px-4 py-3">{formatValue(item, item.calculated)}</td>
-                <td className="px-4 py-3">{formatValue(item, item.difference)}</td>
+                <td className="px-4 py-3 tabular-nums">{formatValue(item, item.declared)}</td>
+                <td className="px-4 py-3 tabular-nums">{formatValue(item, item.calculated)}</td>
+                <td className="px-4 py-3 tabular-nums">{formatValue(item, item.difference)}</td>
                 <td className="px-4 py-3">
                   <Verdict item={item} />
                 </td>

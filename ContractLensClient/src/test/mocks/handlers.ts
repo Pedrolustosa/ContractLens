@@ -31,7 +31,7 @@ export const handlers = [
   http.get(url('/api/v1/analyses/:id'), () => HttpResponse.json(makeAnalysis())),
   http.get(url('/api/v1/analyses/:id/financing'), () =>
     HttpResponse.json(
-      { error: { code: 'financing_not_found', message: 'Sem cálculo.', details: {} } },
+      { error: { code: 'financing_not_found', message: 'No calculation yet.', details: {} } },
       { status: 404 },
     ),
   ),

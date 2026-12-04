@@ -19,23 +19,23 @@ export function SummaryCards({ financing }: { financing: Financing }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric
-        label="Primeira parcela (recalculada)"
+        label="First installment (recalculated)"
         value={formatCurrency(financing.first_payment)}
-        hint={`Taxa mensal de ${formatPercent(financing.monthly_rate_percent)}`}
+        hint={`Monthly rate of ${formatPercent(financing.monthly_rate_percent)}`}
       />
-      <Metric label="CET anual (recalculado)" value={formatPercent(financing.cet_annual_percent)} />
+      <Metric label="Annual CET (recalculated)" value={formatPercent(financing.cet_annual_percent)} />
       <Metric
-        label="Custo total"
+        label="Total cost"
         value={formatCurrency(scenario.total_cost)}
-        hint={hasExtras ? `Sem extras: ${formatCurrency(baseline.total_cost)}` : undefined}
+        hint={hasExtras ? `Without extras: ${formatCurrency(baseline.total_cost)}` : undefined}
       />
-      <Metric label="Total de juros" value={formatCurrency(scenario.total_interest)} />
+      <Metric label="Total interest" value={formatCurrency(scenario.total_interest)} />
       {hasExtras && (
         <Card className="border-emerald-300 bg-emerald-50 p-4 sm:col-span-2 xl:col-span-4 dark:border-emerald-900 dark:bg-emerald-950/40">
           <p className="text-sm font-medium">
-            Efeito das amortizações extras: economia de {formatCurrency(financing.interest_saved)}{' '}
-            em juros e {financing.months_saved} {financing.months_saved === 1 ? 'mês' : 'meses'} a
-            menos.
+            Effect of extra amortizations: savings of {formatCurrency(financing.interest_saved)} in
+            interest and {financing.months_saved}{' '}
+            {financing.months_saved === 1 ? 'month' : 'months'} fewer.
           </p>
         </Card>
       )}

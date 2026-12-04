@@ -15,20 +15,20 @@ vi.mock('recharts', async (importOriginal) => {
   return { ...actual, ResponsiveContainer: () => <div data-testid="chart" /> }
 })
 
-const routes = [{ path: '/analises/:analysisId/financiamento', element: <FinancingPage /> }]
-const path = `/analises/${ANALYSIS_ID}/financiamento`
+const routes = [{ path: '/analyses/:analysisId/financing', element: <FinancingPage /> }]
+const path = `/analyses/${ANALYSIS_ID}/financing`
 
 describe('FinancingPage', () => {
-  it('pré-preenche os números extraídos e mostra o trecho original ao lado', async () => {
+  it('pre-fills extracted figures and shows the original excerpt beside them', async () => {
     renderRoutes(routes, [path])
 
-    expect(await screen.findByLabelText(/valor financiado/i)).toHaveValue('300000.00')
-    expect(screen.getByLabelText(/prazo/i)).toHaveValue('240')
-    expect(screen.getByText('O valor financiado é de R$ 300.000,00.')).toBeInTheDocument()
-    expect(screen.getAllByText(/trecho original \(página 1\)/i).length).toBeGreaterThan(0)
+    expect(await screen.findByLabelText(/financed amount/i)).toHaveValue('300000.00')
+    expect(screen.getByLabelText(/^term/i)).toHaveValue('240')
+    expect(screen.getByText('The financed amount is R$ 300.000,00.')).toBeInTheDocument()
+    expect(screen.getAllByText(/original excerpt \(page 1\)/i).length).toBeGreaterThan(0)
   })
 
-  it('não calcula sem a confirmação humana dos números', async () => {
+  it('does not calculate without human confirmation of the figures', async () => {
     const user = userEvent.setup()
     let calls = 0
     server.use(
@@ -39,35 +39,35 @@ describe('FinancingPage', () => {
     )
     renderRoutes(routes, [path])
 
-    await user.click(await screen.findByRole('button', { name: /confirmar e calcular/i }))
+    await user.click(await screen.findByRole('button', { name: /confirm and calculate/i }))
 
-    expect(await screen.findByText(/confirme que revisou os números/i)).toBeInTheDocument()
+    expect(await screen.findByText(/confirm that you reviewed the figures/i)).toBeInTheDocument()
     expect(calls).toBe(0)
   })
 
-  it('após confirmar, mostra o recálculo, a divergência e o gráfico', async () => {
+  it('after confirmation shows recalculation, divergence, and chart', async () => {
     const user = userEvent.setup()
     renderRoutes(routes, [path])
 
-    await user.click(await screen.findByLabelText(/revisei os números/i))
-    await user.click(screen.getByRole('button', { name: /confirmar e calcular/i }))
+    await user.click(await screen.findByLabelText(/i reviewed the figures/i))
+    await user.click(screen.getByRole('button', { name: /confirm and calculate/i }))
 
-    const result = await screen.findByRole('region', { name: /resultado do cálculo/i })
-    expect(within(result).getByText('Divergente')).toBeInTheDocument()
-    expect(within(result).getByText('Sem valor declarado')).toBeInTheDocument()
+    const result = await screen.findByRole('region', { name: /calculation result/i })
+    expect(within(result).getByText('Diverges')).toBeInTheDocument()
+    expect(within(result).getByText('No declared value')).toBeInTheDocument()
     expect(within(result).getByTestId('chart')).toBeInTheDocument()
   })
 
-  it('valida a amortização extra dentro do prazo', async () => {
+  it('validates extra amortization within the term', async () => {
     const user = userEvent.setup()
     renderRoutes(routes, [path])
 
-    await user.click(await screen.findByRole('button', { name: /adicionar/i }))
-    await user.type(screen.getByLabelText(/mês da amortização 1/i), '999')
-    await user.type(screen.getByLabelText(/valor da amortização 1/i), '10000')
-    await user.click(screen.getByLabelText(/revisei os números/i))
-    await user.click(screen.getByRole('button', { name: /confirmar e calcular/i }))
+    await user.click(await screen.findByRole('button', { name: /add/i }))
+    await user.type(screen.getByLabelText(/amortization month 1/i), '999')
+    await user.type(screen.getByLabelText(/amortization amount 1/i), '10000')
+    await user.click(screen.getByLabelText(/i reviewed the figures/i))
+    await user.click(screen.getByRole('button', { name: /confirm and calculate/i }))
 
-    expect(await screen.findByText(/mês dentro do prazo/i)).toBeInTheDocument()
+    expect(await screen.findByText(/month must be within the term/i)).toBeInTheDocument()
   })
 })

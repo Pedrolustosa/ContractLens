@@ -24,7 +24,7 @@ async def upload_contract(
     file: UploadFile, use_case: UploadContract = Depends(upload_contract_use_case)
 ) -> ContractOut:
     content = await file.read()
-    contract = await use_case.execute(filename=file.filename or "contrato.pdf", content=content)
+    contract = await use_case.execute(filename=file.filename or "contract.pdf", content=content)
     return ContractOut.from_entity(contract)
 
 

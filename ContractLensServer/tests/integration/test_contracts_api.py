@@ -3,11 +3,11 @@ from fastapi import FastAPI
 
 from tests.factories import FINANCING_PAGES, make_pdf, make_scanned_pdf
 
-PDF = ("contrato.pdf", None, "application/pdf")
+PDF = ("contract.pdf", None, "application/pdf")
 
 
 async def upload(
-    client: httpx.AsyncClient, content: bytes, name: str = "contrato.pdf"
+    client: httpx.AsyncClient, content: bytes, name: str = "contract.pdf"
 ) -> httpx.Response:
     return await client.post(
         "/api/v1/contracts", files={"file": (name, content, "application/pdf")}
@@ -18,7 +18,7 @@ async def test_upload_returns_contract_with_page_sizes(client: httpx.AsyncClient
     response = await upload(client, make_pdf(FINANCING_PAGES))
     assert response.status_code == 201
     body = response.json()
-    assert body["filename"] == "contrato.pdf"
+    assert body["filename"] == "contract.pdf"
     assert body["page_count"] == 2
     assert [p["page"] for p in body["pages"]] == [1, 2]
     assert round(body["pages"][0]["width"]) == 595
@@ -48,11 +48,11 @@ async def test_scanned_pdf_is_rejected_with_guidance(client: httpx.AsyncClient) 
     assert response.status_code == 422
     error = response.json()["error"]
     assert error["code"] == "scanned_pdf"
-    assert "escaneado" in error["message"]
+    assert "scanned" in error["message"].lower()
 
 
 async def test_non_pdf_is_rejected(client: httpx.AsyncClient) -> None:
-    response = await upload(client, b"nao sou um pdf", name="contrato.pdf")
+    response = await upload(client, b"nao sou um pdf", name="contract.pdf")
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "invalid_pdf"
 

@@ -19,4 +19,4 @@ class ContractNotFoundError(NotFoundError):
     code = "contract_not_found"
 
     def __init__(self, contract_id: UUID) -> None:
-        super().__init__(f"Contrato {contract_id} não encontrado.")
+        super().__init__(f"Contract {contract_id} was not found.")

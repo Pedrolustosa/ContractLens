@@ -53,7 +53,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title="ContractLens API",
         version="0.1.0",
-        description="Análise de contratos em PDF. Apoio à leitura: não substitui advogado.",
+        description="PDF contract analysis. Reading aid only — not a substitute for a lawyer.",
         lifespan=lifespan,
     )
     app.add_middleware(

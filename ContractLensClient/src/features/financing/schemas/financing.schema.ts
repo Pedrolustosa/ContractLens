@@ -8,36 +8,36 @@ const required = (label: string) =>
   z
     .string()
     .trim()
-    .min(1, `Informe ${label}.`)
-    .refine((value) => !Number.isNaN(parseDecimal(value)), 'Número inválido.')
+    .min(1, `Enter ${label}.`)
+    .refine((value) => !Number.isNaN(parseDecimal(value)), 'Invalid number.')
 
 const optional = z
   .string()
   .trim()
-  .refine((value) => value === '' || !Number.isNaN(parseDecimal(value)), 'Número inválido.')
+  .refine((value) => value === '' || !Number.isNaN(parseDecimal(value)), 'Invalid number.')
 
 export const financingFormSchema = z
   .object({
-    principal: required('o valor financiado').refine(
+    principal: required('the financed amount').refine(
       (v) => parseDecimal(v) > 0,
-      'Deve ser maior que zero.',
+      'Must be greater than zero.',
     ),
-    annualRate: required('a taxa anual').refine((v) => {
+    annualRate: required('the annual rate').refine((v) => {
       const n = parseDecimal(v)
       return n >= 0 && n <= 200
-    }, 'Use um valor entre 0 e 200.'),
+    }, 'Use a value between 0 and 200.'),
     rateKind: z.enum(['nominal', 'effective']),
-    termMonths: required('o prazo').refine((v) => {
+    termMonths: required('the term').refine((v) => {
       const n = parseDecimal(v)
       return Number.isInteger(n) && n >= 1 && n <= 600
-    }, 'Use um número inteiro entre 1 e 600.'),
+    }, 'Use an integer between 1 and 600.'),
     system: z.enum(['price', 'sac']),
     monthlyFee: optional,
     upfrontFees: optional,
     declaredInstallment: optional,
     declaredCet: optional,
     extras: z.array(z.object({ month: z.string().trim(), amount: z.string().trim() })),
-    confirmed: z.boolean().refine((value) => value, 'Confirme que revisou os números.'),
+    confirmed: z.boolean().refine((value) => value, 'Confirm that you reviewed the figures.'),
   })
   .superRefine((values, ctx) => {
     const term = parseDecimal(values.termMonths)
@@ -47,14 +47,14 @@ export const financingFormSchema = z
         ctx.addIssue({
           code: 'custom',
           path: ['extras', index, 'month'],
-          message: 'Mês dentro do prazo.',
+          message: 'Month must be within the term.',
         })
       }
       if (!(parseDecimal(extra.amount) > 0)) {
         ctx.addIssue({
           code: 'custom',
           path: ['extras', index, 'amount'],
-          message: 'Valor positivo.',
+          message: 'Positive amount.',
         })
       }
     })
@@ -104,9 +104,9 @@ export function buildDefaults(
       upfrontFees: saved.upfront_fees ? text(saved.upfront_fees) : '',
       declaredInstallment: text(saved.declared_installment),
       declaredCet: text(saved.declared_cet_annual_percent),
-      extras: saved.extra_amortizations.map((e) => ({
-        month: text(e.month),
-        amount: text(e.amount),
+      extras: saved.extra_amortizations.map((extra) => ({
+        month: text(extra.month),
+        amount: text(extra.amount),
       })),
       confirmed: false,
     }

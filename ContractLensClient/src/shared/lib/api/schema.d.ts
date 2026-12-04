@@ -82,10 +82,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Start Analysis
-         * @description Cria a análise e a processa em background; acompanhe pelo `status` em GET /analyses/{id}.
-         */
+        /** Start Analysis */
         post: operations["start_analysis_api_v1_contracts__contract_id__analyses_post"];
         delete?: never;
         options?: never;
@@ -137,10 +134,7 @@ export interface paths {
         /** Get Financing */
         get: operations["get_financing_api_v1_analyses__analysis_id__financing_get"];
         put?: never;
-        /**
-         * Calculate Financing
-         * @description Recalcula parcela, CET e custo total dos números confirmados e compara com o contrato.
-         */
+        /** Calculate Financing */
         post: operations["calculate_financing_api_v1_analyses__analysis_id__financing_post"];
         delete?: never;
         options?: never;
@@ -342,10 +336,7 @@ export interface components {
             /** Evidences */
             evidences: components["schemas"]["EvidenceOut"][];
         };
-        /**
-         * FinancingInputsIn
-         * @description Números críticos já revisados pelo usuário. `confirmed` deve ser verdadeiro.
-         */
+        /** FinancingInputsIn */
         FinancingInputsIn: {
             /**
              * Confirmed

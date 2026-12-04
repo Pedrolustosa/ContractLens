@@ -17,7 +17,7 @@ class PdfPlumberTextExtractor:
         try:
             reader = PdfReader(io.BytesIO(content))
             if reader.is_encrypted:
-                raise InvalidPdfError("O PDF está protegido por senha.")
+                raise InvalidPdfError("The PDF is password-protected.")
             with pdfplumber.open(io.BytesIO(content)) as pdf:
                 pages: list[PageSize] = []
                 chunks: list[TextChunk] = []
@@ -30,7 +30,7 @@ class PdfPlumberTextExtractor:
         except InvalidPdfError:
             raise
         except Exception as exc:
-            raise InvalidPdfError("Não foi possível ler o PDF enviado.") from exc
+            raise InvalidPdfError("Could not read the uploaded PDF.") from exc
         return ExtractedDocument(pages=tuple(pages), chunks=chunks)
 
     def _extract_page(self, page: Any, number: int) -> list[TextChunk]:

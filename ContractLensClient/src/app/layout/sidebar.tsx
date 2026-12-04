@@ -67,7 +67,7 @@ function SidebarContent({
   return (
     <>
       <Brand collapsed={collapsed} />
-      <nav aria-label="Navegação principal" className="flex-1 overflow-y-auto p-3">
+      <nav aria-label="Main navigation" className="flex-1 overflow-y-auto p-3">
         <ul className="flex flex-col gap-1">
           {navigationItems.map((item) => (
             <SidebarLink key={item.to} item={item} collapsed={collapsed} onNavigate={onNavigate} />
@@ -104,7 +104,7 @@ export function Sidebar() {
             aria-describedby={undefined}
             className="fixed inset-y-0 left-0 z-50 flex w-sidebar max-w-[85vw] flex-col bg-surface-raised shadow-xl lg:hidden"
           >
-            <Dialog.Title className="sr-only">Menu de navegação</Dialog.Title>
+            <Dialog.Title className="sr-only">Navigation menu</Dialog.Title>
             <SidebarContent collapsed={false} onNavigate={() => setMobileOpen(false)} />
           </Dialog.Content>
         </Dialog.Portal>

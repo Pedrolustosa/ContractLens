@@ -1,12 +1,12 @@
 import { formatBytes, formatCurrency, formatPercent, parseDecimal } from './format'
 
 describe('format', () => {
-  it('formata moeda e percentual em pt-BR', () => {
+  it('formats currency and percent in pt-BR', () => {
     expect(formatCurrency(300000)).toBe('R$ 300.000,00')
     expect(formatPercent(9.5)).toBe('9,50%')
   })
 
-  it('formata tamanho de arquivo', () => {
+  it('formats file size', () => {
     expect(formatBytes(512)).toBe('512 B')
     expect(formatBytes(2048)).toBe('2 KB')
     expect(formatBytes(3 * 1024 * 1024)).toBe('3.0 MB')

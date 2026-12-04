@@ -7,27 +7,27 @@ export function YearlyTable({ years }: { years: YearSummary[] }) {
   return (
     <Card>
       <CardHeader
-        title="Resumo por ano"
-        description="Juros, amortização e saldo ao fim de cada ano."
+        title="Yearly summary"
+        description="Interest, amortization, and balance at year end."
       />
       <div className="max-h-96 overflow-auto">
         <table className="w-full min-w-[32rem] text-left text-sm">
           <thead className="sticky top-0 border-b border-border-subtle bg-surface-raised text-xs text-fg-muted uppercase">
             <tr>
               <th scope="col" className="px-4 py-3 font-medium">
-                Ano
+                Year
               </th>
               <th scope="col" className="px-4 py-3 font-medium">
-                Juros
+                Interest
               </th>
               <th scope="col" className="px-4 py-3 font-medium">
-                Amortização
+                Amortization
               </th>
               <th scope="col" className="px-4 py-3 font-medium">
-                Total pago
+                Total paid
               </th>
               <th scope="col" className="px-4 py-3 font-medium">
-                Saldo final
+                Closing balance
               </th>
             </tr>
           </thead>

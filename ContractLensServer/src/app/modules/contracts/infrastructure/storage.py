@@ -9,7 +9,7 @@ class LocalFileStorage:
 
     def _path(self, key: str) -> Path:
         if Path(key).name != key:
-            raise ValueError("Chave de storage inválida.")
+            raise ValueError("Invalid storage key.")
         return self._base_dir / key
 
     async def save(self, key: str, content: bytes) -> None:

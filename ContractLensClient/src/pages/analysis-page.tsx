@@ -29,10 +29,10 @@ export function AnalysisPage() {
   const clauses = analysis.data?.clauses ?? []
   const { filter, setFilter, counts, visible } = useClauseFilter(clauses)
 
-  if (analysis.isPending) return <Spinner label="Carregando análise…" />
+  if (analysis.isPending) return <Spinner label="Loading analysis…" />
   if (analysis.isError) {
     return (
-      <Alert tone="error" title="Não foi possível carregar a análise">
+      <Alert tone="error" title="Could not load the analysis">
         {getErrorMessage(analysis.error)}
       </Alert>
     )
@@ -52,18 +52,18 @@ export function AnalysisPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="truncate text-xl font-semibold">
-            {contract.data?.filename ?? 'Contrato'}
+            {contract.data?.filename ?? 'Contract'}
           </h2>
           <p className="mt-1 flex items-center gap-2 text-sm text-fg-muted">
-            <StatusBadge status={data.status} /> {data.clauses.length} cláusulas identificadas
+            <StatusBadge status={data.status} /> {data.clauses.length} clauses identified
           </p>
         </div>
         {data.contract_type === 'financing' && (
           <Link
-            to={`/analises/${data.id}/financiamento`}
+            to={`/analyses/${data.id}/financing`}
             className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700"
           >
-            <Calculator className="size-4" aria-hidden /> Confirmar números e calcular
+            <Calculator className="size-4" aria-hidden /> Confirm figures and calculate
           </Link>
         )}
       </div>
@@ -73,8 +73,8 @@ export function AnalysisPage() {
           <SummaryPanel analysis={data} />
           <Card>
             <CardHeader
-              title="Cláusulas e riscos"
-              description="Clique em uma cláusula para ver o trecho destacado no PDF."
+              title="Clauses and risks"
+              description="Click a clause to see the highlighted excerpt on the PDF."
             />
             <div className="p-4">
               <ClauseList
@@ -91,7 +91,7 @@ export function AnalysisPage() {
 
         <div className="min-w-0 lg:sticky lg:top-0 lg:self-start">
           <Card>
-            <CardHeader title="Documento original" />
+            <CardHeader title="Original document" />
             <div className="p-4">
               <PdfViewer
                 fileUrl={contractFileUrl(data.contract_id)}

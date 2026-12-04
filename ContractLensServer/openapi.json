@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ContractLens API",
-    "description": "Análise de contratos em PDF. Apoio à leitura: não substitui advogado.",
+    "description": "PDF contract analysis. Reading aid only — not a substitute for a lawyer.",
     "version": "0.1.0"
   },
   "paths": {
@@ -180,7 +180,6 @@
           "analysis"
         ],
         "summary": "Start Analysis",
-        "description": "Cria a análise e a processa em background; acompanhe pelo `status` em GET /analyses/{id}.",
         "operationId": "start_analysis_api_v1_contracts__contract_id__analyses_post",
         "parameters": [
           {
@@ -321,7 +320,6 @@
           "financing"
         ],
         "summary": "Calculate Financing",
-        "description": "Recalcula parcela, CET e custo total dos números confirmados e compara com o contrato.",
         "operationId": "calculate_financing_api_v1_analyses__analysis_id__financing_post",
         "parameters": [
           {
@@ -1014,8 +1012,7 @@
           "term_months",
           "system"
         ],
-        "title": "FinancingInputsIn",
-        "description": "Números críticos já revisados pelo usuário. `confirmed` deve ser verdadeiro."
+        "title": "FinancingInputsIn"
       },
       "FinancingInputsOut": {
         "properties": {

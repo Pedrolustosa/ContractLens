@@ -1,24 +1,24 @@
 # ContractLens
 
-Plataforma que recebe contratos em PDF (aluguel, prestação de serviços e financiamento), identifica o tipo, extrai as cláusulas-chave, classifica o risco (baixo, médio, alto), gera um resumo em linguagem simples e **destaca os trechos no PDF original**. Em financiamentos, recalcula parcela, custo total e CET e aponta divergências com o que o contrato declara.
+Platform that accepts contract PDFs (rental, services, and financing), detects the type, extracts key clauses, classifies risk (low, medium, high), produces a plain-language summary, and **highlights the source spans on the original PDF**. For financing contracts it recalculates installment, total cost, and APR (CET) and flags divergences from the declared figures.
 
-> **Aviso:** o ContractLens é um apoio à leitura. Não substitui orientação jurídica ou financeira — o aviso aparece fixo em todas as telas.
+> **Disclaimer:** ContractLens is a reading aid. It does not replace legal or financial advice — the notice is fixed on every screen.
 
-## Estrutura
+## Layout
 
 ```
 ContractLens/
-├── ContractLensServer/            # FastAPI — monólito modular hexagonal (SQLite)
+├── ContractLensServer/            # FastAPI — modular hexagonal monolith (SQLite)
 │   ├── src/app/
 │   │   ├── main.py                # composition root (create_app)
 │   │   ├── config.py              # Settings (.env)
-│   │   ├── shared/                # erros, eventos, banco/UoW, logging, http
+│   │   ├── shared/                # errors, events, DB/UoW, logging, http
 │   │   └── modules/
-│   │       ├── contracts/         # upload, extração de texto/posições do PDF
-│   │       ├── analysis/          # tipo, cláusulas, risco, resumo (LLM como porta)
-│   │       └── financing/         # recálculo de parcela, CET, amortização extra
+│   │       ├── contracts/         # upload, PDF text/position extraction
+│   │       ├── analysis/          # type, clauses, risk, summary (LLM as a port)
+│   │       └── financing/         # installment/CET recalculation, extra amortization
 │   │           └── {domain, application, infrastructure, api}
-│   ├── alembic/                   # migrations (modo batch, por causa do SQLite)
+│   ├── alembic/                   # migrations (batch mode for SQLite)
 │   └── tests/                     # unit, integration, e2e
 ├── ContractLensClient/            # React + Vite + TypeScript + Tailwind v4
 │   ├── src/
@@ -26,111 +26,111 @@ ContractLens/
 │   │   ├── features/{contracts,analysis,financing,auth}/
 │   │   │   └── {api,components,hooks,schemas,types.ts,index.ts}
 │   │   ├── shared/{ui,lib,hooks,config}/
-│   │   ├── pages/                 # composição de features por rota
+│   │   ├── pages/                 # feature composition per route
 │   │   ├── test/                  # setup, MSW, factories
-│   │   └── index.css              # tokens do tema (Tailwind v4 @theme)
+│   │   └── index.css              # theme tokens (Tailwind v4 @theme)
 │   ├── e2e/                       # Playwright (layout)
-│   └── openapi/openapi.json       # contrato gerado pelo FastAPI
+│   └── openapi/openapi.json       # contract generated from FastAPI
 ├── .env.example  .gitignore  README.md
 ```
 
-Não há Docker, fila nem banco externo: tudo roda local com uv e npm, e os dados ficam em `ContractLensServer/data/` (arquivo SQLite + PDFs enviados).
+No Docker, queue, or external database: everything runs locally with uv and npm. Data lives under `ContractLensServer/data/` (SQLite file + uploaded PDFs).
 
-## Arquitetura
+## Architecture
 
 ```
- Navegador ──► Vite (5173) ──/api (proxy)──► FastAPI (8000)
+ Browser ──► Vite (5173) ──/api (proxy)──► FastAPI (8000)
                                                 │
                     ┌───────────────────────────┼───────────────────────┐
                     ▼                           ▼                       ▼
                contracts                    analysis                financing
-               (PDF → chunks                (tipo, cláusulas,       (Price/SAC, CET,
-                com página+bbox)             risco, resumo)          amortização extra)
+               (PDF → chunks                (type, clauses,         (Price/SAC, CET,
+                with page+bbox)              risk, summary)          extra amortization)
                     │                           │                       │
-           application (casos de uso) ◄─── portas (Protocol) ───────────┘
+           application (use cases) ◄─── ports (Protocol) ───────────────┘
                     │
            infrastructure: SQLAlchemy async + UoW (SQLite/aiosqlite, WAL),
-           storage local, pdfplumber, LLM (Anthropic | Bedrock | Fake),
-           análise em background (BackgroundTasks do FastAPI)
+           local storage, pdfplumber, LLM (Anthropic | Bedrock | Fake),
+           background analysis (FastAPI BackgroundTasks)
 ```
 
-- **Camadas por módulo:** `api | infrastructure` → `application` → `domain`. O domínio e a aplicação não importam FastAPI, SQLAlchemy nem SDKs; a infraestrutura implementa as portas. O import-linter garante isso (`uv run lint-imports`).
-- **Módulos independentes:** `analysis` lê o texto de `contracts` por um adaptador anticorrupção (`contract_text_reader`), as duas únicas exceções declaradas no import-linter. `financing` usa só ids de análise.
-- **SQLite:** conexões com `foreign_keys=ON`, `journal_mode=WAL` e `busy_timeout`; migrations Alembic com `render_as_batch=True`.
-- **LLM como porta:** `LLMGateway` com adaptadores Anthropic e Bedrock reais e um `FakeLLMGateway` determinístico (padrão). Prompts versionados em `analysis/infrastructure/prompts/v1`. A saída do LLM é validada com Pydantic, há retry, e o risco final é o **maior** entre o proposto pelo modelo e as regras determinísticas.
-- **Rastreabilidade:** cada cláusula guarda os `chunk_id`s de origem (página + bbox). O front converte isso em retângulos sobre o PDF.
-- **Análise em background:** `POST /api/v1/contracts/{id}/analyses` responde `202` com status `pending` e a análise roda depois da resposta (`BackgroundTasks` do FastAPI, sem fila nem worker). O status (`pending/running/completed/failed`) fica no SQLite e o front faz polling. Se o servidor reiniciar no meio, na subida as análises não terminadas passam para `failed` e o usuário pode reanalisar.
-- **Confirmação humana:** o cálculo de financiamento só roda com `confirmed: true`, depois de o usuário conferir cada número ao lado do trecho original.
-- **PDFs escaneados** são recusados com mensagem clara; contratos longos são divididos em partes.
+- **Layers per module:** `api | infrastructure` → `application` → `domain`. Domain and application do not import FastAPI, SQLAlchemy, or SDKs; infrastructure implements the ports. import-linter enforces this (`uv run lint-imports`).
+- **Independent modules:** `analysis` reads text from `contracts` through an anti-corruption adapter (`contract_text_reader`) — the only two exceptions declared in import-linter. `financing` only uses analysis ids.
+- **SQLite:** connections with `foreign_keys=ON`, `journal_mode=WAL`, and `busy_timeout`; Alembic migrations use `render_as_batch=True`.
+- **LLM as a port:** `LLMGateway` with real Anthropic and Bedrock adapters plus a deterministic `FakeLLMGateway` (default). Versioned prompts live in `analysis/infrastructure/prompts/v1`. LLM output is validated with Pydantic, with retries; final risk is the **max** of the model proposal and deterministic rules.
+- **Traceability:** each clause stores source `chunk_id`s (page + bbox). The client turns those into highlight rectangles on the PDF.
+- **Background analysis:** `POST /api/v1/contracts/{id}/analyses` returns `202` with `pending` status and runs after the response (FastAPI `BackgroundTasks`, no queue/worker). Status (`pending/running/completed/failed`) is stored in SQLite; the client polls. On restart, unfinished analyses become `failed` so the user can re-run.
+- **Human confirmation:** financing calculation requires `confirmed: true` after the user checks each figure next to the source excerpt.
+- **Scanned PDFs** are rejected with a clear message; long contracts are split into parts.
 
-## Como rodar
+## Getting started
 
-Requisitos: Python 3.14 + [uv](https://docs.astral.sh/uv/) e Node 24. Use dois terminais, um por pasta.
+Requirements: Python 3.14 + [uv](https://docs.astral.sh/uv/) and Node 24. Use two terminals, one per folder.
 
-### Back-end — `ContractLensServer/`
+### Backend — `ContractLensServer/`
 
 ```bash
 cd ContractLensServer
-uv sync                                    # instala as dependências
-cp ../.env.example .env                    # configuração (LLM_PROVIDER=fake por padrão)
-uv run alembic upgrade head                # cria/atualiza o SQLite em data/app.db
+uv sync                                    # install dependencies
+cp ../.env.example .env                    # config (LLM_PROVIDER=fake by default)
+uv run alembic upgrade head                # create/update SQLite at data/app.db
 uv run uvicorn app.main:create_app --factory --reload --port 8000
 ```
 
 - API: http://localhost:8000 · health: `/health`
-- **Swagger (OpenAPI) ativo:** http://localhost:8000/docs · ReDoc: `/redoc` · schema: `/openapi.json`
+- **Swagger (OpenAPI):** http://localhost:8000/docs · ReDoc: `/redoc` · schema: `/openapi.json`
 
-Outros comandos do back-end:
+Other backend commands:
 
 ```bash
-uv run pytest                              # testes (SQLite temporário)
+uv run pytest                              # tests (temporary SQLite)
 uv run ruff check . && uv run ruff format --check .
-uv run mypy                                # tipagem strict
-uv run lint-imports                        # fronteiras entre camadas e módulos
-uv run python scripts/export_openapi.py    # exporta o OpenAPI para o client
+uv run mypy                                # strict typing
+uv run lint-imports                        # layer and module boundaries
+uv run python scripts/export_openapi.py    # export OpenAPI for the client
 ```
 
-### Front-end — `ContractLensClient/`
+### Frontend — `ContractLensClient/`
 
 ```bash
 cd ContractLensClient
-npm ci                                     # instala as dependências
-npm run dev                                # http://localhost:5173 (encaminha /api para :8000)
+npm ci                                     # install dependencies
+npm run dev                                # http://localhost:5173 (proxies /api to :8000)
 ```
 
-Outros comandos do front-end:
+Other frontend commands:
 
 ```bash
 npm run test                               # Vitest + Testing Library
-npm run lint && npm run format:check       # ESLint (inclui fronteiras) e Prettier
+npm run lint && npm run format:check       # ESLint (incl. boundaries) and Prettier
 npm run typecheck                          # tsc
-npm run build && npm run preview           # build estático + preview
-npx playwright install chromium && npm run e2e   # e2e de layout
-npm run gen-api                            # regenera os tipos a partir de openapi/openapi.json
+npm run build && npm run preview           # static build + preview
+npx playwright install chromium && npm run e2e   # layout e2e
+npm run gen-api                            # regenerate types from openapi/openapi.json
 ```
 
-Fluxo do contrato da API: com o back-end instalado, rode `uv run python scripts/export_openapi.py` em `ContractLensServer/` e depois `npm run gen-api` em `ContractLensClient/`.
+API contract flow: with the backend installed, run `uv run python scripts/export_openapi.py` in `ContractLensServer/`, then `npm run gen-api` in `ContractLensClient/`.
 
-Para usar um LLM real, edite `ContractLensServer/.env`: `LLM_PROVIDER=anthropic` com `ANTHROPIC_API_KEY`, ou `LLM_PROVIDER=bedrock` com credenciais AWS. Se o server não estiver em `localhost:8000`, defina `API_PROXY_TARGET` ao rodar o front.
+To use a real LLM, edit `ContractLensServer/.env`: `LLM_PROVIDER=anthropic` with `ANTHROPIC_API_KEY`, or `LLM_PROVIDER=bedrock` with AWS credentials. If the server is not on `localhost:8000`, set `API_PROXY_TARGET` when running the client.
 
-## Convenções
+## Conventions
 
-- **Server:** Ruff + mypy strict; erros de domínio herdam de `DomainError` e viram `{"error": {code, message, details}}` num único handler; casos de uso recebem portas por construtor; transações via Unit of Work; logs estruturados (structlog).
-- **Client:** features isoladas (`features/<f>/index.ts` é a API pública); **nenhuma feature importa outra** e `shared` não importa de `features` (ESLint `no-restricted-imports`); páginas compõem features; caminhos com `@/` (sem `../../`). Estado de servidor com TanStack Query (sem `useEffect` para fetch), estado de UI (layout/tema) com Zustand, formulários com React Hook Form + Zod, primitivos acessíveis com Radix, rotas com `lazy`.
-- **Contrato da API:** o client é tipado a partir do OpenAPI (`uv run python scripts/export_openapi.py` + `npm run gen-api`).
-- **Tema:** tokens semânticos em `src/index.css` (`@theme`); dark mode por classe `dark`, persistido.
-- **Commits:** Conventional Commits em inglês.
+- **Server:** Ruff + mypy strict; domain errors inherit `DomainError` and map to `{"error": {code, message, details}}` in one handler; use cases take ports via constructor; transactions via Unit of Work; structured logs (structlog).
+- **Client:** isolated features (`features/<f>/index.ts` is the public API); **no feature imports another feature** and `shared` does not import `features` (ESLint `no-restricted-imports`); pages compose features; paths use `@/` (no `../../`). Server state with TanStack Query (no `useEffect` for fetch), UI state (layout/theme) with Zustand, forms with React Hook Form + Zod, accessible primitives with Radix, routes with `lazy`.
+- **API contract:** client is typed from OpenAPI (`uv run python scripts/export_openapi.py` + `npm run gen-api`).
+- **Theme:** semantic tokens in `src/index.css` (`@theme`); dark mode via `dark` class, persisted.
+- **Commits:** Conventional Commits in English.
 
-## Como adicionar um item na sidebar
+## Adding a sidebar item
 
-1. Crie a página em `ContractLensClient/src/pages/` (export nomeado) e registre a rota lazy em `src/app/router.tsx` com `handle: { title }`.
-2. Adicione **uma entrada** em `src/app/layout/navigation.config.ts` (`label`, `to`, `icon` do lucide; opcionais `end` e `permission`). Sidebar, drawer mobile e navbar leem desse único arquivo tipado.
+1. Create the page under `ContractLensClient/src/pages/` (named export) and register a lazy route in `src/app/router.tsx` with `handle: { title }`.
+2. Add **one entry** in `src/app/layout/navigation.config.ts` (`label`, `to`, Lucide `icon`; optional `end` and `permission`). Sidebar, mobile drawer, and navbar all read from that typed file.
 
-## Limitações conhecidas
+## Known limitations
 
-- A análise roda no processo da API: um reinício durante ela a interrompe (marcada como `failed` na subida).
-- SQLite aceita um escritor por vez (WAL + `busy_timeout` mitigam); para vários processos ou muita escrita concorrente, a troca por outro banco exigiria só um novo `DATABASE_URL` e revisão das migrations.
-- O módulo `financing` não valida a existência da análise nem tem chave estrangeira para ela (para manter os módulos independentes); a rota só é útil para análises de financiamento concluídas.
-- A extração de texto roda de forma síncrona no upload; só a análise com LLM vai para background.
-- Não há OCR: PDFs escaneados são rejeitados por desenho.
-- O módulo `auth` do front é um placeholder de sessão (sem login real no MVP).
+- Analysis runs in the API process: a restart mid-job interrupts it (marked `failed` on boot).
+- SQLite allows one writer at a time (WAL + `busy_timeout` help); multi-process or heavy concurrent writes would need a new `DATABASE_URL` and migration review.
+- The `financing` module does not validate that the analysis exists and has no FK to it (module independence); the route is only useful for completed financing analyses.
+- PDF text extraction is synchronous on upload; only LLM analysis runs in the background.
+- No OCR: scanned PDFs are rejected by design.
+- The client `auth` module is a session placeholder (no real login in the MVP).

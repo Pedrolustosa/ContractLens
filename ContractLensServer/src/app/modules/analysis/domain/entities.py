@@ -10,8 +10,7 @@ from app.modules.analysis.domain.risk import RiskLevel
 from app.shared.timestamps import utcnow
 
 DISCLAIMER = (
-    "Esta análise é um apoio à leitura e não substitui a orientação de um advogado "
-    "ou de um consultor financeiro."
+    "This analysis is a reading aid and does not replace advice from a lawyer or financial advisor."
 )
 
 
@@ -93,7 +92,7 @@ class Analysis:
 
     def mark_running(self, prompt_version: str = "") -> None:
         if self.status not in (JobStatus.PENDING, JobStatus.FAILED):
-            raise InvalidAnalysisTransitionError(f"Análise já está {self.status.value}.")
+            raise InvalidAnalysisTransitionError(f"Analysis is already {self.status.value}.")
         self.status = JobStatus.RUNNING
         self.prompt_version = prompt_version
         self.error = None
@@ -108,7 +107,7 @@ class Analysis:
         figures: Sequence[FinancingFigure],
     ) -> None:
         if self.status != JobStatus.RUNNING:
-            raise InvalidAnalysisTransitionError("Só é possível concluir uma análise em execução.")
+            raise InvalidAnalysisTransitionError("Only a running analysis can be completed.")
         self.status = JobStatus.COMPLETED
         self.contract_type = contract_type
         self.summary = summary

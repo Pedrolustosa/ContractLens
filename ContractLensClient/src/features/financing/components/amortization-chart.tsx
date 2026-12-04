@@ -27,16 +27,16 @@ export function AmortizationChart({ financing }: { financing: Financing }) {
   return (
     <Card>
       <CardHeader
-        title="Saldo devedor mês a mês"
+        title="Outstanding balance month by month"
         description={
           hasExtras
-            ? 'Compara o contrato original com o cenário de amortizações extras.'
-            : 'Evolução do saldo devedor ao longo do contrato.'
+            ? 'Compares the original contract with the extra-amortization scenario.'
+            : 'Outstanding balance over the life of the contract.'
         }
       />
       <div
         role="img"
-        aria-label="Gráfico do saldo devedor mês a mês, com e sem amortizações extras"
+        aria-label="Outstanding balance chart month by month, with and without extra amortizations"
         className="h-80 p-4"
       >
         <ResponsiveContainer width="100%" height="100%">
@@ -50,7 +50,7 @@ export function AmortizationChart({ financing }: { financing: Financing }) {
             />
             <Tooltip
               formatter={(value) => formatCurrency(Number(value))}
-              labelFormatter={(label) => `Mês ${String(label as number | string)}`}
+              labelFormatter={(label) => `Month ${String(label as number | string)}`}
               contentStyle={{
                 background: 'var(--color-surface-raised)',
                 border: '1px solid var(--color-border-subtle)',
@@ -59,7 +59,7 @@ export function AmortizationChart({ financing }: { financing: Financing }) {
             />
             <Legend />
             <Line
-              name="Contrato original"
+              name="Contract original"
               dataKey="baseline"
               dot={false}
               stroke="var(--color-fg-muted)"
@@ -67,7 +67,7 @@ export function AmortizationChart({ financing }: { financing: Financing }) {
             />
             {hasExtras && (
               <Line
-                name="Com amortizações extras"
+                name="With extra amortizations"
                 dataKey="withExtras"
                 dot={false}
                 stroke="var(--color-brand-600)"

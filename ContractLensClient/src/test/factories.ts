@@ -7,7 +7,7 @@ export const ANALYSIS_ID = '22222222-2222-4222-8222-222222222222'
 
 export const makeContract = (overrides: Partial<Contract> = {}): Contract => ({
   id: CONTRACT_ID,
-  filename: 'financiamento.pdf',
+  filename: 'financing.pdf',
   size_bytes: 120_000,
   page_count: 2,
   pages: [
@@ -21,11 +21,11 @@ export const makeContract = (overrides: Partial<Contract> = {}): Contract => ({
 export const makeClause = (overrides: Partial<Clause> = {}): Clause => ({
   id: 'c1',
   key: 'acceleration',
-  title: 'Vencimento antecipado',
-  quote: 'Ocorrerá o vencimento antecipado da dívida em caso de qualquer descumprimento.',
-  plain_summary: 'O banco pode cobrar tudo de uma vez se você descumprir qualquer regra.',
+  title: 'Acceleration',
+  quote: 'The debt shall accelerate upon any breach.',
+  plain_summary: 'The bank may demand the full balance at once if you breach any rule.',
   risk: 'high',
-  risk_reason: 'Vencimento antecipado por qualquer descumprimento.',
+  risk_reason: 'Acceleration for any breach.',
   values: {},
   evidences: [
     {
@@ -47,18 +47,18 @@ export const makeAnalysis = (overrides: Partial<Analysis> = {}): Analysis => ({
   contract_id: CONTRACT_ID,
   status: 'completed',
   contract_type: 'financing',
-  contract_type_label: 'Financiamento',
-  summary: 'Contrato de **financiamento** com 3 cláusulas.',
+  contract_type_label: 'Financing',
+  summary: '**Financing** contract with 3 clauses.',
   clauses: [
     makeClause(),
     makeClause({
       id: 'c2',
       key: 'jurisdiction',
-      title: 'Foro',
+      title: 'Venue',
       risk: 'medium',
-      risk_reason: 'Foro de eleição.',
-      plain_summary: 'Disputas serão resolvidas em São Paulo.',
-      quote: 'Fica eleito o foro da comarca de São Paulo.',
+      risk_reason: 'Chosen venue.',
+      plain_summary: 'Disputes will be resolved in São Paulo.',
+      quote: 'The venue of the district of São Paulo is hereby chosen.',
       evidences: [
         {
           chunk_id: 'p1-b4',
@@ -75,20 +75,20 @@ export const makeAnalysis = (overrides: Partial<Analysis> = {}): Analysis => ({
     makeClause({
       id: 'c3',
       key: 'parties',
-      title: 'Partes',
+      title: 'Parties',
       risk: 'low',
-      risk_reason: 'Nenhum ponto de atenção evidente neste trecho.',
-      plain_summary: 'Banco Exemplo e Maria da Silva.',
-      quote: 'De um lado o BANCO EXEMPLO S.A., doravante CREDOR.',
+      risk_reason: 'No clear concern in this excerpt.',
+      plain_summary: 'Example Bank and Maria da Silva.',
+      quote: 'On one side EXAMPLE BANK S.A., hereinafter CREDITOR.',
     }),
   ],
   figures: [
     {
       key: 'principal',
-      label: 'Valor financiado',
+      label: 'Financed amount',
       value: '300000.00',
       raw_text: 'R$ 300.000,00',
-      quote: 'O valor financiado é de R$ 300.000,00.',
+      quote: 'The financed amount is R$ 300.000,00.',
       evidences: [
         {
           chunk_id: 'p1-b2',
@@ -104,31 +104,31 @@ export const makeAnalysis = (overrides: Partial<Analysis> = {}): Analysis => ({
     },
     {
       key: 'nominal_rate_annual',
-      label: 'Taxa nominal (a.a.)',
+      label: 'Nominal rate (p.a.)',
       value: '9.50',
       raw_text: '9,50% ao ano',
-      quote: 'A taxa de juros nominal é de 9,50% ao ano.',
+      quote: 'The nominal interest rate is 9.50% per year.',
       evidences: [],
     },
     {
       key: 'term_months',
-      label: 'Prazo (meses)',
+      label: 'Term (months)',
       value: '240',
-      raw_text: '240 meses',
-      quote: 'O prazo é de 240 meses.',
+      raw_text: '240 months',
+      quote: 'The term is 240 months.',
       evidences: [],
     },
     {
       key: 'installment',
-      label: 'Parcela declarada',
+      label: 'Declared installment',
       value: '2900.00',
       raw_text: 'R$ 2.900,00',
-      quote: 'A primeira parcela é de R$ 2.900,00.',
+      quote: 'The first installment is R$ 2.900,00.',
       evidences: [],
     },
   ],
   error: null,
-  disclaimer: 'Esta análise é um apoio à leitura e não substitui a orientação de um advogado.',
+  disclaimer: 'This analysis is a reading aid and does not replace advice from a lawyer.',
   created_at: '2026-12-01T12:05:00Z',
   updated_at: '2026-12-01T12:06:00Z',
   ...overrides,
@@ -169,7 +169,7 @@ export const makeFinancing = (overrides: Partial<Financing> = {}): Financing => 
   comparisons: [
     {
       key: 'installment',
-      label: 'Primeira parcela (com seguros e tarifas)',
+      label: 'First installment (with insurance and fees)',
       unit: 'money',
       declared: 2900,
       calculated: 3625,
@@ -178,7 +178,7 @@ export const makeFinancing = (overrides: Partial<Financing> = {}): Financing => 
     },
     {
       key: 'cet',
-      label: 'CET anual (%)',
+      label: 'Annual CET (%)',
       unit: 'percent',
       declared: null,
       calculated: 9.92,

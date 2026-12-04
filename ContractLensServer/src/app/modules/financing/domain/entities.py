@@ -44,19 +44,19 @@ class FinancingInputs:
 
     def __post_init__(self) -> None:
         if self.principal <= ZERO:
-            raise InvalidFinancingInputError("O valor financiado deve ser maior que zero.")
+            raise InvalidFinancingInputError("The financed amount must be greater than zero.")
         if not 1 <= self.term_months <= MAX_TERM_MONTHS:
             raise InvalidFinancingInputError(
-                f"O prazo deve estar entre 1 e {MAX_TERM_MONTHS} meses."
+                f"The term must be between 1 and {MAX_TERM_MONTHS} months."
             )
         if not ZERO <= self.annual_rate_percent <= Decimal(200):
-            raise InvalidFinancingInputError("A taxa anual deve estar entre 0% e 200%.")
+            raise InvalidFinancingInputError("The annual rate must be between 0% and 200%.")
         if self.monthly_fee < ZERO or self.upfront_fees < ZERO:
-            raise InvalidFinancingInputError("Tarifas e seguros não podem ser negativos.")
+            raise InvalidFinancingInputError("Fees and insurance cannot be negative.")
         for extra in self.extra_amortizations:
             if not 1 <= extra.month <= self.term_months or extra.amount <= ZERO:
                 raise InvalidFinancingInputError(
-                    "Amortizações extras devem ter mês dentro do prazo e valor positivo."
+                    "Extra amortizations must fall within the term and have a positive amount."
                 )
 
 

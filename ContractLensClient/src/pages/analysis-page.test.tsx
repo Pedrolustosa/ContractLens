@@ -31,64 +31,64 @@ vi.mock('react-pdf', () => ({
 }))
 
 const routes = [
-  { path: '/analises/:analysisId', element: <AnalysisPage /> },
-  { path: '/analises/:analysisId/financiamento', element: <p>Tela de financiamento</p> },
+  { path: '/analyses/:analysisId', element: <AnalysisPage /> },
+  { path: '/analyses/:analysisId/financing', element: <p>Financing screen</p> },
 ]
-const path = `/analises/${ANALYSIS_ID}`
+const path = `/analyses/${ANALYSIS_ID}`
 
 describe('AnalysisPage', () => {
-  it('lista as cláusulas com risco e filtra por nível', async () => {
+  it('lists clauses with risk and filters by level', async () => {
     const user = userEvent.setup()
     renderRoutes(routes, [path])
 
-    expect(await screen.findByText('Vencimento antecipado')).toBeInTheDocument()
-    expect(screen.getByText('Foro')).toBeInTheDocument()
+    expect(await screen.findByText('Acceleration')).toBeInTheDocument()
+    expect(screen.getByText('Venue')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: /^risco alto \(1\)/i }))
+    await user.click(screen.getByRole('button', { name: /^high risk \(1\)/i }))
 
-    expect(screen.getByText('Vencimento antecipado')).toBeInTheDocument()
-    expect(screen.queryByText('Foro')).not.toBeInTheDocument()
+    expect(screen.getByText('Acceleration')).toBeInTheDocument()
+    expect(screen.queryByText('Venue')).not.toBeInTheDocument()
   })
 
-  it('ao clicar numa cláusula, abre a página dela e destaca o trecho no PDF', async () => {
+  it('clicking a clause opens its page and highlights the excerpt on the PDF', async () => {
     const user = userEvent.setup()
     renderRoutes(routes, [path])
 
-    await user.click(await screen.findByRole('button', { name: /vencimento antecipado/i }))
+    await user.click(await screen.findByRole('button', { name: /acceleration/i }))
 
     await waitFor(() => expect(screen.getByTestId('pdf-page')).toHaveAttribute('data-page', '2'))
     expect(screen.getAllByTestId('pdf-highlight').length).toBeGreaterThan(0)
   })
 
-  it('oferece o cálculo apenas para contratos de financiamento', async () => {
+  it('offers calculation only for financing contracts', async () => {
     renderRoutes(routes, [path])
     expect(
-      await screen.findByRole('link', { name: /confirmar números e calcular/i }),
-    ).toHaveAttribute('href', `${path}/financiamento`)
+      await screen.findByRole('link', { name: /confirm figures and calculate/i }),
+    ).toHaveAttribute('href', `${path}/financing`)
   })
 
-  it('não oferece o cálculo em contratos de aluguel', async () => {
+  it('hides calculation for rental contracts', async () => {
     server.use(
       http.get(`${env.apiBaseUrl}/api/v1/analyses/:id`, () =>
         HttpResponse.json(makeAnalysis({ contract_type: 'rental', figures: [] })),
       ),
     )
     renderRoutes(routes, [path])
-    await screen.findByText('Vencimento antecipado')
-    expect(screen.queryByRole('link', { name: /calcular/i })).not.toBeInTheDocument()
+    await screen.findByText('Acceleration')
+    expect(screen.queryByRole('link', { name: /calculate/i })).not.toBeInTheDocument()
   })
 
-  it('mostra o andamento enquanto a análise roda', async () => {
+  it('shows progress while analysis is running', async () => {
     server.use(
       http.get(`${env.apiBaseUrl}/api/v1/analyses/:id`, () =>
         HttpResponse.json(makeAnalysis({ status: 'running', clauses: [], figures: [] })),
       ),
     )
     renderRoutes(routes, [path])
-    expect(await screen.findByText(/classificando os riscos/i)).toBeInTheDocument()
+    expect(await screen.findByText(/classifying risks/i)).toBeInTheDocument()
   })
 
-  it('mostra a falha da análise com a mensagem do servidor', async () => {
+  it('shows analysis failure with the server message', async () => {
     server.use(
       http.get(`${env.apiBaseUrl}/api/v1/analyses/:id`, () =>
         HttpResponse.json(
@@ -96,12 +96,12 @@ describe('AnalysisPage', () => {
             status: 'failed',
             clauses: [],
             figures: [],
-            error: 'Falha ao consultar o modelo.',
+            error: 'Failed to call the model.',
           }),
         ),
       ),
     )
     renderRoutes(routes, [path])
-    expect(await screen.findByRole('alert')).toHaveTextContent(/falha ao consultar o modelo/i)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/failed to call the model/i)
   })
 })

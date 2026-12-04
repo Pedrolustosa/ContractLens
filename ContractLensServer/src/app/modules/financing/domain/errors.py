@@ -11,4 +11,4 @@ class FinancingNotFoundError(NotFoundError):
     code = "financing_not_found"
 
     def __init__(self, analysis_id: UUID) -> None:
-        super().__init__(f"Ainda não há cálculo de financiamento para a análise {analysis_id}.")
+        super().__init__(f"There is no financing calculation yet for analysis {analysis_id}.")

@@ -103,7 +103,7 @@ def test_consolidation_validates_ids_dedupes_and_sorts_by_risk() -> None:
                     key="payment",
                     quote="O aluguel mensal é de R$ 2.500,00",
                     chunk_ids=["p1-b1"],
-                    plain_summary="Aluguel.",
+                    plain_summary="Rental.",
                 ),
                 ExtractedClause(
                     key="payment",
@@ -142,7 +142,7 @@ class FlakyLLM(FakeLLMGateway):
     async def detect_contract_type(self, sample: str):
         self.calls += 1
         if self.calls <= self._failures:
-            raise LLMOutputInvalidError("JSON inválido")
+            raise LLMOutputInvalidError("Invalid JSON")
         return await super().detect_contract_type(sample)
 
 
@@ -155,7 +155,7 @@ async def test_retry_recovers_after_invalid_output() -> None:
 
 async def test_retry_gives_up_after_limit() -> None:
     inner = FlakyLLM(failures=99)
-    with pytest.raises(LLMOutputInvalidError, match="3 tentativas"):
+    with pytest.raises(LLMOutputInvalidError, match="3 attempts"):
         await RetryingLLMGateway(inner, max_retries=2).detect_contract_type("x")
     assert inner.calls == 3
 
@@ -212,7 +212,7 @@ async def test_run_analysis_fails_with_clear_message_for_unknown_type() -> None:
         analysis.id
     )
     assert store[analysis.id].status == JobStatus.FAILED
-    assert "Tipos suportados" in (store[analysis.id].error or "")
+    assert "Supported types" in (store[analysis.id].error or "")
 
 
 async def test_start_analysis_creates_pending_analysis() -> None:

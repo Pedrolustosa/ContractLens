@@ -116,7 +116,7 @@ def _compare_installment(inputs: FinancingInputs, calculated: Decimal) -> Compar
     tolerance = max(INSTALLMENT_TOLERANCE_MIN, calculated * INSTALLMENT_TOLERANCE_RATIO)
     return ComparisonItem(
         key="installment",
-        label="Primeira parcela (com seguros e tarifas)",
+        label="First installment (with insurance and fees)",
         unit="money",
         declared=declared,
         calculated=calculated,
@@ -130,7 +130,7 @@ def _compare_cet(inputs: FinancingInputs, calculated: Decimal) -> ComparisonItem
     difference = declared - calculated if declared is not None else None
     return ComparisonItem(
         key="cet",
-        label="CET anual (%)",
+        label="Annual CET (%)",
         unit="percent",
         declared=declared,
         calculated=calculated,

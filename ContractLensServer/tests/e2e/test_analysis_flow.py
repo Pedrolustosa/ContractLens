@@ -23,8 +23,8 @@ async def test_financing_contract_flow_with_traceable_findings(client: httpx.Asy
     analysis = await analyze(client, FINANCING_PAGES)
     assert analysis["status"] == "completed"
     assert analysis["contract_type"] == "financing"
-    assert analysis["contract_type_label"] == "Financiamento"
-    assert "não substitui" in analysis["disclaimer"]
+    assert analysis["contract_type_label"] == "Financing"
+    assert "does not replace" in analysis["disclaimer"]
     assert analysis["summary"]
     clauses = {c["key"]: c for c in analysis["clauses"]}
     assert {
@@ -128,7 +128,7 @@ async def test_unsupported_contract_fails_with_clear_error(client: httpx.AsyncCl
     ]
     analysis = await analyze(client, pages)
     assert analysis["status"] == "failed"
-    assert "Tipos suportados" in analysis["error"]
+    assert "Supported types" in analysis["error"]
     assert analysis["clauses"] == []
 
 

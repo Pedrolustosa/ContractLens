@@ -42,7 +42,7 @@ def test_tables_become_table_chunks() -> None:
 
 def test_scanned_pdf_is_detected_as_having_no_selectable_text() -> None:
     document = extractor.extract(make_scanned_pdf())
-    with pytest.raises(ScannedPdfError, match="escaneado"):
+    with pytest.raises(ScannedPdfError, match="scanned"):
         ensure_selectable_text(list(document.chunks))
 
 

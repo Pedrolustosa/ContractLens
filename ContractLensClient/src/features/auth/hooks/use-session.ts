@@ -5,8 +5,8 @@ import { persistedSessionSchema } from '../schemas/session.schema'
 import type { SessionUser } from '../types'
 
 export const DEFAULT_USER: SessionUser = {
-  name: 'Usuário ContractLens',
-  email: 'usuario@contractlens.local',
+  name: 'ContractLens User',
+  email: 'user@contractlens.local',
   permissions: ['*'],
 }
 

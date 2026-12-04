@@ -27,5 +27,5 @@ class AnthropicLLMGateway(StructuredLLMGateway):
                 messages=[{"role": "user", "content": user}],
             )
         except anthropic.APIError as exc:
-            raise ExternalServiceError("Falha ao consultar a API da Anthropic.") from exc
+            raise ExternalServiceError("Failed to call the Anthropic API.") from exc
         return "".join(block.text for block in message.content if isinstance(block, TextBlock))

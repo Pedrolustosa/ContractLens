@@ -47,19 +47,19 @@ export function PdfViewer({
         <Button
           variant="secondary"
           size="sm"
-          aria-label="Página anterior"
+          aria-label="Previous page"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
           <ChevronLeft className="size-4" aria-hidden />
         </Button>
         <p className="text-sm text-fg-muted" aria-live="polite">
-          Página {page} de {numPages || '…'}
+          Page {page} of {numPages || '…'}
         </p>
         <Button
           variant="secondary"
           size="sm"
-          aria-label="Próxima página"
+          aria-label="Next page"
           disabled={numPages === 0 || page >= numPages}
           onClick={() => onPageChange(page + 1)}
         >
@@ -74,8 +74,8 @@ export function PdfViewer({
         <Document
           file={fileUrl}
           onLoadSuccess={({ numPages: total }) => setNumPages(total)}
-          loading={<Spinner label="Carregando PDF…" className="p-6" />}
-          error={<Alert tone="error">Não foi possível carregar o PDF.</Alert>}
+          loading={<Spinner label="Loading PDF…" className="p-6" />}
+          error={<Alert tone="error">Could not load the PDF.</Alert>}
         >
           <div className="relative mx-auto w-fit shadow">
             <Page

@@ -15,7 +15,7 @@ interface ClauseListProps {
 }
 
 const FILTERS: { value: RiskFilter; label: string }[] = [
-  { value: 'all', label: 'Todas' },
+  { value: 'all', label: 'All' },
   { value: 'high', label: RISK_LABELS.high },
   { value: 'medium', label: RISK_LABELS.medium },
   { value: 'low', label: RISK_LABELS.low },
@@ -31,7 +31,7 @@ export function ClauseList({
 }: ClauseListProps) {
   return (
     <div className="flex flex-col gap-3">
-      <div role="group" aria-label="Filtrar por risco" className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Filter by risk" className="flex flex-wrap gap-2">
         {FILTERS.map(({ value, label }) => (
           <button
             key={value}
@@ -51,7 +51,7 @@ export function ClauseList({
       </div>
 
       {clauses.length === 0 ? (
-        <p className="py-6 text-center text-sm text-fg-muted">Nenhuma cláusula neste filtro.</p>
+        <p className="py-6 text-center text-sm text-fg-muted">No clauses in this filter.</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {clauses.map((clause) => {
@@ -74,7 +74,7 @@ export function ClauseList({
                     <span className="font-semibold">{clause.title}</span>
                     <span className="flex items-center gap-2">
                       {page !== undefined && (
-                        <span className="text-xs text-fg-muted">Pág. {page}</span>
+                        <span className="text-xs text-fg-muted">p. {page}</span>
                       )}
                       <RiskBadge risk={clause.risk} />
                     </span>

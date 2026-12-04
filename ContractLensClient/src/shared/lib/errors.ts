@@ -17,18 +17,18 @@ export class ApiError extends Error {
         if (error?.message)
           return new ApiError(error.code ?? 'error', error.message, response.status)
         if (response.status === 422) {
-          return new ApiError('validation_error', 'Os dados enviados são inválidos.', 422)
+          return new ApiError('validation_error', 'The submitted data is invalid.', 422)
         }
       }
     } catch (parseError: unknown) {
       void parseError
     }
-    return new ApiError('http_error', `Erro inesperado (${response.status}).`, response.status)
+    return new ApiError('http_error', `Unexpected error (${response.status}).`, response.status)
   }
 }
 
 export function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message
   if (error instanceof Error) return error.message
-  return 'Ocorreu um erro inesperado.'
+  return 'An unexpected error occurred.'
 }

@@ -37,7 +37,7 @@ function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={toggleTheme}
-      aria-label={isDark ? 'Ativar tema claro' : 'Ativar tema escuro'}
+      aria-label={isDark ? 'Enable light theme' : 'Enable dark theme'}
     >
       {isDark ? <Sun className="size-5" aria-hidden /> : <Moon className="size-5" aria-hidden />}
     </Button>
@@ -52,7 +52,7 @@ function UserMenu() {
   if (!user) {
     return (
       <Button size="sm" onClick={signInAsDefault}>
-        Entrar
+        Sign in
       </Button>
     )
   }
@@ -61,7 +61,7 @@ function UserMenu() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label="Menu do usuário"
+          aria-label="User menu"
           className="cursor-pointer rounded-full focus-visible:outline-2"
         >
           <UserAvatar name={user.name} />
@@ -70,14 +70,14 @@ function UserMenu() {
       <DropdownMenuContent>
         <DropdownMenuLabel>{user.email}</DropdownMenuLabel>
         <DropdownMenuItem disabled>
-          <UserRound className="size-4" aria-hidden /> Meu perfil
+          <UserRound className="size-4" aria-hidden /> My profile
         </DropdownMenuItem>
         <DropdownMenuItem disabled>
-          <Settings className="size-4" aria-hidden /> Configurações
+          <Settings className="size-4" aria-hidden /> Settings
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={signOut}>
-          <LogOut className="size-4" aria-hidden /> Sair
+          <LogOut className="size-4" aria-hidden /> Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -97,7 +97,7 @@ export function Navbar() {
         variant="ghost"
         size="icon"
         className="lg:hidden"
-        aria-label="Abrir menu"
+        aria-label="Open menu"
         onClick={() => setMobileOpen(true)}
       >
         <Menu className="size-5" aria-hidden />
@@ -106,7 +106,7 @@ export function Navbar() {
         variant="ghost"
         size="icon"
         className="hidden lg:inline-flex"
-        aria-label={collapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
+        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         aria-controls="sidebar"
         aria-expanded={!collapsed}
         onClick={toggleCollapsed}

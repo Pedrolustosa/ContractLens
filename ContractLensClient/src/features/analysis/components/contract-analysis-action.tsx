@@ -14,7 +14,7 @@ interface ContractAnalysisActionProps {
 }
 
 export function ContractAnalysisStatus({ latest }: { latest?: AnalysisSummary }) {
-  if (!latest) return <span className="text-xs text-fg-muted">Ainda não analisado</span>
+  if (!latest) return <span className="text-xs text-fg-muted">Not analyzed yet</span>
   return <StatusBadge status={latest.status} />
 }
 
@@ -24,8 +24,8 @@ export function ContractAnalysisAction({ contractId, latest }: ContractAnalysisA
 
   if (latest) {
     return (
-      <Button variant="secondary" size="sm" onClick={() => void navigate(`/analises/${latest.id}`)}>
-        Ver análise
+      <Button variant="secondary" size="sm" onClick={() => void navigate(`/analyses/${latest.id}`)}>
+        View analysis
       </Button>
     )
   }
@@ -36,11 +36,11 @@ export function ContractAnalysisAction({ contractId, latest }: ContractAnalysisA
         isLoading={start.isPending}
         onClick={() =>
           start.mutate(contractId, {
-            onSuccess: (analysis) => void navigate(`/analises/${analysis.id}`),
+            onSuccess: (analysis) => void navigate(`/analyses/${analysis.id}`),
           })
         }
       >
-        Analisar
+        Analyze
       </Button>
       {start.isError && (
         <span className="text-xs text-risk-high">{getErrorMessage(start.error)}</span>

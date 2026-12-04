@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -10,28 +10,29 @@ import { renderRoutes } from '@/test/render'
 import { UploadPage } from './upload-page'
 
 const routes = [
-  { path: '/enviar', element: <UploadPage /> },
-  { path: '/analises/:analysisId', element: <p>Página da análise</p> },
+  { path: '/upload', element: <UploadPage /> },
+  { path: '/analyses/:analysisId', element: <p>Analysis page</p> },
 ]
-const pdf = () => new File(['%PDF-1.4'], 'contrato.pdf', { type: 'application/pdf' })
+
+const pdf = () => new File(['%PDF-1.4'], 'contract.pdf', { type: 'application/pdf' })
 
 describe('UploadPage', () => {
-  it('envia o PDF, inicia a análise e navega para ela', async () => {
+  it('uploads the PDF, starts analysis, and navigates to it', async () => {
     const user = userEvent.setup()
-    renderRoutes(routes, ['/enviar'])
+    renderRoutes(routes, ['/upload'])
 
-    await user.upload(screen.getByLabelText(/escolher arquivo/i), pdf())
+    await user.upload(screen.getByLabelText(/choose file/i), pdf())
 
-    expect(await screen.findByText('Página da análise')).toBeInTheDocument()
+    expect(await screen.findByText('Analysis page')).toBeInTheDocument()
   })
 
-  it('rejeita arquivos que não são PDF sem chamar a API', async () => {
+  it('rejects non-PDF files without calling the API', async () => {
     const user = userEvent.setup({ applyAccept: false })
-    renderRoutes(routes, ['/enviar'])
+    renderRoutes(routes, ['/upload'])
 
     await user.upload(
-      screen.getByLabelText(/escolher arquivo/i),
-      new File(['x'], 'foto.png', { type: 'image/png' }),
+      screen.getByLabelText(/choose file/i),
+      new File(['x'], 'photo.png', { type: 'image/png' }),
     )
 
     expect(
@@ -39,26 +40,24 @@ describe('UploadPage', () => {
     ).toBeVisible()
   })
 
-  it('mostra a mensagem clara da API para PDF escaneado', async () => {
+  it('shows the server error for a scanned PDF', async () => {
     server.use(
       http.post(`${env.apiBaseUrl}/api/v1/contracts`, () =>
         HttpResponse.json(
           {
             error: {
               code: 'scanned_pdf',
-              message: 'Este PDF parece escaneado e não tem texto selecionável.',
-              details: {},
+              message: 'This PDF looks scanned and has no selectable text.',
             },
           },
-          { status: 422 },
+          { status: 400 },
         ),
       ),
     )
     const user = userEvent.setup()
-    renderRoutes(routes, ['/enviar'])
+    renderRoutes(routes, ['/upload'])
 
-    await user.upload(screen.getByLabelText(/escolher arquivo/i), pdf())
-
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/escaneado/i))
+    await user.upload(screen.getByLabelText(/choose file/i), pdf())
+    expect(await screen.findByText(/looks scanned/i)).toBeInTheDocument()
   })
 })

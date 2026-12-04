@@ -24,7 +24,7 @@ def test_high_rule_overrides_lower_proposed_level() -> None:
         "",
     )
     assert result.level == RiskLevel.HIGH
-    assert "aviso" in result.reason.lower()
+    assert "notice" in result.reason.lower()
 
 
 def test_proposed_level_is_kept_when_higher_than_rules() -> None:
@@ -79,16 +79,16 @@ def test_financing_config_has_financing_clauses_and_figures() -> None:
 
 
 def test_unknown_type_is_not_supported() -> None:
-    with pytest.raises(UnsupportedContractTypeError, match="Tipos suportados"):
+    with pytest.raises(UnsupportedContractTypeError, match="Supported types"):
         get_config(ContractType.UNKNOWN)
 
 
 def test_new_type_is_just_configuration(monkeypatch: pytest.MonkeyPatch) -> None:
     custom = ContractTypeConfig(
         type=ContractType.UNKNOWN,
-        label="Personalizado",
+        label="Custom",
         detection_keywords=("custom",),
         clause_specs=UNIVERSAL_CLAUSES,
     )
     monkeypatch.setitem(CONTRACT_TYPE_CONFIGS, ContractType.UNKNOWN, custom)
-    assert get_config(ContractType.UNKNOWN).label == "Personalizado"
+    assert get_config(ContractType.UNKNOWN).label == "Custom"

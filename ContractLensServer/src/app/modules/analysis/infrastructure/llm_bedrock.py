@@ -31,4 +31,4 @@ class BedrockLLMGateway(StructuredLLMGateway):
         try:
             return await asyncio.to_thread(call)
         except (BotoCoreError, ClientError) as exc:
-            raise ExternalServiceError("Falha ao consultar o Amazon Bedrock.") from exc
+            raise ExternalServiceError("Failed to call Amazon Bedrock.") from exc

@@ -1,12 +1,12 @@
-Tipo do contrato: $contract_type_label
+Contract type: $contract_type_label
 
-Com base nas cláusulas identificadas abaixo, escreva um resumo em linguagem simples (Markdown, no máximo 180 palavras) para quem vai assinar:
-1. Do que se trata o contrato, em uma frase.
-2. Os pontos que mais merecem atenção (priorize risco alto), em lista curta.
-3. Termine com a frase: "Este resumo é apoio à leitura e não substitui a orientação de um advogado ou consultor financeiro."
+Based on the identified clauses below, write a plain-language summary (Markdown, at most 180 words) for the person who will sign:
+1. What the contract is about, in one sentence.
+2. The points that most deserve attention (prioritize high risk), as a short list.
+3. End with: "This summary is a reading aid and does not replace advice from a lawyer or financial advisor."
 
-Formato da resposta:
-{"summary": "<resumo em Markdown>"}
+Response format:
+{"summary": "<Markdown summary>"}
 
-Cláusulas:
+Clauses:
 $clauses_block

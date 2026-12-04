@@ -35,9 +35,9 @@ class UploadContract:
     async def execute(self, *, filename: str, content: bytes) -> Contract:
         if len(content) > self._max_upload_bytes:
             limit_mb = self._max_upload_bytes // (1024 * 1024)
-            raise FileTooLargeError(f"O arquivo excede o limite de {limit_mb} MB.")
+            raise FileTooLargeError(f"The file exceeds the {limit_mb} MB limit.")
         if not content.startswith(PDF_MAGIC):
-            raise InvalidPdfError("O arquivo enviado não é um PDF válido.")
+            raise InvalidPdfError("The uploaded file is not a valid PDF.")
         document = await asyncio.to_thread(self._extractor.extract, content)
         ensure_selectable_text(list(document.chunks))
         contract = Contract.create(

@@ -28,12 +28,12 @@ from app.modules.analysis.infrastructure.prompt_loader import (
 def parse_structured[T: BaseModel](raw: str, model: type[T]) -> T:
     start, end = (raw.find("{"), raw.rfind("}"))
     if start == -1 or end <= start:
-        raise LLMOutputInvalidError("A resposta do modelo não contém JSON.")
+        raise LLMOutputInvalidError("The model response does not contain JSON.")
     try:
         return model.model_validate_json(raw[start : end + 1])
     except ValidationError as exc:
         raise LLMOutputInvalidError(
-            "A resposta do modelo não segue o formato esperado.",
+            "The model response does not match the expected format.",
             details={"errors": exc.error_count()},
         ) from exc
 
@@ -46,11 +46,12 @@ def _figures_block(specs: Sequence[FigureSpec]) -> str:
     if not specs:
         return ""
     lines = "\n".join(f'- key="{s.key}" | {s.label}: {s.description}' for s in specs)
-    return f"Números críticos procurados (campo `figures`; omita os que não aparecerem):\n{lines}\n"
+    header = "Critical figures to look for (`figures` field; omit any that do not appear):"
+    return f"{header}\n{lines}\n"
 
 
 def _chunks_block(chunks: Sequence[ChunkRef]) -> str:
-    return "\n\n".join(f"[{c.id}] (página {c.page}, {c.kind})\n{c.text}" for c in chunks)
+    return "\n\n".join(f"[{c.id}] (page {c.page}, {c.kind})\n{c.text}" for c in chunks)
 
 
 def _summary_clauses_block(clauses: Sequence[Clause]) -> str:

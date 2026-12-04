@@ -24,7 +24,7 @@ const middleware: Middleware = {
   onError() {
     return new ApiError(
       'network_error',
-      'Não foi possível conectar ao servidor. Tente novamente.',
+      'Could not connect to the server. Please try again.',
       0,
     )
   },
@@ -43,6 +43,6 @@ export function apiUrl(path: string): string {
 
 export function unwrap<T>(data: T | undefined): T {
   if (data === undefined)
-    throw new ApiError('empty_response', 'A resposta do servidor veio vazia.', 0)
+    throw new ApiError('empty_response', 'The server response was empty.', 0)
   return data
 }

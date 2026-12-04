@@ -12,8 +12,8 @@ export function SummaryPanel({ analysis }: { analysis: Analysis }) {
   return (
     <Card>
       <CardHeader
-        title="Resumo em linguagem simples"
-        description={typeLabel ? `Tipo identificado: ${typeLabel}` : undefined}
+        title="Plain-language summary"
+        description={typeLabel ? `Identified type: ${typeLabel}` : undefined}
       />
       <div className="space-y-2 p-4 text-sm [&_li]:ml-5 [&_li]:list-disc [&_strong]:font-semibold">
         <ReactMarkdown>{analysis.summary ?? ''}</ReactMarkdown>

@@ -35,7 +35,7 @@ class RetryingLLMGateway:
                 last_error = exc
                 logger.warning("llm_output_invalid", call=name, attempt=attempt, attempts=attempts)
         raise LLMOutputInvalidError(
-            f"O modelo não retornou uma resposta válida após {attempts} tentativas.",
+            f"The model did not return a valid response after {attempts} attempts.",
             details={"call": name},
         ) from last_error
 

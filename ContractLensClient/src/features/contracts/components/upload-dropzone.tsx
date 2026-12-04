@@ -11,7 +11,6 @@ import { validatePdfFile } from '../schemas/upload.schema'
 interface UploadDropzoneProps {
   onFile: (file: File) => void
   disabled?: boolean
-
   error?: string | null
 }
 
@@ -46,9 +45,9 @@ export function UploadDropzone({ onFile, disabled = false, error }: UploadDropzo
         )}
       >
         <FileUp className="size-10 text-brand-600" aria-hidden />
-        <p className="font-medium">Arraste o contrato em PDF para cá</p>
+        <p className="font-medium">Drag a PDF contract here</p>
         <p className="text-sm text-fg-muted">
-          ou escolha um arquivo (somente PDF com texto selecionável, até {MAX_UPLOAD_MB} MB)
+          or choose a file (selectable-text PDF only, up to {MAX_UPLOAD_MB} MB)
         </p>
         <label
           htmlFor={inputId}
@@ -57,7 +56,7 @@ export function UploadDropzone({ onFile, disabled = false, error }: UploadDropzo
             disabled && 'pointer-events-none opacity-50',
           )}
         >
-          Escolher arquivo
+          Choose file
           <input
             id={inputId}
             type="file"

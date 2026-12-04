@@ -43,26 +43,26 @@ _HIGH = RiskLevel.HIGH
 UNIVERSAL_CLAUSES: tuple[ClauseSpec, ...] = (
     ClauseSpec(
         "parties",
-        "Partes",
-        "Quem são as partes do contrato (nome, documento e papel de cada uma).",
+        "Parties",
+        "Who the parties are (name, ID, and role of each).",
         ("contratante", "contratada", "locador", "locatario", "credor", "devedor", "qualificad"),
     ),
     ClauseSpec(
         "term",
-        "Vigência",
-        "Prazo de duração, data de início e de término.",
+        "Term",
+        "Duration, start date, and end date.",
         ("vigencia", "prazo de", "prazo do contrato", "prazo da locacao"),
     ),
     ClauseSpec(
         "payment",
-        "Valor e forma de pagamento",
-        "Valores, periodicidade, vencimento e meios de pagamento.",
+        "Amount and payment method",
+        "Amounts, frequency, due dates, and payment methods.",
         ("forma de pagamento", "pagamento", "pagara", "valor mensal", "valor total"),
     ),
     ClauseSpec(
         "auto_renewal",
-        "Renovação automática",
-        "Se o contrato renova ou prorroga sozinho e como cancelar a renovação.",
+        "Automatic renewal",
+        "Whether the contract renews or extends on its own and how to cancel renewal.",
         (
             "renovacao automatica",
             "renovado automaticamente",
@@ -72,102 +72,102 @@ UNIVERSAL_CLAUSES: tuple[ClauseSpec, ...] = (
         ),
         (
             RiskRule(
-                "(sem|independente(mente)? de) (previo )?(aviso|notificacao)",
+                r"(sem|independente(mente)? de) (previo )?(aviso|notificacao)",
                 _HIGH,
-                "Renova sem exigir aviso prévio, o que dificulta o cancelamento a tempo.",
+                "Renews without prior notice, which makes timely cancellation harder.",
             ),
             RiskRule(
-                "renov|prorrog",
+                r"renov|prorrog",
                 _MEDIUM,
-                "A renovação automática pode prender você a novo período se não houver cancelamento a tempo.",
+                "Automatic renewal may lock you into a new period if you do not cancel in time.",
             ),
         ),
     ),
     ClauseSpec(
         "penalty",
-        "Multa",
-        "Multas e cláusulas penais por descumprimento ou rescisão antecipada.",
+        "Penalty",
+        "Penalties for breach or early termination.",
         ("multa", "clausula penal", "penalidade"),
         (
             RiskRule(
-                "\\b([1-9]\\d|\\d{3,})(,\\d+)?\\s*%",
+                r"\b([1-9]\d|\d{3,})(,\d+)?\s*%",
                 _HIGH,
-                "Percentual de multa elevado (a partir de 10%).",
+                "High penalty percentage (10% or more).",
             ),
             RiskRule(
-                "multa (integral|total)|valor integral",
+                r"multa (integral|total)|valor integral",
                 _HIGH,
-                "Multa integral, sem proporcionalidade ao tempo restante.",
+                "Full penalty with no proportionality to the remaining term.",
             ),
             RiskRule(
-                "\\d+(,\\d+)?\\s*%|\\d+ \\(?\\w+\\)? (alugueis|mensalidades|parcelas)",
+                r"\d+(,\d+)?\s*%|\d+ \(?\w+\)? (alugueis|mensalidades|parcelas)",
                 _MEDIUM,
-                "Confira se a multa é proporcional ao descumprimento.",
+                "Check whether the penalty is proportional to the breach.",
             ),
         ),
     ),
     ClauseSpec(
         "termination",
-        "Rescisão",
-        "Hipóteses, prazos de aviso e consequências da rescisão.",
+        "Termination",
+        "Grounds, notice periods, and consequences of termination.",
         ("rescisao", "rescindir", "rescindido", "resilicao", "denuncia do contrato"),
         (
             RiskRule(
-                "unilateral|a qualquer tempo|imotivad|sem justa causa",
+                r"unilateral|a qualquer tempo|imotivad|sem justa causa",
                 _MEDIUM,
-                "Rescisão unilateral ou imotivada: veja quem pode usá-la e com que aviso.",
+                "Unilateral or without-cause termination: see who may use it and with what notice.",
             ),
         ),
     ),
     ClauseSpec(
         "jurisdiction",
-        "Foro",
-        "Foro (cidade/comarca) para resolver disputas.",
+        "Venue",
+        "Venue (city/district) for resolving disputes.",
         ("foro", "comarca"),
         (
             RiskRule(
-                "foro de eleicao|elege(m)? o foro|fica eleito o foro",
+                r"foro de eleicao|elege(m)? o foro|fica eleito o foro",
                 _MEDIUM,
-                "Foro de eleição: verifique se é compatível com o seu domicílio.",
+                "Chosen venue: check whether it matches your domicile.",
             ),
         ),
     ),
     ClauseSpec(
         "confidentiality",
-        "Confidencialidade",
-        "Dever de sigilo sobre informações do contrato.",
+        "Confidentiality",
+        "Duty to keep contract information confidential.",
         ("confidencial", "sigilo", "nao divulgar"),
     ),
 )
 RENTAL_CONFIG = ContractTypeConfig(
     type=ContractType.RENTAL,
-    label="Aluguel",
+    label="Rental",
     detection_keywords=("locador", "locatario", "locacao", "aluguel", "imovel locado", "locado"),
     clause_specs=(
         *UNIVERSAL_CLAUSES,
         ClauseSpec(
             "readjustment",
-            "Reajuste do aluguel",
-            "Índice e periodicidade de reajuste.",
+            "Rent adjustment",
+            "Index and frequency of rent adjustments.",
             ("reajuste", "igpm", "igp-m", "ipca", "indice de correcao"),
             (
                 RiskRule(
-                    "reajust\\w*.{0,60}(semestral|trimestral|mensalmente)",
+                    r"reajust\w*.{0,60}(semestral|trimestral|mensalmente)",
                     _MEDIUM,
-                    "Reajuste em prazo menor que 12 meses pode ser contestado; costuma-se exigir periodicidade mínima anual.",
+                    "Adjustment more often than every 12 months may be contested; annual cadence is usual.",
                 ),
             ),
         ),
         ClauseSpec(
             "rental_guarantee",
-            "Garantia da locação",
-            "Fiador, caução, seguro-fiança ou título de capitalização.",
+            "Rental guarantee",
+            "Guarantor, deposit, surety insurance, or capitalization title.",
             ("fiador", "caucao", "seguro fianca", "titulo de capitalizacao", "garantia"),
             (
                 RiskRule(
-                    "fiador.{0,120}(renuncia|beneficio de ordem)",
+                    r"fiador.{0,120}(renuncia|beneficio de ordem)",
                     _MEDIUM,
-                    "O fiador abre mão do benefício de ordem e responde diretamente pela dívida.",
+                    "The guarantor waives the benefit of order and is directly liable for the debt.",
                 ),
             ),
         ),
@@ -175,51 +175,53 @@ RENTAL_CONFIG = ContractTypeConfig(
 )
 SERVICES_CONFIG = ContractTypeConfig(
     type=ContractType.SERVICES,
-    label="Prestação de serviços",
+    label="Services",
     detection_keywords=("prestacao de servicos", "prestador", "contratada", "escopo", "servicos"),
     clause_specs=(
         *UNIVERSAL_CLAUSES,
         ClauseSpec(
             "scope",
-            "Escopo e entregas",
-            "O que será entregue, prazos e critérios de aceite.",
+            "Scope and deliverables",
+            "What will be delivered, deadlines, and acceptance criteria.",
             ("objeto", "escopo", "entrega", "servicos de"),
         ),
         ClauseSpec(
             "liability",
-            "Responsabilidade e indenização",
-            "Limites de responsabilidade, indenizações e perdas e danos.",
+            "Liability and indemnity",
+            "Liability caps, indemnities, and damages.",
             ("responsabilidade", "indeniza", "perdas e danos"),
             (
                 RiskRule(
-                    "ilimitad|integral|solidari",
+                    r"ilimitad|integral|solidari",
                     _HIGH,
-                    "Responsabilidade ilimitada ou solidária pode gerar custo muito acima do contrato.",
+                    "Unlimited or joint liability can create cost far beyond the contract.",
                 ),
             ),
         ),
         ClauseSpec(
             "intellectual_property",
-            "Propriedade intelectual",
-            "Titularidade do que for produzido durante o contrato.",
+            "Intellectual property",
+            "Ownership of work produced under the contract.",
             ("propriedade intelectual", "direitos autorais", "titularidade"),
         ),
     ),
 )
 FINANCING_FIGURES: tuple[FigureSpec, ...] = (
-    FigureSpec("principal", "Valor financiado", "Valor principal financiado (R$), ex.: 300000.00"),
-    FigureSpec("nominal_rate_annual", "Taxa nominal (a.a.)", "Taxa nominal anual em %, ex.: 9.50"),
+    FigureSpec("principal", "Financed amount", "Principal financed amount (BRL), e.g. 300000.00"),
+    FigureSpec("nominal_rate_annual", "Nominal rate (p.a.)", "Nominal annual rate in %, e.g. 9.50"),
     FigureSpec(
-        "effective_rate_annual", "Taxa efetiva (a.a.)", "Taxa efetiva anual em %, ex.: 9.92"
+        "effective_rate_annual", "Effective rate (p.a.)", "Effective annual rate in %, e.g. 9.92"
     ),
-    FigureSpec("term_months", "Prazo (meses)", "Número de parcelas/meses, ex.: 240"),
-    FigureSpec("installment", "Parcela declarada", "Valor da primeira parcela (R$), ex.: 2900.00"),
-    FigureSpec("cet_annual", "CET declarado (a.a.)", "Custo Efetivo Total anual em %, ex.: 10.35"),
-    FigureSpec("amortization_system", "Sistema de amortização", "'sac' ou 'price'"),
+    FigureSpec("term_months", "Term (months)", "Number of installments/months, e.g. 240"),
+    FigureSpec(
+        "installment", "Declared installment", "First installment amount (BRL), e.g. 2900.00"
+    ),
+    FigureSpec("cet_annual", "Declared CET (p.a.)", "Total Effective Cost annual %, e.g. 10.35"),
+    FigureSpec("amortization_system", "Amortization system", "'sac' or 'price'"),
 )
 FINANCING_CONFIG = ContractTypeConfig(
     type=ContractType.FINANCING,
-    label="Financiamento",
+    label="Financing",
     detection_keywords=(
         "financiamento",
         "financiad",
@@ -235,32 +237,32 @@ FINANCING_CONFIG = ContractTypeConfig(
         *UNIVERSAL_CLAUSES,
         ClauseSpec(
             "nominal_rate",
-            "Taxa de juros nominal",
-            "Taxa nominal contratada.",
+            "Nominal interest rate",
+            "Contracted nominal rate.",
             ("taxa nominal", "juros nominal", "taxa de juros nominal"),
         ),
         ClauseSpec(
             "effective_rate",
-            "Taxa de juros efetiva",
-            "Taxa efetiva contratada.",
+            "Effective interest rate",
+            "Contracted effective rate.",
             ("taxa efetiva", "juros efetiva", "taxa de juros efetiva"),
         ),
         ClauseSpec(
             "cet",
-            "Custo Efetivo Total (CET)",
-            "CET anual e mensal informado.",
+            "Total Effective Cost (CET)",
+            "Stated annual and monthly CET.",
             ("custo efetivo total", "cet"),
         ),
         ClauseSpec(
             "amortization_system",
-            "Sistema de amortização",
-            "SAC, Price ou outro sistema.",
+            "Amortization system",
+            "SAC, Price, or another system.",
             ("sistema de amortizacao", "tabela price", "amortizacao constante", "sac"),
         ),
         ClauseSpec(
             "correction_index",
-            "Índice de correção",
-            "Índice que corrige saldo e parcelas (TR, IPCA, IGP-M...).",
+            "Indexation",
+            "Index that adjusts balance and installments (TR, IPCA, IGP-M...).",
             (
                 "indice de correcao",
                 "correcao monetaria",
@@ -271,64 +273,66 @@ FINANCING_CONFIG = ContractTypeConfig(
             ),
             (
                 RiskRule(
-                    "igp-?m", _MEDIUM, "O IGP-M pode oscilar bastante e elevar saldo e parcelas."
+                    r"igp-?m",
+                    _MEDIUM,
+                    "IGP-M can swing sharply and raise the balance and installments.",
                 ),
             ),
         ),
         ClauseSpec(
             "insurance_fees",
-            "Seguros e tarifas",
-            "Seguros obrigatórios, tarifas e taxas cobradas junto às parcelas.",
+            "Insurance and fees",
+            "Mandatory insurance, fees, and charges billed with installments.",
             ("seguro", "tarifa", "taxa de administracao", "taxa de avaliacao"),
             (
                 RiskRule(
-                    "obrigatori|tarifa de (avaliacao|cadastro)",
+                    r"obrigatori|tarifa de (avaliacao|cadastro)",
                     _MEDIUM,
-                    "Confira se seguros e tarifas são obrigatórios e se você pode escolher a seguradora.",
+                    "Check whether insurance and fees are mandatory and whether you may choose the insurer.",
                 ),
             ),
             default_risk=_MEDIUM,
         ),
         ClauseSpec(
             "late_charges",
-            "Juros e multa por atraso",
-            "Encargos em caso de atraso no pagamento.",
+            "Late interest and penalties",
+            "Charges when payment is late.",
             ("juros de mora", "multa moratoria", "atraso no pagamento", "inadimplemento"),
             (
                 RiskRule(
-                    "multa[^.]{0,40}\\b(1\\d|[2-9]\\d)\\s*%",
+                    r"multa[^.]{0,40}\b(1\d|[2-9]\d)\s*%",
                     _HIGH,
-                    "Multa por atraso acima de 10%.",
+                    "Late penalty above 10%.",
                 ),
                 RiskRule(
-                    "\\d+(,\\d+)?\\s*%",
+                    r"\d+(,\d+)?\s*%",
                     _MEDIUM,
-                    "Encargos por atraso elevam o custo se houver inadimplência.",
+                    "Late charges raise the cost if you fall behind.",
                 ),
             ),
         ),
         ClauseSpec(
             "acceleration",
-            "Vencimento antecipado",
-            "Hipóteses em que toda a dívida vence de uma vez.",
+            "Acceleration",
+            "Cases where the full debt becomes due at once.",
             ("vencimento antecipado", "vencera antecipadamente", "antecipadamente"),
             (
                 RiskRule(
-                    "qualquer (descumprimento|atraso|inadimplemento)|independentemente de (notificacao|aviso)|sem (previa )?notificacao",
+                    r"qualquer (descumprimento|atraso|inadimplemento)|independentemente de (notificacao|aviso)|sem (previa )?notificacao",
                     _HIGH,
-                    "Vencimento antecipado por qualquer descumprimento ou sem notificação prévia.",
+                    "Acceleration for any breach or without prior notice.",
                 ),
                 RiskRule(
-                    "vencimento antecipado|antecipadamente",
+                    r"vencimento antecipado|antecipadamente",
                     _MEDIUM,
-                    "Todo o saldo pode vencer de uma vez em certas hipóteses.",
+                    "The full balance may become due at once in some cases.",
                 ),
             ),
         ),
         ClauseSpec(
             "early_payoff",
-            "Amortização e quitação antecipada",
-            "Direito e custo de amortizar ou quitar antes do prazo.",
+            "Early amortization and payoff",
+            "Right and cost to amortize or pay off early.",
             (
                 "quitacao antecipada",
                 "amortizacao antecipada",
@@ -337,23 +341,23 @@ FINANCING_CONFIG = ContractTypeConfig(
             ),
             (
                 RiskRule(
-                    "vedad|nao (sera )?permitid|proibid",
+                    r"vedad|nao (sera )?permitid|proibid",
                     _HIGH,
-                    "Restringe a quitação ou amortização antecipada.",
+                    "Restricts early payoff or amortization.",
                 ),
-                RiskRule("tarifa|taxa|multa", _MEDIUM, "Há custo para antecipar o pagamento."),
+                RiskRule(r"tarifa|taxa|multa", _MEDIUM, "There is a cost to pay early."),
             ),
         ),
         ClauseSpec(
             "collateral",
-            "Garantia",
-            "Bem ou garantia que assegura a dívida.",
+            "Collateral",
+            "Asset or security backing the debt.",
             ("alienacao fiduciaria", "hipoteca", "garantia", "aval"),
             (
                 RiskRule(
-                    "alienacao fiduciaria",
+                    r"alienacao fiduciaria",
                     _MEDIUM,
-                    "Alienação fiduciária: o bem fica em garantia e pode ser retomado se houver inadimplência.",
+                    "Fiduciary alienation: the asset is collateral and may be repossessed on default.",
                 ),
             ),
         ),
@@ -370,6 +374,6 @@ def get_config(contract_type: ContractType) -> ContractTypeConfig:
     if config is None:
         supported = ", ".join(c.label.lower() for c in CONTRACT_TYPE_CONFIGS.values())
         raise UnsupportedContractTypeError(
-            f"Não foi possível identificar o tipo do contrato. Tipos suportados: {supported}."
+            f"Could not identify the contract type. Supported types: {supported}."
         )
     return config

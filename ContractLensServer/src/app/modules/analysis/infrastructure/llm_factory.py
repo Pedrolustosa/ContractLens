@@ -11,7 +11,7 @@ def build_llm_gateway(settings: Settings) -> LLMGateway:
     match settings.llm_provider:
         case "anthropic":
             if settings.anthropic_api_key is None:
-                raise ValueError("ANTHROPIC_API_KEY é obrigatório com LLM_PROVIDER=anthropic.")
+                raise ValueError("ANTHROPIC_API_KEY is required when LLM_PROVIDER=anthropic.")
             gateway = AnthropicLLMGateway(
                 api_key=settings.anthropic_api_key.get_secret_value(),
                 model=settings.anthropic_model,

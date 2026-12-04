@@ -65,7 +65,7 @@ class RunAnalysis:
             analysis.fail(exc.message)
         except Exception:
             logger.exception("analysis_crashed", analysis_id=str(analysis_id))
-            analysis.fail("Falha inesperada ao analisar o contrato.")
+            analysis.fail("Unexpected failure while analyzing the contract.")
         async with self._uow_factory() as uow:
             await uow.analyses.save(analysis)
             await uow.commit()
@@ -109,7 +109,7 @@ class FailInterruptedAnalyses:
         async with self._uow_factory() as uow:
             for analysis in await uow.analyses.list_all():
                 if analysis.status in (JobStatus.PENDING, JobStatus.RUNNING):
-                    analysis.fail("A análise foi interrompida por um reinício do servidor.")
+                    analysis.fail("The analysis was interrupted by a server restart.")
                     await uow.analyses.save(analysis)
                     count += 1
             await uow.commit()

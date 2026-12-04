@@ -21,7 +21,7 @@ export function UploadPage() {
     try {
       const contract = await createContract.mutateAsync(file)
       const analysis = await startAnalysis.mutateAsync(contract.id)
-      await navigate(`/analises/${analysis.id}`)
+      await navigate(`/analyses/${analysis.id}`)
     } catch (caught) {
       setError(getErrorMessage(caught))
     }
@@ -31,19 +31,22 @@ export function UploadPage() {
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <Card>
         <CardHeader
-          title="Envie o contrato para análise"
-          description="Aluguel, prestação de serviços ou financiamento. Identificamos o tipo, extraímos as cláusulas-chave e classificamos o risco."
+          title="Upload a contract for analysis"
+          description="Rental, services, or financing. We detect the type, extract key clauses, and classify risk."
         />
         <div className="p-4">
           <UploadDropzone onFile={(file) => void handleFile(file)} disabled={busy} error={error} />
-          {createContract.isPending && <Spinner label="Enviando e lendo o PDF…" className="mt-4" />}
-          {startAnalysis.isPending && <Spinner label="Iniciando a análise…" className="mt-4" />}
+          {createContract.isPending && (
+            <Spinner label="Uploading and reading the PDF…" className="mt-4" />
+          )}
+          {startAnalysis.isPending && (
+            <Spinner label="Starting analysis…" className="mt-4" />
+          )}
         </div>
       </Card>
-      <Alert tone="info" title="Antes de enviar">
-        Aceitamos apenas PDFs com texto selecionável. Se o seu contrato é uma foto ou um documento
-        escaneado, aplique OCR antes de enviar. Seus números críticos sempre passam pela sua
-        confirmação antes de qualquer cálculo.
+      <Alert tone="info" title="Before you upload">
+        We only accept PDFs with selectable text. If your contract is a photo or a scanned document,
+        run OCR first. Critical figures always require your confirmation before any calculation.
       </Alert>
     </div>
   )

@@ -16,29 +16,29 @@ export function ContractTable({ contracts, renderActions, renderStatus }: Contra
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[40rem] text-left text-sm">
-        <caption className="sr-only">Contratos enviados</caption>
+        <caption className="sr-only">Uploaded contracts</caption>
         <thead className="border-b border-border-subtle text-xs text-fg-muted uppercase">
           <tr>
             <th scope="col" className="px-4 py-3 font-medium">
-              Arquivo
+              File
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Páginas
+              Pages
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Tamanho
+              Size
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Enviado em
+              Uploaded
             </th>
             {renderStatus && (
               <th scope="col" className="px-4 py-3 font-medium">
-                Análise
+                Analysis
               </th>
             )}
             {renderActions && (
               <th scope="col" className="px-4 py-3 text-right font-medium">
-                Ações
+                Actions
               </th>
             )}
           </tr>

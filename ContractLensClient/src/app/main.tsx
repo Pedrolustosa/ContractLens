@@ -8,7 +8,7 @@ import { Providers } from './providers'
 import { router } from './router'
 
 const root = document.getElementById('root')
-if (!root) throw new Error('Elemento #root não encontrado.')
+if (!root) throw new Error('Root element #root not found.')
 
 createRoot(root).render(
   <StrictMode>

@@ -51,7 +51,7 @@ class Contract:
         cls, *, filename: str, size_bytes: int, sha256: str, pages: tuple[PageSize, ...]
     ) -> Contract:
         if not filename.lower().endswith(".pdf"):
-            raise InvalidPdfError("Envie um arquivo PDF.")
+            raise InvalidPdfError("Please upload a PDF file.")
         contract_id = uuid4()
         return cls(
             id=contract_id,
@@ -69,7 +69,7 @@ def ensure_selectable_text(chunks: list[TextChunk]) -> None:
     total = sum(len(chunk.text.strip()) for chunk in chunks)
     if total < MIN_TEXT_CHARS:
         raise ScannedPdfError(
-            "Este PDF parece ser um documento escaneado (sem texto selecionável). "
-            "No momento só aceitamos PDFs com texto selecionável. Gere o PDF a partir do "
-            "arquivo original ou aplique OCR antes de enviar."
+            "This PDF looks like a scanned document (no selectable text). "
+            "We currently only accept PDFs with selectable text. Export the PDF from the "
+            "original file or run OCR before uploading."
         )

@@ -1,15 +1,15 @@
-Identifique o tipo do contrato a partir do trecho inicial abaixo.
+Identify the contract type from the opening excerpt below.
 
-Tipos possíveis (use exatamente estes valores em `contract_type`):
-- "rental": contrato de aluguel/locação
-- "services": contrato de prestação de serviços
-- "financing": contrato de financiamento ou empréstimo
-- "unknown": nenhum dos anteriores ou texto insuficiente
+Possible types (use exactly these values in `contract_type`):
+- "rental": rental / lease contract
+- "services": services agreement
+- "financing": financing or loan contract
+- "unknown": none of the above, or insufficient text
 
-Formato da resposta:
-{"contract_type": "<valor>", "confidence": <número entre 0 e 1>, "reason": "<motivo curto>"}
+Response format:
+{"contract_type": "<value>", "confidence": <number between 0 and 1>, "reason": "<short reason>"}
 
-Trecho do contrato:
+Contract excerpt:
 """
 $sample
 """

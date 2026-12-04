@@ -7,8 +7,8 @@ import type { Analysis } from '../types'
 export function AnalysisProgress({ analysis }: { analysis: Analysis }) {
   if (analysis.status === 'failed') {
     return (
-      <Alert tone="error" title="Não foi possível concluir a análise">
-        {analysis.error ?? 'Tente enviar o contrato novamente.'}
+      <Alert tone="error" title="Could not complete the analysis">
+        {analysis.error ?? 'Try uploading the contract again.'}
       </Alert>
     )
   }
@@ -17,13 +17,13 @@ export function AnalysisProgress({ analysis }: { analysis: Analysis }) {
       <Spinner
         label={
           analysis.status === 'pending'
-            ? 'Análise na fila…'
-            : 'Lendo o contrato e classificando os riscos…'
+            ? 'Queued…'
+            : 'Reading the contract and classifying risks…'
         }
       />
       <p className="max-w-md text-sm text-fg-muted">
-        Isso pode levar alguns instantes. Você pode sair desta tela e voltar depois: o processamento
-        continua em segundo plano.
+        This may take a few moments. You can leave this screen and come back later — processing
+        continues in the background.
       </p>
     </Card>
   )
