@@ -2,7 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router-dom'
 
-import { createQueryClient } from '@/app/providers'
+import { createQueryClient } from '@/app/query-client'
 
 export function renderRoutes(routes: RouteObject[], initialEntries: string[] = ['/']) {
   const queryClient = createQueryClient()

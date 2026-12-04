@@ -9,7 +9,7 @@ import { Alert } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Spinner } from '@/shared/ui/spinner'
 
-import type { Clause, Highlight, RiskLevel } from '../types'
+import type { Highlight, RiskLevel } from '../types'
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   'pdfjs-dist/build/pdf.worker.min.mjs',
@@ -20,23 +20,6 @@ const HIGHLIGHT_STYLES: Record<RiskLevel, string> = {
   high: 'border-red-500 bg-red-500',
   medium: 'border-amber-500 bg-amber-500',
   low: 'border-emerald-500 bg-emerald-500',
-}
-
-export function toHighlights(clauses: Clause[]): Highlight[] {
-  return clauses.flatMap((clause) =>
-    clause.evidences.map((evidence) => ({
-      id: `${clause.id}:${evidence.chunk_id}`,
-      clauseId: clause.id,
-      risk: clause.risk,
-      page: evidence.page,
-      x0: evidence.x0,
-      top: evidence.top,
-      x1: evidence.x1,
-      bottom: evidence.bottom,
-      pageWidth: evidence.page_width,
-      pageHeight: evidence.page_height,
-    })),
-  )
 }
 
 interface PdfViewerProps {

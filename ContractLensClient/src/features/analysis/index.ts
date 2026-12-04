@@ -5,7 +5,8 @@ export {
   ContractAnalysisAction,
   ContractAnalysisStatus,
 } from './components/contract-analysis-action'
-export { PdfViewer, toHighlights } from './components/pdf-viewer'
+export { PdfViewer } from './components/pdf-viewer'
+export { toHighlights } from './lib/to-highlights'
 export { RiskBadge } from './components/risk-badge'
 export { StatusBadge } from './components/status-badge'
 export { SummaryPanel } from './components/summary-panel'
