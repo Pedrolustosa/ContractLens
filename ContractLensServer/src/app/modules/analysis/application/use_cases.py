@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import Callable, Sequence
 from uuid import UUID
 
@@ -63,6 +64,8 @@ class RunAnalysis:
         except DomainError as exc:
             logger.warning("analysis_failed", analysis_id=str(analysis_id), code=exc.code)
             analysis.fail(exc.message)
+        except asyncio.CancelledError:
+            raise
         except Exception:
             logger.exception("analysis_crashed", analysis_id=str(analysis_id))
             analysis.fail("Unexpected failure while analyzing the contract.")

@@ -1,5 +1,6 @@
 import { FileText } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { formatBytes, formatDate } from '@/shared/lib/format'
 
@@ -13,32 +14,33 @@ interface ContractTableProps {
 }
 
 export function ContractTable({ contracts, renderActions, renderStatus }: ContractTableProps) {
+  const { t } = useTranslation()
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[40rem] text-left text-sm">
-        <caption className="sr-only">Uploaded contracts</caption>
+        <caption className="sr-only">{t('contracts.caption')}</caption>
         <thead className="border-b border-border-subtle text-xs text-fg-muted uppercase">
           <tr>
             <th scope="col" className="px-4 py-3 font-medium">
-              File
+              {t('contracts.file')}
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Pages
+              {t('contracts.pages')}
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Size
+              {t('contracts.size')}
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Uploaded
+              {t('contracts.uploaded')}
             </th>
             {renderStatus && (
               <th scope="col" className="px-4 py-3 font-medium">
-                Analysis
+                {t('contracts.analysis')}
               </th>
             )}
             {renderActions && (
               <th scope="col" className="px-4 py-3 text-right font-medium">
-                Actions
+                {t('contracts.actions')}
               </th>
             )}
           </tr>

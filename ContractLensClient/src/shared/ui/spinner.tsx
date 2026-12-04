@@ -1,4 +1,5 @@
 import { Loader2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/shared/lib/cn'
 
@@ -7,11 +8,16 @@ interface SpinnerProps {
   className?: string
 }
 
-export function Spinner({ label = 'Loading…', className }: SpinnerProps) {
+export function Spinner({ label, className }: SpinnerProps) {
+  const { t } = useTranslation()
+  const text = label ?? t('common.loading')
   return (
-    <div role="status" className={cn('flex items-center gap-2 text-sm text-fg-muted', className)}>
-      <Loader2 className="size-4 animate-spin" aria-hidden />
-      <span>{label}</span>
+    <div
+      role="status"
+      className={cn('flex items-center justify-center gap-2 text-sm text-fg-muted', className)}
+    >
+      <Loader2 className="size-5 animate-spin" aria-hidden />
+      <span>{text}</span>
     </div>
   )
 }

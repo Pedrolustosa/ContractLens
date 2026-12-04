@@ -1,3 +1,5 @@
+import i18n from '@/shared/i18n'
+
 export class ApiError extends Error {
   readonly code: string
   readonly status: number
@@ -17,18 +19,22 @@ export class ApiError extends Error {
         if (error?.message)
           return new ApiError(error.code ?? 'error', error.message, response.status)
         if (response.status === 422) {
-          return new ApiError('validation_error', 'The submitted data is invalid.', 422)
+          return new ApiError('validation_error', i18n.t('errors.validation'), 422)
         }
       }
     } catch (parseError: unknown) {
       void parseError
     }
-    return new ApiError('http_error', `Unexpected error (${response.status}).`, response.status)
+    return new ApiError(
+      'http_error',
+      i18n.t('errors.unexpectedHttp', { status: response.status }),
+      response.status,
+    )
   }
 }
 
 export function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message
   if (error instanceof Error) return error.message
-  return 'An unexpected error occurred.'
+  return i18n.t('common.unexpectedError')
 }

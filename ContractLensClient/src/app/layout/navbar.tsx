@@ -1,7 +1,9 @@
 import { LogOut, Menu, Moon, PanelLeft, Settings, Sun, UserRound } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useMatches } from 'react-router-dom'
 
 import { UserAvatar, useSession } from '@/features/auth'
+import { LanguageSelect } from '@/shared/i18n/language-select'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { Button } from '@/shared/ui/button'
 import {
@@ -16,19 +18,27 @@ import {
 import { useLayoutStore } from './layout.store'
 
 export interface RouteHandle {
-  title?: string
+  titleKey?:
+    | 'routes.dashboard'
+    | 'routes.contracts'
+    | 'routes.upload'
+    | 'routes.analysis'
+    | 'routes.financing'
+    | 'routes.notFound'
 }
 
 function usePageTitle(): string {
+  const { t } = useTranslation()
   const matches = useMatches()
   for (const match of [...matches].reverse()) {
-    const title = (match.handle as RouteHandle | undefined)?.title
-    if (title) return title
+    const titleKey = (match.handle as RouteHandle | undefined)?.titleKey
+    if (titleKey) return t(titleKey)
   }
-  return 'ContractLens'
+  return t('app.name')
 }
 
 function ThemeToggle() {
+  const { t } = useTranslation()
   const theme = useLayoutStore((state) => state.theme)
   const toggleTheme = useLayoutStore((state) => state.toggleTheme)
   const isDark = theme === 'dark'
@@ -37,7 +47,7 @@ function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={toggleTheme}
-      aria-label={isDark ? 'Enable light theme' : 'Enable dark theme'}
+      aria-label={isDark ? t('theme.enableLight') : t('theme.enableDark')}
     >
       {isDark ? <Sun className="size-5" aria-hidden /> : <Moon className="size-5" aria-hidden />}
     </Button>
@@ -45,6 +55,7 @@ function ThemeToggle() {
 }
 
 function UserMenu() {
+  const { t } = useTranslation()
   const user = useSession((state) => state.user)
   const signOut = useSession((state) => state.signOut)
   const signInAsDefault = useSession((state) => state.signInAsDefault)
@@ -52,7 +63,7 @@ function UserMenu() {
   if (!user) {
     return (
       <Button size="sm" onClick={signInAsDefault}>
-        Sign in
+        {t('auth.signIn')}
       </Button>
     )
   }
@@ -61,7 +72,7 @@ function UserMenu() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label="User menu"
+          aria-label={t('auth.userMenu')}
           className="cursor-pointer rounded-full focus-visible:outline-2"
         >
           <UserAvatar name={user.name} />
@@ -70,14 +81,14 @@ function UserMenu() {
       <DropdownMenuContent>
         <DropdownMenuLabel>{user.email}</DropdownMenuLabel>
         <DropdownMenuItem disabled>
-          <UserRound className="size-4" aria-hidden /> My profile
+          <UserRound className="size-4" aria-hidden /> {t('auth.myProfile')}
         </DropdownMenuItem>
         <DropdownMenuItem disabled>
-          <Settings className="size-4" aria-hidden /> Settings
+          <Settings className="size-4" aria-hidden /> {t('auth.settings')}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={signOut}>
-          <LogOut className="size-4" aria-hidden /> Sign out
+          <LogOut className="size-4" aria-hidden /> {t('auth.signOut')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -85,6 +96,7 @@ function UserMenu() {
 }
 
 export function Navbar() {
+  const { t } = useTranslation()
   const title = usePageTitle()
   useDocumentTitle(title)
   const collapsed = useLayoutStore((state) => state.sidebarCollapsed)
@@ -97,7 +109,7 @@ export function Navbar() {
         variant="ghost"
         size="icon"
         className="lg:hidden"
-        aria-label="Open menu"
+        aria-label={t('nav.openMenu')}
         onClick={() => setMobileOpen(true)}
       >
         <Menu className="size-5" aria-hidden />
@@ -106,7 +118,7 @@ export function Navbar() {
         variant="ghost"
         size="icon"
         className="hidden lg:inline-flex"
-        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        aria-label={collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
         aria-controls="sidebar"
         aria-expanded={!collapsed}
         onClick={toggleCollapsed}
@@ -114,6 +126,7 @@ export function Navbar() {
         <PanelLeft className="size-5" aria-hidden />
       </Button>
       <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{title}</h1>
+      <LanguageSelect className="hidden sm:inline-flex" />
       <ThemeToggle />
       <UserMenu />
     </header>

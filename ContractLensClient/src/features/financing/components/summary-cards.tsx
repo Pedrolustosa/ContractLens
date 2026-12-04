@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 import { formatCurrency, formatPercent } from '@/shared/lib/format'
 import { Card } from '@/shared/ui/card'
 
@@ -14,28 +16,41 @@ function Metric({ label, value, hint }: { label: string; value: string; hint?: s
 }
 
 export function SummaryCards({ financing }: { financing: Financing }) {
+  const { t } = useTranslation()
   const { with_extras: scenario, baseline } = financing
   const hasExtras = financing.months_saved > 0 || financing.interest_saved > 0
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric
-        label="First installment (recalculated)"
+        label={t('financing.firstInstallment')}
         value={formatCurrency(financing.first_payment)}
-        hint={`Monthly rate of ${formatPercent(financing.monthly_rate_percent)}`}
+        hint={t('financing.monthlyRateHint', {
+          rate: formatPercent(financing.monthly_rate_percent),
+        })}
       />
-      <Metric label="Annual CET (recalculated)" value={formatPercent(financing.cet_annual_percent)} />
       <Metric
-        label="Total cost"
-        value={formatCurrency(scenario.total_cost)}
-        hint={hasExtras ? `Without extras: ${formatCurrency(baseline.total_cost)}` : undefined}
+        label={t('financing.annualCet')}
+        value={formatPercent(financing.cet_annual_percent)}
       />
-      <Metric label="Total interest" value={formatCurrency(scenario.total_interest)} />
+      <Metric
+        label={t('financing.totalCost')}
+        value={formatCurrency(scenario.total_cost)}
+        hint={
+          hasExtras
+            ? t('financing.withoutExtras', { value: formatCurrency(baseline.total_cost) })
+            : undefined
+        }
+      />
+      <Metric label={t('financing.totalInterest')} value={formatCurrency(scenario.total_interest)} />
       {hasExtras && (
         <Card className="border-emerald-300 bg-emerald-50 p-4 sm:col-span-2 xl:col-span-4 dark:border-emerald-900 dark:bg-emerald-950/40">
           <p className="text-sm font-medium">
-            Effect of extra amortizations: savings of {formatCurrency(financing.interest_saved)} in
-            interest and {financing.months_saved}{' '}
-            {financing.months_saved === 1 ? 'month' : 'months'} fewer.
+            {t('financing.extrasEffect', {
+              interest: formatCurrency(financing.interest_saved),
+              months: financing.months_saved,
+              monthLabel:
+                financing.months_saved === 1 ? t('financing.month') : t('financing.months'),
+            })}
           </p>
         </Card>
       )}

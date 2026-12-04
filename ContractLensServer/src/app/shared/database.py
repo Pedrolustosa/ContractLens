@@ -1,3 +1,4 @@
+from abc import ABC, abstractmethod
 from collections.abc import Callable
 from pathlib import Path
 from types import TracebackType
@@ -39,14 +40,14 @@ def build_session_factory(engine: AsyncEngine) -> async_sessionmaker[AsyncSessio
     return async_sessionmaker(engine, expire_on_commit=False)
 
 
-class SqlAlchemyUnitOfWork:
+class SqlAlchemyUnitOfWork(ABC):
     session: AsyncSession
 
     def __init__(self, session_factory: Callable[[], AsyncSession]) -> None:
         self._session_factory = session_factory
 
-    def _init_repositories(self) -> None:
-        raise NotImplementedError
+    @abstractmethod
+    def _init_repositories(self) -> None: ...
 
     async def __aenter__(self) -> Self:
         self.session = self._session_factory()

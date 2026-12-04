@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Document, Page, pdfjs } from 'react-pdf'
 import 'react-pdf/dist/Page/TextLayer.css'
 
@@ -37,6 +38,7 @@ export function PdfViewer({
   highlights,
   selectedClauseId,
 }: PdfViewerProps) {
+  const { t } = useTranslation()
   const [numPages, setNumPages] = useState(0)
   const [containerWidth, containerRef] = useContainerWidth()
   const pageHighlights = highlights.filter((highlight) => highlight.page === page)
@@ -47,19 +49,19 @@ export function PdfViewer({
         <Button
           variant="secondary"
           size="sm"
-          aria-label="Previous page"
+          aria-label={t('analysis.prevPage')}
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
           <ChevronLeft className="size-4" aria-hidden />
         </Button>
         <p className="text-sm text-fg-muted" aria-live="polite">
-          Page {page} of {numPages || '…'}
+          {t('analysis.pageOf', { page, total: numPages || '…' })}
         </p>
         <Button
           variant="secondary"
           size="sm"
-          aria-label="Next page"
+          aria-label={t('analysis.nextPage')}
           disabled={numPages === 0 || page >= numPages}
           onClick={() => onPageChange(page + 1)}
         >
@@ -74,8 +76,8 @@ export function PdfViewer({
         <Document
           file={fileUrl}
           onLoadSuccess={({ numPages: total }) => setNumPages(total)}
-          loading={<Spinner label="Loading PDF…" className="p-6" />}
-          error={<Alert tone="error">Could not load the PDF.</Alert>}
+          loading={<Spinner label={t('analysis.loadingPdf')} className="p-6" />}
+          error={<Alert tone="error">{t('analysis.pdfError')}</Alert>}
         >
           <div className="relative mx-auto w-fit shadow">
             <Page

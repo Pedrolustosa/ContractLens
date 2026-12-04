@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import { getErrorMessage } from '@/shared/lib/errors'
@@ -14,18 +15,20 @@ interface ContractAnalysisActionProps {
 }
 
 export function ContractAnalysisStatus({ latest }: { latest?: AnalysisSummary }) {
-  if (!latest) return <span className="text-xs text-fg-muted">Not analyzed yet</span>
+  const { t } = useTranslation()
+  if (!latest) return <span className="text-xs text-fg-muted">{t('contracts.notAnalyzed')}</span>
   return <StatusBadge status={latest.status} />
 }
 
 export function ContractAnalysisAction({ contractId, latest }: ContractAnalysisActionProps) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const start = useStartAnalysis()
 
   if (latest) {
     return (
       <Button variant="secondary" size="sm" onClick={() => void navigate(`/analyses/${latest.id}`)}>
-        View analysis
+        {t('contracts.viewAnalysis')}
       </Button>
     )
   }
@@ -40,7 +43,7 @@ export function ContractAnalysisAction({ contractId, latest }: ContractAnalysisA
           })
         }
       >
-        Analyze
+        {t('contracts.analyze')}
       </Button>
       {start.isError && (
         <span className="text-xs text-risk-high">{getErrorMessage(start.error)}</span>

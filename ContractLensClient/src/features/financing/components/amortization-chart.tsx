@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   CartesianGrid,
   Legend,
@@ -17,6 +18,7 @@ import type { Financing } from '../types'
 const compact = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 })
 
 export function AmortizationChart({ financing }: { financing: Financing }) {
+  const { t } = useTranslation()
   const data = financing.baseline_schedule.map((row, index) => ({
     month: row.month,
     baseline: row.balance,
@@ -27,18 +29,10 @@ export function AmortizationChart({ financing }: { financing: Financing }) {
   return (
     <Card>
       <CardHeader
-        title="Outstanding balance month by month"
-        description={
-          hasExtras
-            ? 'Compares the original contract with the extra-amortization scenario.'
-            : 'Outstanding balance over the life of the contract.'
-        }
+        title={t('financing.chartTitle')}
+        description={hasExtras ? t('financing.chartWithExtras') : t('financing.chartBaseline')}
       />
-      <div
-        role="img"
-        aria-label="Outstanding balance chart month by month, with and without extra amortizations"
-        className="h-80 p-4"
-      >
+      <div role="img" aria-label={t('financing.chartAria')} className="h-80 p-4">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
             <CartesianGrid stroke="var(--color-border-subtle)" strokeDasharray="3 3" />
@@ -50,7 +44,9 @@ export function AmortizationChart({ financing }: { financing: Financing }) {
             />
             <Tooltip
               formatter={(value) => formatCurrency(Number(value))}
-              labelFormatter={(label) => `Month ${String(label as number | string)}`}
+              labelFormatter={(label) =>
+                t('financing.chartMonth', { month: String(label as number | string) })
+              }
               contentStyle={{
                 background: 'var(--color-surface-raised)',
                 border: '1px solid var(--color-border-subtle)',
@@ -59,7 +55,7 @@ export function AmortizationChart({ financing }: { financing: Financing }) {
             />
             <Legend />
             <Line
-              name="Contract original"
+              name={t('financing.chartOriginal')}
               dataKey="baseline"
               dot={false}
               stroke="var(--color-fg-muted)"
@@ -67,7 +63,7 @@ export function AmortizationChart({ financing }: { financing: Financing }) {
             />
             {hasExtras && (
               <Line
-                name="With extra amortizations"
+                name={t('financing.chartExtras')}
                 dataKey="withExtras"
                 dot={false}
                 stroke="var(--color-brand-600)"

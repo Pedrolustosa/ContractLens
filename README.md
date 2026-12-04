@@ -117,14 +117,16 @@ To use a real LLM, edit `ContractLensServer/.env`: `LLM_PROVIDER=anthropic` with
 
 - **Server:** Ruff + mypy strict; domain errors inherit `DomainError` and map to `{"error": {code, message, details}}` in one handler; use cases take ports via constructor; transactions via Unit of Work; structured logs (structlog).
 - **Client:** isolated features (`features/<f>/index.ts` is the public API); **no feature imports another feature** and `shared` does not import `features` (ESLint `no-restricted-imports`); pages compose features; paths use `@/` (no `../../`). Server state with TanStack Query (no `useEffect` for fetch), UI state (layout/theme) with Zustand, forms with React Hook Form + Zod, accessible primitives with Radix, routes with `lazy`.
+- **i18n:** `i18next` + `react-i18next` with catalogs in `src/shared/i18n/locales/{en,pt}.json`; language select uses `flag-icons` (`fi fi-us` / `fi fi-br`) and persists to `localStorage`.
 - **API contract:** client is typed from OpenAPI (`uv run python scripts/export_openapi.py` + `npm run gen-api`).
 - **Theme:** semantic tokens in `src/index.css` (`@theme`); dark mode via `dark` class, persisted.
 - **Commits:** Conventional Commits in English.
 
 ## Adding a sidebar item
 
-1. Create the page under `ContractLensClient/src/pages/` (named export) and register a lazy route in `src/app/router.tsx` with `handle: { title }`.
-2. Add **one entry** in `src/app/layout/navigation.config.ts` (`label`, `to`, Lucide `icon`; optional `end` and `permission`). Sidebar, mobile drawer, and navbar all read from that typed file.
+1. Create the page under `ContractLensClient/src/pages/` (named export) and register a lazy route in `src/app/router.tsx` with `handle: { titleKey }`.
+2. Add **one entry** in `src/app/layout/navigation.config.ts` (`labelKey`, `to`, Lucide `icon`; optional `end` and `permission`). Sidebar, mobile drawer, and navbar all read from that typed file.
+3. Add the matching keys to both `en.json` and `pt.json`.
 
 ## Known limitations
 

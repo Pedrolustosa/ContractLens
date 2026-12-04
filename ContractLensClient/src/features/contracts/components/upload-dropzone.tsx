@@ -1,5 +1,6 @@
 import { FileUp } from 'lucide-react'
 import { useId, useState, type ChangeEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { MAX_UPLOAD_MB } from '@/shared/config/constants'
 import { cn } from '@/shared/lib/cn'
@@ -15,6 +16,7 @@ interface UploadDropzoneProps {
 }
 
 export function UploadDropzone({ onFile, disabled = false, error }: UploadDropzoneProps) {
+  const { t } = useTranslation()
   const inputId = useId()
   const [validationError, setValidationError] = useState<string | null>(null)
 
@@ -45,10 +47,8 @@ export function UploadDropzone({ onFile, disabled = false, error }: UploadDropzo
         )}
       >
         <FileUp className="size-10 text-brand-600" aria-hidden />
-        <p className="font-medium">Drag a PDF contract here</p>
-        <p className="text-sm text-fg-muted">
-          or choose a file (selectable-text PDF only, up to {MAX_UPLOAD_MB} MB)
-        </p>
+        <p className="font-medium">{t('upload.drag')}</p>
+        <p className="text-sm text-fg-muted">{t('upload.orChoose', { maxMb: MAX_UPLOAD_MB })}</p>
         <label
           htmlFor={inputId}
           className={cn(
@@ -56,7 +56,7 @@ export function UploadDropzone({ onFile, disabled = false, error }: UploadDropzo
             disabled && 'pointer-events-none opacity-50',
           )}
         >
-          Choose file
+          {t('upload.chooseFile')}
           <input
             id={inputId}
             type="file"

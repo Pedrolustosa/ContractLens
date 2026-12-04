@@ -1,7 +1,7 @@
 [project]
 name = "contractlens-server"
 version = "0.1.0"
-description = "ContractLens API: análise de contratos em PDF com apoio de IA"
+description = "ContractLens API: PDF contract analysis with AI assistance"
 requires-python = ">=3.14"
 dependencies = [
     "aiosqlite>=0.22.1",
@@ -77,7 +77,7 @@ root_package = "app"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "Camadas hexagonais de cada módulo (api/infrastructure -> application -> domain)"
+name = "Hexagonal layers per module (api/infrastructure -> application -> domain)"
 type = "layers"
 layers = ["api | infrastructure", "application", "domain"]
 containers = [
@@ -87,7 +87,7 @@ containers = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "Domínio não importa frameworks"
+name = "Domain does not import frameworks"
 type = "forbidden"
 source_modules = [
   "app.modules.contracts.domain",
@@ -101,7 +101,7 @@ forbidden_modules = [
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-name = "Application não importa frameworks de web, banco ou SDKs"
+name = "Application does not import web, database, or SDK frameworks"
 type = "forbidden"
 source_modules = [
   "app.modules.contracts.application",
@@ -115,7 +115,7 @@ forbidden_modules = [
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-name = "Módulos são independentes entre si"
+name = "Modules are independent of each other"
 type = "independence"
 modules = [
   "app.modules.contracts",
@@ -128,7 +128,7 @@ ignore_imports = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "Módulos e kernel não dependem da composição (main)"
+name = "Modules and kernel do not depend on composition root (main)"
 type = "forbidden"
 source_modules = ["app.modules", "app.shared"]
 forbidden_modules = ["app.main"]

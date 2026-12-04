@@ -1,5 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { Search } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router-dom'
 
 import { useCan } from '@/features/auth'
@@ -29,17 +30,19 @@ function SidebarLink({
   collapsed: boolean
   onNavigate?: () => void
 }) {
+  const { t } = useTranslation()
   const allowed = useCan(item.permission)
   if (!allowed) return null
   const Icon = item.icon
+  const label = t(item.labelKey)
   return (
     <li>
       <NavLink
         to={item.to}
         end={item.end}
         onClick={onNavigate}
-        aria-label={collapsed ? item.label : undefined}
-        title={collapsed ? item.label : undefined}
+        aria-label={collapsed ? label : undefined}
+        title={collapsed ? label : undefined}
         className={({ isActive }) =>
           cn(
             'flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors',
@@ -51,7 +54,7 @@ function SidebarLink({
         }
       >
         <Icon className="size-5 shrink-0" aria-hidden />
-        {!collapsed && <span>{item.label}</span>}
+        {!collapsed && <span>{label}</span>}
       </NavLink>
     </li>
   )
@@ -64,10 +67,11 @@ function SidebarContent({
   collapsed: boolean
   onNavigate?: () => void
 }) {
+  const { t } = useTranslation()
   return (
     <>
       <Brand collapsed={collapsed} />
-      <nav aria-label="Main navigation" className="flex-1 overflow-y-auto p-3">
+      <nav aria-label={t('nav.main')} className="flex-1 overflow-y-auto p-3">
         <ul className="flex flex-col gap-1">
           {navigationItems.map((item) => (
             <SidebarLink key={item.to} item={item} collapsed={collapsed} onNavigate={onNavigate} />
@@ -79,6 +83,7 @@ function SidebarContent({
 }
 
 export function Sidebar() {
+  const { t } = useTranslation()
   const collapsed = useLayoutStore((state) => state.sidebarCollapsed)
   const mobileOpen = useLayoutStore((state) => state.mobileSidebarOpen)
   const setMobileOpen = useLayoutStore((state) => state.setMobileSidebarOpen)
@@ -104,7 +109,7 @@ export function Sidebar() {
             aria-describedby={undefined}
             className="fixed inset-y-0 left-0 z-50 flex w-sidebar max-w-[85vw] flex-col bg-surface-raised shadow-xl lg:hidden"
           >
-            <Dialog.Title className="sr-only">Navigation menu</Dialog.Title>
+            <Dialog.Title className="sr-only">{t('nav.menu')}</Dialog.Title>
             <SidebarContent collapsed={false} onNavigate={() => setMobileOpen(false)} />
           </Dialog.Content>
         </Dialog.Portal>

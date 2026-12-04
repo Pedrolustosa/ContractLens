@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 import { formatCurrency, formatPercent } from '@/shared/lib/format'
 import { Badge } from '@/shared/ui/badge'
 import { Card, CardHeader } from '@/shared/ui/card'
@@ -9,25 +11,31 @@ const formatValue = (item: ComparisonItem, value: number | null): string => {
   return item.unit === 'percent' ? formatPercent(value) : formatCurrency(value)
 }
 
+function itemLabel(t: (key: string) => string, item: ComparisonItem): string {
+  if (item.key === 'installment') return t('financing.compareInstallment')
+  if (item.key === 'cet') return t('financing.compareCet')
+  return item.label
+}
+
 function Verdict({ item }: { item: ComparisonItem }) {
-  if (item.declared === null) return <Badge>No declared value</Badge>
+  const { t } = useTranslation()
+  if (item.declared === null) return <Badge>{t('financing.noDeclared')}</Badge>
   return item.diverges ? (
-    <Badge tone="danger">Diverges</Badge>
+    <Badge tone="danger">{t('financing.diverges')}</Badge>
   ) : (
-    <Badge tone="success">Matches</Badge>
+    <Badge tone="success">{t('financing.matches')}</Badge>
   )
 }
 
 export function ComparisonTable({ items }: { items: ComparisonItem[] }) {
+  const { t } = useTranslation()
   const divergent = items.some((item) => item.diverges)
   return (
     <Card>
       <CardHeader
-        title="Declared in contract vs recalculated"
+        title={t('financing.comparisonTitle')}
         description={
-          divergent
-            ? 'There is a divergence between the contract and the calculation: ask the institution for clarification.'
-            : 'Compares what the contract declares with the recalculation from the confirmed figures.'
+          divergent ? t('financing.comparisonDiverges') : t('financing.comparisonOk')
         }
       />
       <div className="overflow-x-auto">
@@ -35,19 +43,19 @@ export function ComparisonTable({ items }: { items: ComparisonItem[] }) {
           <thead className="border-b border-border-subtle text-xs text-fg-muted uppercase">
             <tr>
               <th scope="col" className="px-4 py-3 font-medium">
-                Item
+                {t('financing.item')}
               </th>
               <th scope="col" className="px-4 py-3 font-medium">
-                Declared
+                {t('financing.declared')}
               </th>
               <th scope="col" className="px-4 py-3 font-medium">
-                Recalculated
+                {t('financing.recalculated')}
               </th>
               <th scope="col" className="px-4 py-3 font-medium">
-                Difference
+                {t('financing.difference')}
               </th>
               <th scope="col" className="px-4 py-3 font-medium">
-                Status
+                {t('financing.status')}
               </th>
             </tr>
           </thead>
@@ -55,7 +63,7 @@ export function ComparisonTable({ items }: { items: ComparisonItem[] }) {
             {items.map((item) => (
               <tr key={item.key}>
                 <th scope="row" className="px-4 py-3 font-medium">
-                  {item.label}
+                  {itemLabel(t, item)}
                 </th>
                 <td className="px-4 py-3 tabular-nums">{formatValue(item, item.declared)}</td>
                 <td className="px-4 py-3 tabular-nums">{formatValue(item, item.calculated)}</td>
