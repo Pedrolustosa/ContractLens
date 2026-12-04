@@ -1,0 +1,231 @@
+import type { Analysis, Clause } from '@/features/analysis/types'
+import type { Contract } from '@/features/contracts/types'
+import type { Financing } from '@/features/financing/types'
+
+export const CONTRACT_ID = '11111111-1111-4111-8111-111111111111'
+export const ANALYSIS_ID = '22222222-2222-4222-8222-222222222222'
+
+export const makeContract = (overrides: Partial<Contract> = {}): Contract => ({
+  id: CONTRACT_ID,
+  filename: 'financiamento.pdf',
+  size_bytes: 120_000,
+  page_count: 2,
+  pages: [
+    { page: 1, width: 595, height: 842 },
+    { page: 2, width: 595, height: 842 },
+  ],
+  created_at: '2026-12-01T12:00:00Z',
+  ...overrides,
+})
+
+export const makeClause = (overrides: Partial<Clause> = {}): Clause => ({
+  id: 'c1',
+  key: 'acceleration',
+  title: 'Vencimento antecipado',
+  quote: 'Ocorrerá o vencimento antecipado da dívida em caso de qualquer descumprimento.',
+  plain_summary: 'O banco pode cobrar tudo de uma vez se você descumprir qualquer regra.',
+  risk: 'high',
+  risk_reason: 'Vencimento antecipado por qualquer descumprimento.',
+  values: {},
+  evidences: [
+    {
+      chunk_id: 'p2-b1',
+      page: 2,
+      page_width: 595,
+      page_height: 842,
+      x0: 50,
+      top: 100,
+      x1: 500,
+      bottom: 130,
+    },
+  ],
+  ...overrides,
+})
+
+export const makeAnalysis = (overrides: Partial<Analysis> = {}): Analysis => ({
+  id: ANALYSIS_ID,
+  contract_id: CONTRACT_ID,
+  status: 'completed',
+  contract_type: 'financing',
+  contract_type_label: 'Financiamento',
+  summary: 'Contrato de **financiamento** com 3 cláusulas.',
+  clauses: [
+    makeClause(),
+    makeClause({
+      id: 'c2',
+      key: 'jurisdiction',
+      title: 'Foro',
+      risk: 'medium',
+      risk_reason: 'Foro de eleição.',
+      plain_summary: 'Disputas serão resolvidas em São Paulo.',
+      quote: 'Fica eleito o foro da comarca de São Paulo.',
+      evidences: [
+        {
+          chunk_id: 'p1-b4',
+          page: 1,
+          page_width: 595,
+          page_height: 842,
+          x0: 50,
+          top: 300,
+          x1: 480,
+          bottom: 320,
+        },
+      ],
+    }),
+    makeClause({
+      id: 'c3',
+      key: 'parties',
+      title: 'Partes',
+      risk: 'low',
+      risk_reason: 'Nenhum ponto de atenção evidente neste trecho.',
+      plain_summary: 'Banco Exemplo e Maria da Silva.',
+      quote: 'De um lado o BANCO EXEMPLO S.A., doravante CREDOR.',
+    }),
+  ],
+  figures: [
+    {
+      key: 'principal',
+      label: 'Valor financiado',
+      value: '300000.00',
+      raw_text: 'R$ 300.000,00',
+      quote: 'O valor financiado é de R$ 300.000,00.',
+      evidences: [
+        {
+          chunk_id: 'p1-b2',
+          page: 1,
+          page_width: 595,
+          page_height: 842,
+          x0: 50,
+          top: 200,
+          x1: 500,
+          bottom: 215,
+        },
+      ],
+    },
+    {
+      key: 'nominal_rate_annual',
+      label: 'Taxa nominal (a.a.)',
+      value: '9.50',
+      raw_text: '9,50% ao ano',
+      quote: 'A taxa de juros nominal é de 9,50% ao ano.',
+      evidences: [],
+    },
+    {
+      key: 'term_months',
+      label: 'Prazo (meses)',
+      value: '240',
+      raw_text: '240 meses',
+      quote: 'O prazo é de 240 meses.',
+      evidences: [],
+    },
+    {
+      key: 'installment',
+      label: 'Parcela declarada',
+      value: '2900.00',
+      raw_text: 'R$ 2.900,00',
+      quote: 'A primeira parcela é de R$ 2.900,00.',
+      evidences: [],
+    },
+  ],
+  error: null,
+  disclaimer: 'Esta análise é um apoio à leitura e não substitui a orientação de um advogado.',
+  created_at: '2026-12-01T12:05:00Z',
+  updated_at: '2026-12-01T12:06:00Z',
+  ...overrides,
+})
+
+export const makeFinancing = (overrides: Partial<Financing> = {}): Financing => ({
+  inputs: {
+    principal: 300000,
+    annual_rate_percent: 9.5,
+    rate_kind: 'nominal',
+    term_months: 240,
+    system: 'sac',
+    monthly_fee: 0,
+    upfront_fees: 0,
+    extra_amortizations: [],
+    declared_installment: 2900,
+    declared_cet_annual_percent: null,
+  },
+  monthly_rate_percent: 0.7917,
+  first_payment: 3625,
+  cet_annual_percent: 9.92,
+  baseline: {
+    months: 240,
+    total_paid: 530000,
+    total_interest: 230000,
+    total_fees: 0,
+    total_cost: 530000,
+  },
+  with_extras: {
+    months: 240,
+    total_paid: 530000,
+    total_interest: 230000,
+    total_fees: 0,
+    total_cost: 530000,
+  },
+  interest_saved: 0,
+  months_saved: 0,
+  comparisons: [
+    {
+      key: 'installment',
+      label: 'Primeira parcela (com seguros e tarifas)',
+      unit: 'money',
+      declared: 2900,
+      calculated: 3625,
+      difference: -725,
+      diverges: true,
+    },
+    {
+      key: 'cet',
+      label: 'CET anual (%)',
+      unit: 'percent',
+      declared: null,
+      calculated: 9.92,
+      difference: null,
+      diverges: false,
+    },
+  ],
+  baseline_schedule: [
+    {
+      month: 1,
+      installment: 3625,
+      interest: 2375,
+      amortization: 1250,
+      extra: 0,
+      fee: 0,
+      balance: 298750,
+    },
+    {
+      month: 2,
+      installment: 3615,
+      interest: 2365,
+      amortization: 1250,
+      extra: 0,
+      fee: 0,
+      balance: 297500,
+    },
+  ],
+  schedule: [
+    {
+      month: 1,
+      installment: 3625,
+      interest: 2375,
+      amortization: 1250,
+      extra: 0,
+      fee: 0,
+      balance: 298750,
+    },
+    {
+      month: 2,
+      installment: 3615,
+      interest: 2365,
+      amortization: 1250,
+      extra: 0,
+      fee: 0,
+      balance: 297500,
+    },
+  ],
+  yearly: [{ year: 1, interest: 28000, amortization: 15000, paid: 43000, closing_balance: 285000 }],
+  ...overrides,
+})

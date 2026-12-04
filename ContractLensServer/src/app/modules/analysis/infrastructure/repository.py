@@ -1,0 +1,154 @@
+from collections.abc import Sequence
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.modules.analysis.domain.contract_types import ContractType
+from app.modules.analysis.domain.entities import (
+    Analysis,
+    BoundingBox,
+    Clause,
+    Evidence,
+    FinancingFigure,
+    JobStatus,
+)
+from app.modules.analysis.domain.risk import RiskLevel
+from app.modules.analysis.infrastructure.models import AnalysisModel
+from app.shared.database import SqlAlchemyUnitOfWork
+from app.shared.utils import ensure_utc
+
+
+def _evidence_to_dict(evidence: Evidence) -> dict[str, Any]:
+    return {
+        "chunk_id": evidence.chunk_id,
+        "page": evidence.page,
+        "page_width": evidence.page_width,
+        "page_height": evidence.page_height,
+        "bbox": [evidence.bbox.x0, evidence.bbox.top, evidence.bbox.x1, evidence.bbox.bottom],
+    }
+
+
+def _evidence_from_dict(data: dict[str, Any]) -> Evidence:
+    x0, top, x1, bottom = data["bbox"]
+    return Evidence(
+        chunk_id=data["chunk_id"],
+        page=data["page"],
+        page_width=data["page_width"],
+        page_height=data["page_height"],
+        bbox=BoundingBox(x0, top, x1, bottom),
+    )
+
+
+def _clause_to_dict(clause: Clause) -> dict[str, Any]:
+    return {
+        "id": clause.id,
+        "key": clause.key,
+        "title": clause.title,
+        "quote": clause.quote,
+        "plain_summary": clause.plain_summary,
+        "risk": clause.risk.value,
+        "risk_reason": clause.risk_reason,
+        "values": clause.values,
+        "evidences": [_evidence_to_dict(e) for e in clause.evidences],
+    }
+
+
+def _clause_from_dict(data: dict[str, Any]) -> Clause:
+    return Clause(
+        id=data["id"],
+        key=data["key"],
+        title=data["title"],
+        quote=data["quote"],
+        plain_summary=data["plain_summary"],
+        risk=RiskLevel(data["risk"]),
+        risk_reason=data["risk_reason"],
+        values=dict(data["values"]),
+        evidences=tuple(_evidence_from_dict(e) for e in data["evidences"]),
+    )
+
+
+def _figure_to_dict(figure: FinancingFigure) -> dict[str, Any]:
+    return {
+        "key": figure.key,
+        "label": figure.label,
+        "value": figure.value,
+        "raw_text": figure.raw_text,
+        "quote": figure.quote,
+        "evidences": [_evidence_to_dict(e) for e in figure.evidences],
+    }
+
+
+def _figure_from_dict(data: dict[str, Any]) -> FinancingFigure:
+    return FinancingFigure(
+        key=data["key"],
+        label=data["label"],
+        value=data["value"],
+        raw_text=data["raw_text"],
+        quote=data["quote"],
+        evidences=tuple(_evidence_from_dict(e) for e in data["evidences"]),
+    )
+
+
+def _to_entity(model: AnalysisModel) -> Analysis:
+    return Analysis(
+        id=model.id,
+        contract_id=model.contract_id,
+        status=JobStatus(model.status),
+        created_at=ensure_utc(model.created_at),
+        updated_at=ensure_utc(model.updated_at),
+        prompt_version=model.prompt_version,
+        contract_type=ContractType(model.contract_type) if model.contract_type else None,
+        summary=model.summary,
+        clauses=[_clause_from_dict(c) for c in model.clauses],
+        figures=[_figure_from_dict(f) for f in model.figures],
+        error=model.error,
+    )
+
+
+def _apply(model: AnalysisModel, analysis: Analysis) -> None:
+    model.contract_id = analysis.contract_id
+    model.status = analysis.status.value
+    model.contract_type = analysis.contract_type.value if analysis.contract_type else None
+    model.summary = analysis.summary
+    model.clauses = [_clause_to_dict(c) for c in analysis.clauses]
+    model.figures = [_figure_to_dict(f) for f in analysis.figures]
+    model.error = analysis.error
+    model.prompt_version = analysis.prompt_version
+    model.created_at = analysis.created_at
+    model.updated_at = analysis.updated_at
+
+
+class SqlAlchemyAnalysisRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def add(self, analysis: Analysis) -> None:
+        model = AnalysisModel(id=analysis.id)
+        _apply(model, analysis)
+        self._session.add(model)
+
+    async def save(self, analysis: Analysis) -> None:
+        model = await self._session.get(AnalysisModel, analysis.id)
+        if model is None:
+            await self.add(analysis)
+            return
+        _apply(model, analysis)
+
+    async def get(self, analysis_id: UUID) -> Analysis | None:
+        model = await self._session.get(AnalysisModel, analysis_id)
+        return _to_entity(model) if model else None
+
+    async def list_all(self, contract_id: UUID | None = None) -> Sequence[Analysis]:
+        statement = select(AnalysisModel).order_by(AnalysisModel.created_at.desc())
+        if contract_id is not None:
+            statement = statement.where(AnalysisModel.contract_id == contract_id)
+        return [_to_entity(model) for model in await self._session.scalars(statement)]
+
+
+class SqlAlchemyAnalysisUnitOfWork(SqlAlchemyUnitOfWork):
+    analyses: SqlAlchemyAnalysisRepository
+
+    def _init_repositories(self) -> None:
+        self.analyses = SqlAlchemyAnalysisRepository(self.session)
