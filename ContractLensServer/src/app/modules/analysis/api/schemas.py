@@ -140,3 +140,10 @@ class AnalysisOut(BaseModel):
             created_at=analysis.created_at,
             updated_at=analysis.updated_at,
         )
+
+
+class AnalysesListOut(BaseModel):
+    items: list[AnalysisSummaryOut]
+    total: int
+    page: int
+    page_size: int

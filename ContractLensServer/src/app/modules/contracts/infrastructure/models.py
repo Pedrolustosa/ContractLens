@@ -12,6 +12,7 @@ class ContractModel(Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
     owner_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
     filename: Mapped[str] = mapped_column(String(255))
+    filename_normalized: Mapped[str] = mapped_column(String(255), index=True, default="")
     storage_key: Mapped[str] = mapped_column(String(255))
     size_bytes: Mapped[int] = mapped_column(Integer)
     sha256: Mapped[str] = mapped_column(String(64))

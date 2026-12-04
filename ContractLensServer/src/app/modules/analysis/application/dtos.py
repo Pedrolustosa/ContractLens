@@ -1,10 +1,11 @@
 from dataclasses import dataclass
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, Field
 
 from app.modules.analysis.domain.contract_types import ContractType
-from app.modules.analysis.domain.entities import BoundingBox
+from app.modules.analysis.domain.entities import Analysis, BoundingBox, JobStatus
 from app.modules.analysis.domain.risk import RiskLevel
 
 
@@ -64,3 +65,20 @@ class ExtractionResult(BaseModel):
 
 class SummaryResult(BaseModel):
     summary: str = Field(min_length=1)
+
+
+@dataclass(frozen=True, slots=True)
+class AnalysesListParams:
+    contract_ids: tuple[UUID, ...] | None
+    status: JobStatus | None
+    has_high_risk: bool | None
+    page: int
+    page_size: int
+
+
+@dataclass(frozen=True, slots=True)
+class AnalysesListResult:
+    items: tuple[Analysis, ...]
+    total: int
+    page: int
+    page_size: int

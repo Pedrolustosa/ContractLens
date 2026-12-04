@@ -2,6 +2,7 @@ from decimal import Decimal
 from typing import Any, TypedDict, cast
 from uuid import UUID
 
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.financing.domain.entities import (
@@ -97,6 +98,16 @@ class SqlAlchemyFinancingScenarioRepository:
         else:
             model.inputs = payload
             model.updated_at = utcnow()
+
+    async def delete(self, analysis_id: UUID) -> bool:
+        existing = await self._session.get(FinancingScenarioModel, analysis_id)
+        if existing is None:
+            return False
+        await self._session.execute(
+            delete(FinancingScenarioModel).where(FinancingScenarioModel.analysis_id == analysis_id)
+        )
+        await self._session.flush()
+        return True
 
 
 class SqlAlchemyFinancingUnitOfWork(SqlAlchemyUnitOfWork):

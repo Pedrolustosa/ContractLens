@@ -62,8 +62,23 @@ No Docker, queue, or external database: everything runs locally with uv and npm.
 - **LLM as a port:** `LLMGateway` with real Anthropic and Bedrock adapters plus a deterministic `FakeLLMGateway` (default). Versioned prompts live in `analysis/infrastructure/prompts/v1`. LLM output is validated with Pydantic, with retries; final risk is the **max** of the model proposal and deterministic rules.
 - **Traceability:** each clause stores source `chunk_id`s (page + bbox). The client turns those into highlight rectangles on the PDF.
 - **Background analysis:** `POST /api/v1/contracts/{id}/analyses` returns `202` with `pending` status and runs after the response (FastAPI `BackgroundTasks`, no queue/worker). Status (`pending/running/completed/failed`) is stored in SQLite; the client polls. On restart, unfinished analyses become `failed` so the user can re-run.
+- **Reanalysis guard:** starting a new analysis while another one is `pending` or `running` for the same contract returns `409` with message `Já existe uma análise em andamento para este contrato.`.
 - **Human confirmation:** financing calculation requires `confirmed: true` after the user checks each figure next to the source excerpt.
 - **Scanned PDFs** are rejected with a clear message; long contracts are split into parts.
+
+## Contract management API updates
+
+- `GET /api/v1/contracts` supports server-side `search`, `sort`, `page`, and `page_size`, and returns a pagination envelope:
+  - query: `search` (accent/case-insensitive filename match), `sort` (`created_at_desc` default, `created_at_asc`, `filename_asc`, `filename_desc`), `page` (default `1`), `page_size` (default `10`, max `50`)
+  - response: `{ "items": [...], "total": number, "page": number, "page_size": number }`
+- `GET /api/v1/analyses` supports `contract_ids`, `status`, `has_high_risk`, `page`, and `page_size` and returns the same pagination envelope.
+  - `contract_ids` is a comma-separated list (max `50`)
+  - when `contract_ids` is used, only the most recent analysis per contract is returned
+- `DELETE /api/v1/contracts/{contract_id}` returns `204` and removes the contract and chunks in `contracts`. After commit, it triggers domain events for cascade cleanup:
+  - `ContractDeleted` -> `analysis` consumer deletes related analyses and publishes `AnalysisDeleted`
+  - `AnalysisDeleted` -> `financing` consumer deletes related financing scenarios
+  - consumers are idempotent and run in their own Unit of Work
+- If a contract is deleted while an analysis is still running, the job finishes safely and is discarded if the contract no longer exists.
 
 ## Getting started
 
@@ -147,3 +162,4 @@ Cool slate neutrals + brand blue (`brand-600` `#2A4EE0` light / `#5D86FF` dark).
 - No OCR: scanned PDFs are rejected by design.
 - Access tokens are stored in the browser `localStorage` (XSS-sensitive); there is no refresh-token rotation.
 - Migration `0002_auth_and_owner` **deletes** pre-auth contracts/analyses so `owner_id` can be NOT NULL.
+- Delete cascade across modules is event-driven and not a single cross-module transaction. If file storage deletion fails after DB commit, the contract still stays deleted and an orphan PDF may remain in storage.

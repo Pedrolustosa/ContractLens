@@ -12,7 +12,15 @@ class ContractRepository(Protocol):
 
     async def get_for_owner(self, contract_id: UUID, owner_id: UUID) -> Contract | None: ...
 
-    async def list_by_owner(self, owner_id: UUID) -> Sequence[Contract]: ...
+    async def list_by_owner(
+        self,
+        owner_id: UUID,
+        *,
+        search_normalized: str | None,
+        sort: str,
+        page: int,
+        page_size: int,
+    ) -> tuple[Sequence[Contract], int]: ...
 
     async def get_chunks(self, contract_id: UUID) -> Sequence[TextChunk]: ...
 

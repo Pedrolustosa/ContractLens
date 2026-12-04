@@ -4,6 +4,7 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 from app.modules.contracts.domain.errors import InvalidPdfError, ScannedPdfError
+from app.shared.text_normalization import normalize_text
 from app.shared.timestamps import utcnow
 
 MIN_TEXT_CHARS = 50
@@ -40,6 +41,7 @@ class Contract:
     id: UUID
     owner_id: UUID
     filename: str
+    filename_normalized: str
     storage_key: str
     size_bytes: int
     sha256: str
@@ -64,6 +66,7 @@ class Contract:
             id=contract_id,
             owner_id=owner_id,
             filename=filename,
+            filename_normalized=normalize_text(filename),
             storage_key=f"{contract_id}.pdf",
             size_bytes=size_bytes,
             sha256=sha256,

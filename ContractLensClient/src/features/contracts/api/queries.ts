@@ -2,14 +2,24 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import {
   contractKeys,
+  type ContractsPage,
   deleteContract,
   getContract,
   listContracts,
   uploadContract,
 } from './contracts.api'
+import {
+  listContractsParamsSchema,
+  type ContractsListParams,
+} from '../schemas/list-contracts.schema'
 
-export function useContracts() {
-  return useQuery({ queryKey: contractKeys.list(), queryFn: listContracts })
+export function useContracts(params?: Partial<ContractsListParams>) {
+  const parsed = listContractsParamsSchema.parse(params ?? {})
+  return useQuery<ContractsPage>({
+    queryKey: contractKeys.list(parsed),
+    queryFn: () => listContracts(parsed),
+    placeholderData: (previous) => previous,
+  })
 }
 
 export function useContract(contractId: string | undefined) {

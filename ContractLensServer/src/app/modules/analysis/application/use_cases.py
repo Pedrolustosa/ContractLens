@@ -1,12 +1,16 @@
 import asyncio
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from uuid import UUID
 
 import structlog
 
 from app.modules.analysis.application.chunking import build_sample, split_into_parts
 from app.modules.analysis.application.consolidation import consolidate_clauses, consolidate_figures
-from app.modules.analysis.application.dtos import ExtractionResult
+from app.modules.analysis.application.dtos import (
+    AnalysesListParams,
+    AnalysesListResult,
+    ExtractionResult,
+)
 from app.modules.analysis.application.ports import (
     AnalysisUnitOfWork,
     ContractTextReader,
@@ -14,7 +18,7 @@ from app.modules.analysis.application.ports import (
 )
 from app.modules.analysis.domain.contract_types import get_config
 from app.modules.analysis.domain.entities import Analysis, JobStatus
-from app.modules.analysis.domain.errors import AnalysisNotFoundError
+from app.modules.analysis.domain.errors import AnalysisAlreadyRunningError, AnalysisNotFoundError
 from app.modules.analysis.domain.events import AnalysisCompleted
 from app.shared.errors import DomainError
 from app.shared.events import EventBus
@@ -31,6 +35,8 @@ class StartAnalysis:
         await self._text_reader.ensure_exists(contract_id, owner_id)
         analysis = Analysis.create(contract_id, owner_id)
         async with self._uow as uow:
+            if await uow.analyses.has_in_progress_for_contract(contract_id, owner_id):
+                raise AnalysisAlreadyRunningError()
             await uow.analyses.add(analysis)
             await uow.commit()
         return analysis
@@ -62,6 +68,9 @@ class RunAnalysis:
         try:
             await self._analyze(analysis)
         except DomainError as exc:
+            if exc.code == "contract_not_found":
+                logger.info("analysis_discarded_contract_deleted", analysis_id=str(analysis_id))
+                return
             logger.warning("analysis_failed", analysis_id=str(analysis_id), code=exc.code)
             analysis.fail(exc.message)
         except asyncio.CancelledError:
@@ -70,6 +79,10 @@ class RunAnalysis:
             logger.exception("analysis_crashed", analysis_id=str(analysis_id))
             analysis.fail("Unexpected failure while analyzing the contract.")
         async with self._uow_factory() as uow:
+            persisted = await uow.analyses.get(analysis.id)
+            if persisted is None:
+                logger.info("analysis_discarded_not_persisted", analysis_id=str(analysis.id))
+                return
             await uow.analyses.save(analysis)
             await uow.commit()
         if analysis.contract_type is not None and analysis.error is None:
@@ -137,6 +150,6 @@ class ListAnalyses:
     def __init__(self, uow: AnalysisUnitOfWork) -> None:
         self._uow = uow
 
-    async def execute(self, owner_id: UUID, contract_id: UUID | None = None) -> Sequence[Analysis]:
+    async def execute(self, owner_id: UUID, params: AnalysesListParams) -> AnalysesListResult:
         async with self._uow as uow:
-            return await uow.analyses.list_by_owner(owner_id, contract_id)
+            return await uow.analyses.list_by_owner(owner_id, params)

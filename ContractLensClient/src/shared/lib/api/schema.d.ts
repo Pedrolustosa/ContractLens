@@ -101,7 +101,8 @@ export interface paths {
         get: operations["get_contract_api_v1_contracts__contract_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete Contract */
+        delete: operations["delete_contract_api_v1_contracts__contract_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -202,6 +203,17 @@ export interface components {
          * @enum {string}
          */
         AmortizationSystem: "price" | "sac";
+        /** AnalysesListOut */
+        AnalysesListOut: {
+            /** Items */
+            items: components["schemas"]["AnalysisSummaryOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
         /** AnalysisOut */
         AnalysisOut: {
             /**
@@ -339,6 +351,17 @@ export interface components {
          * @enum {string}
          */
         ContractType: "rental" | "services" | "financing" | "unknown";
+        /** ContractsListOut */
+        ContractsListOut: {
+            /** Items */
+            items: components["schemas"]["ContractOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
         /** EvidenceOut */
         EvidenceOut: {
             /** Chunk Id */
@@ -707,7 +730,12 @@ export interface operations {
     };
     list_contracts_api_v1_contracts_get: {
         parameters: {
-            query?: never;
+            query?: {
+                search?: string | null;
+                sort?: "created_at_desc" | "created_at_asc" | "filename_asc" | "filename_desc";
+                page?: number;
+                page_size?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -720,7 +748,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ContractOut"][];
+                    "application/json": components["schemas"]["ContractsListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -777,6 +814,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ContractOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_contract_api_v1_contracts__contract_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contract_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -852,7 +918,11 @@ export interface operations {
     list_analyses_api_v1_analyses_get: {
         parameters: {
             query?: {
-                contract_id?: string | null;
+                contract_ids?: string | null;
+                status?: components["schemas"]["JobStatus"] | null;
+                has_high_risk?: boolean | null;
+                page?: number;
+                page_size?: number;
             };
             header?: never;
             path?: never;
@@ -866,7 +936,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AnalysisSummaryOut"][];
+                    "application/json": components["schemas"]["AnalysesListOut"];
                 };
             };
             /** @description Validation Error */

@@ -4,6 +4,8 @@ from typing import Protocol, Self
 from uuid import UUID
 
 from app.modules.analysis.application.dtos import (
+    AnalysesListParams,
+    AnalysesListResult,
     ContractTextSnapshot,
     ExtractionResult,
     SummaryResult,
@@ -49,10 +51,14 @@ class AnalysisRepository(Protocol):
     async def get_for_owner(self, analysis_id: UUID, owner_id: UUID) -> Analysis | None: ...
 
     async def list_by_owner(
-        self, owner_id: UUID, contract_id: UUID | None = None
-    ) -> Sequence[Analysis]: ...
+        self, owner_id: UUID, params: AnalysesListParams
+    ) -> AnalysesListResult: ...
 
     async def list_interrupted(self) -> Sequence[Analysis]: ...
+
+    async def delete_for_contract(self, contract_id: UUID, owner_id: UUID) -> Sequence[UUID]: ...
+
+    async def has_in_progress_for_contract(self, contract_id: UUID, owner_id: UUID) -> bool: ...
 
 
 class AnalysisUnitOfWork(Protocol):

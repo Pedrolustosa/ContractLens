@@ -54,6 +54,7 @@
   "common": {
     "loading": "Loading…",
     "contract": "Contract",
+    "cancel": "Cancel",
     "backToDashboard": "Back to dashboard",
     "unexpectedError": "An unexpected error occurred.",
     "somethingWrong": "Something went wrong on this screen"
@@ -84,6 +85,7 @@
     "uploadedContracts": "Uploaded contracts",
     "completedAnalyses": "Completed analyses",
     "highRiskClauses": "High-risk clauses",
+    "highRiskAnalyses": "High-risk analyses",
     "recentAnalyses": "Recent analyses",
     "empty": "No analyses yet. Upload a PDF contract to get started.",
     "typePending": "Type pending",
@@ -105,8 +107,25 @@
     "notAnalyzed": "Not analyzed yet",
     "viewAnalysis": "View analysis",
     "analyze": "Analyze",
+    "reanalyze": "Reanalyze",
+    "reanalyzeSuccess": "Reanalysis started successfully.",
     "delete": "Delete contract",
-    "deleteConfirm": "Do you really want to delete this contract? This action cannot be undone."
+    "deleteTitle": "Delete contract?",
+    "deleteConfirm": "Delete contract? This action removes the PDF, analysis, and calculations and cannot be undone.",
+    "deleteSuccess": "Contract deleted successfully.",
+    "searchPlaceholder": "Search by filename",
+    "searchLabel": "Search contracts",
+    "sortLabel": "Sort contracts",
+    "sortNewest": "Newest first",
+    "sortOldest": "Oldest first",
+    "sortFileAsc": "Filename (A-Z)",
+    "sortFileDesc": "Filename (Z-A)",
+    "noResults": "No contracts found for this search.",
+    "clearSearch": "Clear search",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "pageOf": "Page {{page}} of {{total}}",
+    "totalItems": "{{total}} items"
   },
   "upload": {
     "title": "Upload a contract for analysis",

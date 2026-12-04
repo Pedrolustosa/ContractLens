@@ -1,6 +1,7 @@
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from functools import partial
+from typing import cast
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,9 +13,12 @@ from app.modules.analysis.application.use_cases import (
     GetAnalysis,
     RunAnalysis,
 )
-from app.modules.analysis.domain.events import AnalysisCompleted
+from app.modules.analysis.domain.events import AnalysisCompleted, AnalysisDeleted
 from app.modules.analysis.infrastructure.contract_text_reader import ContractsModuleTextReader
-from app.modules.analysis.infrastructure.event_handlers import log_analysis_completed
+from app.modules.analysis.infrastructure.event_handlers import (
+    delete_analyses_for_deleted_contract,
+    log_analysis_completed,
+)
 from app.modules.analysis.infrastructure.llm_factory import build_llm_gateway
 from app.modules.analysis.infrastructure.repository import SqlAlchemyAnalysisUnitOfWork
 from app.modules.auth.api.router import router as auth_router
@@ -24,11 +28,15 @@ from app.modules.auth.infrastructure.password_hasher import build_password_hashe
 from app.modules.auth.infrastructure.repository import SqlAlchemyAuthUnitOfWork
 from app.modules.contracts.api.router import router as contracts_router
 from app.modules.contracts.application.use_cases import GetContractText
+from app.modules.contracts.domain.events import ContractDeleted
 from app.modules.contracts.infrastructure.pdf_extractor import PdfPlumberTextExtractor
 from app.modules.contracts.infrastructure.repository import SqlAlchemyContractsUnitOfWork
 from app.modules.contracts.infrastructure.storage import LocalFileStorage
 from app.modules.financing.api.router import router as financing_router
 from app.modules.financing.infrastructure.analysis_access import AnalysisModuleAccessPolicy
+from app.modules.financing.infrastructure.event_handlers import (
+    delete_financing_for_deleted_analysis,
+)
 from app.modules.financing.infrastructure.repository import SqlAlchemyFinancingUnitOfWork
 from app.shared.database import build_engine, build_session_factory
 from app.shared.events import EventBus
@@ -43,6 +51,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     session_factory = build_session_factory(engine)
     event_bus = EventBus()
     event_bus.subscribe(AnalysisCompleted, log_analysis_completed)
+    event_bus.subscribe(
+        AnalysisDeleted,
+        cast(
+            Callable[[AnalysisDeleted], Awaitable[None]],
+            delete_financing_for_deleted_analysis(
+                financing_uow_factory=partial(SqlAlchemyFinancingUnitOfWork, session_factory)
+            ),
+        ),
+    )
+    event_bus.subscribe(
+        ContractDeleted,
+        cast(
+            Callable[[ContractDeleted], Awaitable[None]],
+            delete_analyses_for_deleted_contract(
+                analysis_uow_factory=partial(SqlAlchemyAnalysisUnitOfWork, session_factory),
+                event_bus=event_bus,
+            ),
+        ),
+    )
     contracts_uow_factory = partial(SqlAlchemyContractsUnitOfWork, session_factory)
     analysis_uow_factory = partial(SqlAlchemyAnalysisUnitOfWork, session_factory)
     auth_uow_factory = partial(SqlAlchemyAuthUnitOfWork, session_factory)
@@ -81,6 +108,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_exception_handlers(app)
     app.state.settings = settings
     app.state.engine = engine
+    app.state.event_bus = event_bus
     app.state.session_factory = session_factory
     app.state.storage = LocalFileStorage(settings.storage_dir)
     app.state.pdf_extractor = PdfPlumberTextExtractor()

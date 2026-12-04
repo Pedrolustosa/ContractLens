@@ -1,3 +1,4 @@
+import anyio
 import httpx
 
 from tests.factories import FINANCING_PAGES, RENTAL_PAGES, UNSUPPORTED_PAGES, make_pdf
@@ -16,6 +17,32 @@ async def analyze(
     started = await client.post(f"/api/v1/contracts/{contract['id']}/analyses", headers=headers)
     assert started.status_code == 202
     assert started.json()["status"] == "pending"
+    return (await client.get(f"/api/v1/analyses/{started.json()['id']}", headers=headers)).json()
+
+
+async def create_contract(
+    client: httpx.AsyncClient, pages: list[list[str]], headers: dict[str, str]
+) -> dict:
+    return (
+        await client.post(
+            "/api/v1/contracts",
+            files={"file": ("c.pdf", make_pdf(pages), "application/pdf")},
+            headers=headers,
+        )
+    ).json()
+
+
+async def start_and_wait_analysis(
+    client: httpx.AsyncClient, contract_id: str, headers: dict[str, str]
+) -> dict:
+    started = await client.post(f"/api/v1/contracts/{contract_id}/analyses", headers=headers)
+    assert started.status_code == 202
+    for _ in range(50):
+        current = await client.get(f"/api/v1/analyses/{started.json()['id']}", headers=headers)
+        body = current.json()
+        if body["status"] in {"completed", "failed"}:
+            return body
+        await anyio.sleep(0.05)
     return (await client.get(f"/api/v1/analyses/{started.json()['id']}", headers=headers)).json()
 
 
@@ -60,11 +87,12 @@ async def test_financing_contract_flow_with_traceable_findings(
     listed = (
         await client.get(
             "/api/v1/analyses",
-            params={"contract_id": analysis["contract_id"]},
+            params={"contract_ids": analysis["contract_id"]},
             headers=auth_headers,
         )
     ).json()
-    assert listed[0]["id"] == analysis["id"] and listed[0]["high_risk_count"] >= 1
+    assert listed["items"][0]["id"] == analysis["id"]
+    assert listed["items"][0]["high_risk_count"] >= 1
 
 
 async def test_financing_confirmation_calculation_and_divergence(
@@ -172,7 +200,7 @@ async def test_cross_user_isolation_for_analysis_and_financing(
     other_headers: dict[str, str],
 ) -> None:
     analysis = await analyze(client, FINANCING_PAGES, auth_headers)
-    assert (await client.get("/api/v1/analyses", headers=other_headers)).json() == []
+    assert (await client.get("/api/v1/analyses", headers=other_headers)).json()["items"] == []
     assert (
         await client.get(f"/api/v1/analyses/{analysis['id']}", headers=other_headers)
     ).status_code == 404
@@ -193,3 +221,22 @@ async def test_cross_user_isolation_for_analysis_and_financing(
     }
     assert (await client.post(url, json=payload, headers=other_headers)).status_code == 404
     assert (await client.get(url, headers=other_headers)).status_code == 404
+
+
+async def test_latest_analysis_listing_for_contract_ids(
+    client: httpx.AsyncClient, auth_headers: dict[str, str]
+) -> None:
+    contract = await create_contract(client, FINANCING_PAGES, auth_headers)
+    _ = await start_and_wait_analysis(client, contract["id"], auth_headers)
+    second = await start_and_wait_analysis(client, contract["id"], auth_headers)
+
+    listing = await client.get(
+        "/api/v1/analyses",
+        params={"contract_ids": contract["id"], "page": 1, "page_size": 10},
+        headers=auth_headers,
+    )
+    assert listing.status_code == 200
+    listed = listing.json()
+    assert listed["total"] == 1
+    assert listed["items"][0]["id"] == second["id"]
+    assert listed["items"][0]["contract_id"] == contract["id"]

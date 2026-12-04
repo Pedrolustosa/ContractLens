@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from app.shared.errors import ExternalServiceError, InvalidInputError, NotFoundError
+from app.shared.errors import ConflictError, ExternalServiceError, InvalidInputError, NotFoundError
 
 
 class AnalysisNotFoundError(NotFoundError):
@@ -20,3 +20,10 @@ class LLMOutputInvalidError(ExternalServiceError):
 
 class InvalidAnalysisTransitionError(InvalidInputError):
     code = "invalid_analysis_transition"
+
+
+class AnalysisAlreadyRunningError(ConflictError):
+    code = "analysis_already_running"
+
+    def __init__(self) -> None:
+        super().__init__("Já existe uma análise em andamento para este contrato.")
