@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 from app.modules.analysis.domain.contract_types import ContractType
 from app.modules.analysis.domain.errors import InvalidAnalysisTransitionError
 from app.modules.analysis.domain.risk import RiskLevel
-from app.shared.utils import utcnow
+from app.shared.timestamps import utcnow
 
 DISCLAIMER = (
     "Esta análise é um apoio à leitura e não substitui a orientação de um advogado "

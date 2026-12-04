@@ -19,7 +19,7 @@ from app.modules.analysis.domain.contract_types import (
 )
 from app.modules.analysis.domain.entities import Clause
 from app.modules.analysis.domain.risk import RiskLevel
-from app.shared.utils import normalize_text
+from app.shared.text_normalization import normalize_text
 
 _MONEY = "R\\$\\s*([\\d.]+,\\d{2})"
 _PERCENT_YEAR = "(\\d{1,3}(?:[.,]\\d{1,4})?)\\s*%\\s*(?:a\\.\\s?a\\.?|ao\\s+ano)"

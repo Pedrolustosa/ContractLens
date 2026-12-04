@@ -4,7 +4,7 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 from app.modules.contracts.domain.errors import InvalidPdfError, ScannedPdfError
-from app.shared.utils import utcnow
+from app.shared.timestamps import utcnow
 
 MIN_TEXT_CHARS = 50
 type ChunkKind = Literal["text", "table"]

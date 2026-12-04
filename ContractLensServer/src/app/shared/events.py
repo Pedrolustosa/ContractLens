@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import cast
 
-from app.shared.utils import utcnow
+from app.shared.timestamps import utcnow
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

@@ -14,7 +14,7 @@ from app.modules.contracts.domain.entities import (
 )
 from app.modules.contracts.infrastructure.models import ContractChunkModel, ContractModel
 from app.shared.database import SqlAlchemyUnitOfWork
-from app.shared.utils import ensure_utc
+from app.shared.timestamps import ensure_utc
 
 
 def _to_entity(model: ContractModel) -> Contract:

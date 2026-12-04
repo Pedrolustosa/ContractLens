@@ -17,7 +17,7 @@ from app.modules.analysis.domain.entities import (
 from app.modules.analysis.domain.risk import RiskLevel
 from app.modules.analysis.infrastructure.models import AnalysisModel
 from app.shared.database import SqlAlchemyUnitOfWork
-from app.shared.utils import ensure_utc
+from app.shared.timestamps import ensure_utc
 
 
 def _evidence_to_dict(evidence: Evidence) -> dict[str, Any]:

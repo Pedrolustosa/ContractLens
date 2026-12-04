@@ -2,7 +2,7 @@ import re
 from dataclasses import dataclass
 from enum import StrEnum
 
-from app.shared.utils import normalize_text
+from app.shared.text_normalization import normalize_text
 
 
 class RiskLevel(StrEnum):

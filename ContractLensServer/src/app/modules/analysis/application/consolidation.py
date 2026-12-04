@@ -9,7 +9,7 @@ from app.modules.analysis.application.dtos import (
 from app.modules.analysis.domain.contract_types import ClauseSpec, ContractTypeConfig
 from app.modules.analysis.domain.entities import Clause, Evidence, FinancingFigure
 from app.modules.analysis.domain.risk import assess_risk
-from app.shared.utils import normalize_text
+from app.shared.text_normalization import normalize_text
 
 QUOTE_LOOKUP_CHARS = 80
 MAX_FIGURE_QUOTE_CHARS = 400

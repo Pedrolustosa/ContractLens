@@ -13,7 +13,7 @@ from app.modules.financing.domain.entities import (
 )
 from app.modules.financing.infrastructure.models import FinancingScenarioModel
 from app.shared.database import SqlAlchemyUnitOfWork
-from app.shared.utils import utcnow
+from app.shared.timestamps import utcnow
 
 
 def _opt(value: Decimal | None) -> str | None:
