@@ -18,7 +18,7 @@ from app.modules.analysis.application.use_cases import (
 )
 from app.modules.analysis.domain.contract_types import ContractType, get_config
 from app.modules.analysis.domain.entities import Analysis, JobStatus
-from app.modules.analysis.domain.errors import LLMOutputInvalidError
+from app.modules.analysis.domain.errors import AnalysisAlreadyRunningError, LLMOutputInvalidError
 from app.modules.analysis.domain.events import AnalysisCompleted
 from app.modules.analysis.domain.risk import RiskLevel
 from app.modules.analysis.infrastructure.llm_fake import FakeLLMGateway, parse_br_number
@@ -230,6 +230,16 @@ async def test_start_analysis_requires_existing_contract() -> None:
     use_case = StartAnalysis(InMemoryAnalysisUnitOfWork({}), StaticTextReader([], exists=False))
     with pytest.raises(ContractNotFoundError):
         await use_case.execute(uuid4(), uuid4())
+
+
+async def test_start_analysis_rejects_when_another_analysis_is_in_progress() -> None:
+    owner_id = uuid4()
+    contract_id = uuid4()
+    running = Analysis.create(contract_id, owner_id)
+    store = {running.id: running}
+    use_case = StartAnalysis(InMemoryAnalysisUnitOfWork(store), StaticTextReader([]))
+    with pytest.raises(AnalysisAlreadyRunningError):
+        await use_case.execute(contract_id, owner_id)
 
 
 async def test_interrupted_analyses_are_failed_on_startup() -> None:

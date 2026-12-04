@@ -1,16 +1,33 @@
 import { ApiError } from '@/shared/lib/errors'
 import { api, apiUrl, authHeaders, unwrap } from '@/shared/lib/http'
 
+import type { ContractsListParams } from '../schemas/list-contracts.schema'
 import type { Contract } from '../types'
 
 export const contractKeys = {
   all: ['contracts'] as const,
-  list: () => [...contractKeys.all, 'list'] as const,
+  list: (params?: ContractsListParams) => [...contractKeys.all, 'list', params ?? {}] as const,
   detail: (id: string) => [...contractKeys.all, 'detail', id] as const,
 }
 
-export async function listContracts(): Promise<Contract[]> {
-  const { data } = await api.GET('/api/v1/contracts')
+export interface ContractsPage {
+  items: Contract[]
+  total: number
+  page: number
+  page_size: number
+}
+
+export async function listContracts(params: ContractsListParams): Promise<ContractsPage> {
+  const { data } = await api.GET('/api/v1/contracts', {
+    params: {
+      query: {
+        search: params.search || undefined,
+        sort: params.sort,
+        page: params.page,
+        page_size: params.page_size,
+      },
+    },
+  })
   return unwrap(data)
 }
 

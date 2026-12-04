@@ -41,28 +41,43 @@ function DashboardSkeleton() {
 
 export function DashboardPage() {
   const { t } = useTranslation()
-  const contracts = useContracts()
-  const analyses = useAnalyses()
+  const contracts = useContracts({ page: 1, page_size: 1, sort: 'created_at_desc', search: '' })
+  const analyses = useAnalyses({ page: 1, page_size: 5 })
+  const completedCount = useAnalyses({ status: 'completed', page: 1, page_size: 1 })
+  const highRiskCount = useAnalyses({ has_high_risk: true, page: 1, page_size: 1 })
 
-  if (contracts.isPending || analyses.isPending) return <DashboardSkeleton />
-  if (contracts.isError || analyses.isError) {
+  if (
+    contracts.isPending ||
+    analyses.isPending ||
+    completedCount.isPending ||
+    highRiskCount.isPending
+  ) {
+    return <DashboardSkeleton />
+  }
+  if (contracts.isError || analyses.isError || completedCount.isError || highRiskCount.isError) {
     return (
       <Alert tone="error" title={t('dashboard.loadError')}>
-        {getErrorMessage(contracts.error ?? analyses.error)}
+        {getErrorMessage(
+          contracts.error ?? analyses.error ?? completedCount.error ?? highRiskCount.error,
+        )}
       </Alert>
     )
   }
 
-  const filenames = new Map(contracts.data.map((contract) => [contract.id, contract.filename]))
-  const completed = analyses.data.filter((analysis) => analysis.status === 'completed')
-  const highRisk = completed.reduce((total, analysis) => total + analysis.high_risk_count, 0)
-
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <section aria-label={t('dashboard.metrics')} className="grid gap-4 sm:grid-cols-3">
-        <Kpi icon={Files} label={t('dashboard.uploadedContracts')} value={contracts.data.length} />
-        <Kpi icon={FileSearch} label={t('dashboard.completedAnalyses')} value={completed.length} />
-        <Kpi icon={ShieldAlert} label={t('dashboard.highRiskClauses')} value={highRisk} />
+        <Kpi icon={Files} label={t('dashboard.uploadedContracts')} value={contracts.data.total} />
+        <Kpi
+          icon={FileSearch}
+          label={t('dashboard.completedAnalyses')}
+          value={completedCount.data.total}
+        />
+        <Kpi
+          icon={ShieldAlert}
+          label={t('dashboard.highRiskAnalyses')}
+          value={highRiskCount.data.total}
+        />
       </section>
 
       <Card>
@@ -74,7 +89,7 @@ export function DashboardPage() {
             </Link>
           }
         />
-        {analyses.data.length === 0 ? (
+        {analyses.data.total === 0 ? (
           <EmptyState
             icon={FileText}
             title={t('dashboard.empty')}
@@ -86,7 +101,7 @@ export function DashboardPage() {
           />
         ) : (
           <ul className="divide-y divide-border">
-            {analyses.data.slice(0, 5).map((analysis) => (
+            {analyses.data.items.map((analysis) => (
               <li key={analysis.id}>
                 <Link
                   to={`/analyses/${analysis.id}`}
@@ -94,7 +109,7 @@ export function DashboardPage() {
                 >
                   <span className="min-w-0">
                     <span className="block truncate font-medium">
-                      {filenames.get(analysis.contract_id) ?? t('common.contract')}
+                      {t('common.contract')} #{analysis.contract_id.slice(0, 8)}
                     </span>
                     <span className="text-xs text-fg-muted">
                       {analysis.contract_type

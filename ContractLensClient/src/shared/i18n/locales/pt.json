@@ -54,6 +54,7 @@
   "common": {
     "loading": "Carregando…",
     "contract": "Contrato",
+    "cancel": "Cancelar",
     "backToDashboard": "Voltar ao painel",
     "unexpectedError": "Ocorreu um erro inesperado.",
     "somethingWrong": "Algo deu errado nesta tela"
@@ -84,6 +85,7 @@
     "uploadedContracts": "Contratos enviados",
     "completedAnalyses": "Análises concluídas",
     "highRiskClauses": "Cláusulas de alto risco",
+    "highRiskAnalyses": "Análises com alto risco",
     "recentAnalyses": "Análises recentes",
     "empty": "Nenhuma análise ainda. Envie um contrato em PDF para começar.",
     "typePending": "Tipo pendente",
@@ -105,8 +107,25 @@
     "notAnalyzed": "Ainda não analisado",
     "viewAnalysis": "Ver análise",
     "analyze": "Analisar",
+    "reanalyze": "Reanalisar",
+    "reanalyzeSuccess": "Reanálise iniciada com sucesso.",
     "delete": "Excluir contrato",
-    "deleteConfirm": "Deseja realmente excluir este contrato? Esta ação não pode ser desfeita."
+    "deleteTitle": "Excluir contrato?",
+    "deleteConfirm": "Excluir contrato? Esta ação remove o PDF, a análise e os cálculos e não pode ser desfeita.",
+    "deleteSuccess": "Contrato excluído com sucesso.",
+    "searchPlaceholder": "Buscar por nome do arquivo",
+    "searchLabel": "Buscar contratos",
+    "sortLabel": "Ordenar contratos",
+    "sortNewest": "Mais recentes",
+    "sortOldest": "Mais antigos",
+    "sortFileAsc": "Arquivo (A-Z)",
+    "sortFileDesc": "Arquivo (Z-A)",
+    "noResults": "Nenhum contrato encontrado para esta busca.",
+    "clearSearch": "Limpar busca",
+    "prevPage": "Página anterior",
+    "nextPage": "Próxima página",
+    "pageOf": "Página {{page}} de {{total}}",
+    "totalItems": "{{total}} itens"
   },
   "upload": {
     "title": "Envie um contrato para análise",

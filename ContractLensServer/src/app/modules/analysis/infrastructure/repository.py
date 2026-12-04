@@ -2,9 +2,10 @@ from collections.abc import Sequence
 from typing import Any, TypedDict, cast
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import and_, delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.analysis.application.dtos import AnalysesListParams, AnalysesListResult
 from app.modules.analysis.domain.contract_types import ContractType
 from app.modules.analysis.domain.entities import (
     Analysis,
@@ -145,6 +146,8 @@ def _apply(model: AnalysisModel, analysis: Analysis) -> None:
     model.summary = analysis.summary
     model.clauses = cast(list[dict[str, Any]], [_clause_to_dict(c) for c in analysis.clauses])
     model.figures = cast(list[dict[str, Any]], [_figure_to_dict(f) for f in analysis.figures])
+    model.clause_count = len(analysis.clauses)
+    model.high_risk_count = analysis.high_risk_count
     model.error = analysis.error
     model.prompt_version = analysis.prompt_version
     model.created_at = analysis.created_at
@@ -181,17 +184,52 @@ class SqlAlchemyAnalysisRepository:
         model = result.first()
         return _to_entity(model) if model else None
 
-    async def list_by_owner(
-        self, owner_id: UUID, contract_id: UUID | None = None
-    ) -> Sequence[Analysis]:
-        statement = (
-            select(AnalysisModel)
-            .where(AnalysisModel.owner_id == owner_id)
-            .order_by(AnalysisModel.created_at.desc())
+    async def list_by_owner(self, owner_id: UUID, params: AnalysesListParams) -> AnalysesListResult:
+        if params.contract_ids:
+            latest_per_contract = (
+                select(
+                    AnalysisModel.contract_id.label("contract_id"),
+                    func.max(AnalysisModel.created_at).label("max_created_at"),
+                )
+                .where(
+                    AnalysisModel.owner_id == owner_id,
+                    AnalysisModel.contract_id.in_(params.contract_ids),
+                )
+                .group_by(AnalysisModel.contract_id)
+                .subquery()
+            )
+            statement = (
+                select(AnalysisModel)
+                .join(
+                    latest_per_contract,
+                    and_(
+                        AnalysisModel.contract_id == latest_per_contract.c.contract_id,
+                        AnalysisModel.created_at == latest_per_contract.c.max_created_at,
+                    ),
+                )
+                .where(AnalysisModel.owner_id == owner_id)
+            )
+        else:
+            statement = select(AnalysisModel).where(AnalysisModel.owner_id == owner_id)
+
+        if params.status is not None:
+            statement = statement.where(AnalysisModel.status == params.status.value)
+        if params.has_high_risk is True:
+            statement = statement.where(AnalysisModel.high_risk_count > 0)
+        if params.has_high_risk is False:
+            statement = statement.where(AnalysisModel.high_risk_count == 0)
+
+        statement = statement.order_by(AnalysisModel.created_at.desc())
+        count_stmt = select(func.count()).select_from(statement.subquery())
+        statement = statement.offset((params.page - 1) * params.page_size).limit(params.page_size)
+        total = int((await self._session.scalar(count_stmt)) or 0)
+        items = tuple(_to_entity(model) for model in await self._session.scalars(statement))
+        return AnalysesListResult(
+            items=items,
+            total=total,
+            page=params.page,
+            page_size=params.page_size,
         )
-        if contract_id is not None:
-            statement = statement.where(AnalysisModel.contract_id == contract_id)
-        return [_to_entity(model) for model in await self._session.scalars(statement)]
 
     async def list_interrupted(self) -> Sequence[Analysis]:
         result = await self._session.scalars(
@@ -200,6 +238,37 @@ class SqlAlchemyAnalysisRepository:
             )
         )
         return [_to_entity(model) for model in result]
+
+    async def delete_for_contract(self, contract_id: UUID, owner_id: UUID) -> Sequence[UUID]:
+        ids = list(
+            await self._session.scalars(
+                select(AnalysisModel.id).where(
+                    AnalysisModel.contract_id == contract_id,
+                    AnalysisModel.owner_id == owner_id,
+                )
+            )
+        )
+        if ids:
+            await self._session.execute(
+                delete(AnalysisModel).where(
+                    AnalysisModel.contract_id == contract_id,
+                    AnalysisModel.owner_id == owner_id,
+                )
+            )
+            await self._session.flush()
+        return ids
+
+    async def has_in_progress_for_contract(self, contract_id: UUID, owner_id: UUID) -> bool:
+        analysis_id = await self._session.scalar(
+            select(AnalysisModel.id)
+            .where(
+                AnalysisModel.contract_id == contract_id,
+                AnalysisModel.owner_id == owner_id,
+                AnalysisModel.status.in_([JobStatus.PENDING.value, JobStatus.RUNNING.value]),
+            )
+            .limit(1)
+        )
+        return analysis_id is not None
 
 
 class SqlAlchemyAnalysisUnitOfWork(SqlAlchemyUnitOfWork):

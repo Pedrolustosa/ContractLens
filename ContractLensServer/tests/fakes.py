@@ -41,6 +41,24 @@ class InMemoryAnalysisRepository:
             a for a in self._store.values() if a.status in (JobStatus.PENDING, JobStatus.RUNNING)
         ]
 
+    async def delete_for_contract(self, contract_id: UUID, owner_id: UUID) -> Sequence[UUID]:
+        to_delete = [
+            analysis_id
+            for analysis_id, analysis in self._store.items()
+            if analysis.contract_id == contract_id and analysis.owner_id == owner_id
+        ]
+        for analysis_id in to_delete:
+            del self._store[analysis_id]
+        return to_delete
+
+    async def has_in_progress_for_contract(self, contract_id: UUID, owner_id: UUID) -> bool:
+        return any(
+            analysis.contract_id == contract_id
+            and analysis.owner_id == owner_id
+            and analysis.status in (JobStatus.PENDING, JobStatus.RUNNING)
+            for analysis in self._store.values()
+        )
+
 
 class InMemoryAnalysisUnitOfWork:
     def __init__(self, store: dict[UUID, Analysis]) -> None:

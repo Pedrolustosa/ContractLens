@@ -1,9 +1,15 @@
 import asyncio
 import hashlib
-from collections.abc import Sequence
 from uuid import UUID
 
-from app.modules.contracts.application.dtos import ContractFile, ContractText
+import structlog
+
+from app.modules.contracts.application.dtos import (
+    ContractFile,
+    ContractListParams,
+    ContractListResult,
+    ContractText,
+)
 from app.modules.contracts.application.ports import (
     ContractsUnitOfWork,
     FileStorage,
@@ -15,8 +21,12 @@ from app.modules.contracts.domain.errors import (
     FileTooLargeError,
     InvalidPdfError,
 )
+from app.modules.contracts.domain.events import ContractDeleted
+from app.shared.events import EventBus
+from app.shared.text_normalization import normalize_text
 
 PDF_MAGIC = b"%PDF-"
+logger = structlog.get_logger()
 
 
 class UploadContract:
@@ -58,9 +68,22 @@ class ListContracts:
     def __init__(self, uow: ContractsUnitOfWork) -> None:
         self._uow = uow
 
-    async def execute(self, owner_id: UUID) -> Sequence[Contract]:
+    async def execute(self, owner_id: UUID, params: ContractListParams) -> ContractListResult:
+        search_normalized = normalize_text(params.search) if params.search else None
         async with self._uow as uow:
-            return await uow.contracts.list_by_owner(owner_id)
+            items, total = await uow.contracts.list_by_owner(
+                owner_id,
+                search_normalized=search_normalized,
+                sort=params.sort,
+                page=params.page,
+                page_size=params.page_size,
+            )
+        return ContractListResult(
+            items=items,
+            total=total,
+            page=params.page,
+            page_size=params.page_size,
+        )
 
 
 class GetContract:
@@ -104,9 +127,10 @@ class GetContractFile:
 
 
 class DeleteContract:
-    def __init__(self, uow: ContractsUnitOfWork, storage: FileStorage) -> None:
+    def __init__(self, uow: ContractsUnitOfWork, storage: FileStorage, event_bus: EventBus) -> None:
         self._uow = uow
         self._storage = storage
+        self._event_bus = event_bus
 
     async def execute(self, contract_id: UUID, owner_id: UUID) -> None:
         async with self._uow as uow:
@@ -115,4 +139,13 @@ class DeleteContract:
                 raise ContractNotFoundError(contract_id)
             await uow.contracts.delete_for_owner(contract_id, owner_id)
             await uow.commit()
-        await self._storage.delete(contract.storage_key)
+        try:
+            await self._storage.delete(contract.storage_key)
+        except Exception:
+            logger.exception(
+                "contract_file_delete_failed",
+                contract_id=str(contract_id),
+                owner_id=str(owner_id),
+                storage_key=contract.storage_key,
+            )
+        await self._event_bus.publish(ContractDeleted(contract_id=contract_id, owner_id=owner_id))

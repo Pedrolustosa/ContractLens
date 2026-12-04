@@ -16,6 +16,7 @@ from app.modules.contracts.application.use_cases import (
     ListContracts,
     UploadContract,
 )
+from app.shared.events import EventBus
 
 
 def get_contracts_uow(request: Request) -> ContractsUnitOfWork:
@@ -25,6 +26,10 @@ def get_contracts_uow(request: Request) -> ContractsUnitOfWork:
 
 def get_storage(request: Request) -> FileStorage:
     return cast("FileStorage", request.app.state.storage)
+
+
+def get_event_bus(request: Request) -> EventBus:
+    return cast("EventBus", request.app.state.event_bus)
 
 
 def get_pdf_extractor(request: Request) -> PdfTextExtractor:
@@ -62,5 +67,6 @@ def get_contract_file_use_case(
 def delete_contract_use_case(
     uow: ContractsUnitOfWork = Depends(get_contracts_uow),
     storage: FileStorage = Depends(get_storage),
+    event_bus: EventBus = Depends(get_event_bus),
 ) -> DeleteContract:
-    return DeleteContract(uow, storage)
+    return DeleteContract(uow, storage, event_bus)

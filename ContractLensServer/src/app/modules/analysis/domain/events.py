@@ -12,3 +12,8 @@ class AnalysisCompleted(DomainEvent):
     contract_type: ContractType
     clause_count: int
     high_risk_count: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AnalysisDeleted(DomainEvent):
+    analysis_id: UUID

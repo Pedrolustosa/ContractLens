@@ -41,7 +41,8 @@ async def test_list_get_and_download_file(
     file_response = await client.get(
         f"/api/v1/contracts/{created['id']}/file", headers=auth_headers
     )
-    assert [c["id"] for c in listed] == [created["id"]]
+    assert [c["id"] for c in listed["items"]] == [created["id"]]
+    assert listed["total"] == 1
     assert fetched["id"] == created["id"]
     assert file_response.status_code == 200
     assert file_response.headers["content-type"] == "application/pdf"
@@ -99,7 +100,7 @@ async def test_users_are_isolated(
     other_headers: dict[str, str],
 ) -> None:
     created = (await upload(client, make_pdf(FINANCING_PAGES), auth_headers)).json()
-    assert (await client.get("/api/v1/contracts", headers=other_headers)).json() == []
+    assert (await client.get("/api/v1/contracts", headers=other_headers)).json()["items"] == []
     assert (
         await client.get(f"/api/v1/contracts/{created['id']}", headers=other_headers)
     ).status_code == 404
@@ -123,11 +124,41 @@ async def test_delete_contract_removes_contract_and_related_analysis(
 
     listed = await client.get("/api/v1/contracts", headers=auth_headers)
     assert listed.status_code == 200
-    assert listed.json() == []
+    assert listed.json()["items"] == []
 
     missing_contract = await client.get(f"/api/v1/contracts/{created['id']}", headers=auth_headers)
     assert missing_contract.status_code == 404
 
     analyses = await client.get("/api/v1/analyses", headers=auth_headers)
     assert analyses.status_code == 200
-    assert all(item["contract_id"] != created["id"] for item in analyses.json())
+    assert all(item["contract_id"] != created["id"] for item in analyses.json()["items"])
+
+
+async def test_list_contracts_search_sort_and_pagination(
+    client: httpx.AsyncClient, auth_headers: dict[str, str]
+) -> None:
+    await upload(client, make_pdf(FINANCING_PAGES), auth_headers, name="Árvore.pdf")
+    await upload(client, make_pdf(FINANCING_PAGES), auth_headers, name="Banana.pdf")
+    await upload(client, make_pdf(FINANCING_PAGES), auth_headers, name="Casa.pdf")
+
+    searched = await client.get(
+        "/api/v1/contracts",
+        params={"search": "arvore", "sort": "filename_asc", "page": 1, "page_size": 10},
+        headers=auth_headers,
+    )
+    assert searched.status_code == 200
+    body = searched.json()
+    assert body["total"] == 1
+    assert body["items"][0]["filename"] == "Árvore.pdf"
+
+    paged = await client.get(
+        "/api/v1/contracts",
+        params={"sort": "filename_asc", "page": 2, "page_size": 2},
+        headers=auth_headers,
+    )
+    assert paged.status_code == 200
+    page = paged.json()
+    assert page["page"] == 2
+    assert page["page_size"] == 2
+    assert page["total"] == 3
+    assert len(page["items"]) == 1

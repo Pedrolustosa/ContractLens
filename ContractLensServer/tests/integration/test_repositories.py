@@ -3,6 +3,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI
 
+from app.modules.analysis.application.dtos import AnalysesListParams
 from app.modules.analysis.domain.contract_types import ContractType
 from app.modules.analysis.domain.entities import Analysis, BoundingBox, Clause, Evidence, JobStatus
 from app.modules.analysis.domain.risk import RiskLevel
@@ -60,13 +61,20 @@ async def test_contract_repository_roundtrip(app: FastAPI) -> None:
         loaded = await uow.contracts.get_for_owner(contract.id, owner_id)
         foreign = await uow.contracts.get_for_owner(contract.id, other_owner)
         stored = await uow.contracts.get_chunks(contract.id)
-        listed = await uow.contracts.list_by_owner(owner_id)
+        listed, total = await uow.contracts.list_by_owner(
+            owner_id,
+            search_normalized=None,
+            sort="created_at_desc",
+            page=1,
+            page_size=10,
+        )
         missing = await uow.contracts.get_for_owner(uuid4(), owner_id)
     assert loaded == contract
     assert foreign is None
     assert [c.text for c in stored] == ["primeiro", "segundo"]
     assert stored[0].kind == "table" and stored[0].bbox == ContractBox(1, 2, 3, 4)
     assert [c.id for c in listed] == [contract.id]
+    assert total == 1
     assert missing is None
 
 
@@ -99,15 +107,33 @@ async def test_analysis_repository_roundtrip_and_filter(app: FastAPI) -> None:
         await uow.commit()
     async with SqlAlchemyAnalysisUnitOfWork(factory) as uow:
         loaded = await uow.analyses.get(analysis.id)
-        filtered = await uow.analyses.list_by_owner(owner_id, contract_id)
-        everything = await uow.analyses.list_by_owner(owner_id)
+        filtered = await uow.analyses.list_by_owner(
+            owner_id,
+            AnalysesListParams(
+                contract_ids=(contract_id,),
+                status=None,
+                has_high_risk=None,
+                page=1,
+                page_size=10,
+            ),
+        )
+        everything = await uow.analyses.list_by_owner(
+            owner_id,
+            AnalysesListParams(
+                contract_ids=None,
+                status=None,
+                has_high_risk=None,
+                page=1,
+                page_size=10,
+            ),
+        )
         foreign = await uow.analyses.get_for_owner(analysis.id, uuid4())
     assert loaded is not None
     assert loaded.status == JobStatus.COMPLETED
     assert loaded.clauses == [clause]
     assert loaded.contract_type == ContractType.RENTAL
-    assert [a.id for a in filtered] == [analysis.id]
-    assert len(everything) == 2
+    assert [a.id for a in filtered.items] == [analysis.id]
+    assert len(everything.items) == 2
     assert foreign is None
 
 

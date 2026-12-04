@@ -32,3 +32,10 @@ class ContractOut(BaseModel):
             ],
             created_at=contract.created_at,
         )
+
+
+class ContractsListOut(BaseModel):
+    items: list[ContractOut]
+    total: int
+    page: int
+    page_size: int
