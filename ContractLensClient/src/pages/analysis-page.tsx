@@ -1,5 +1,5 @@
 import { Calculator } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 
@@ -32,6 +32,11 @@ export function AnalysisPage() {
   const [browsedPage, setBrowsedPage] = useState(1)
   const clauses = analysis.data?.clauses ?? []
   const { filter, setFilter, counts, visible } = useClauseFilter(clauses)
+
+  useEffect(() => {
+    setSelected(null)
+    setBrowsedPage(1)
+  }, [analysisId])
 
   if (analysis.isPending) return <Spinner label={t('analysis.loading')} />
   if (analysis.isError) {
@@ -104,6 +109,7 @@ export function AnalysisPage() {
               {pdf.error && <Alert tone="error">{pdf.error}</Alert>}
               {pdf.fileUrl && (
                 <PdfViewer
+                  key={analysis.data?.contract_id ?? pdf.fileUrl}
                   fileUrl={pdf.fileUrl}
                   page={browsedPage}
                   onPageChange={setBrowsedPage}

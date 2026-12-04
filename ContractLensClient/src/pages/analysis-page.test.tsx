@@ -1,11 +1,11 @@
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { env } from '@/shared/config/env'
-import { ANALYSIS_ID, makeAnalysis } from '@/test/factories'
+import { ANALYSIS_ID, makeAnalysis, makeClause, makeContract } from '@/test/factories'
 import { server } from '@/test/mocks/server'
 import { renderRoutes } from '@/test/render'
 
@@ -58,6 +58,63 @@ describe('AnalysisPage', () => {
 
     await waitFor(() => expect(screen.getByTestId('pdf-page')).toHaveAttribute('data-page', '2'))
     expect(screen.getAllByTestId('pdf-highlight').length).toBeGreaterThan(0)
+  })
+
+  it('resets the PDF page when navigating to another analysis', async () => {
+    const otherId = '33333333-3333-4333-8333-333333333333'
+    const otherContractId = '44444444-4444-4444-8444-444444444444'
+    server.use(
+      http.get(`${env.apiBaseUrl}/api/v1/analyses/:id`, ({ params }) => {
+        if (params.id === otherId) {
+          return HttpResponse.json(
+            makeAnalysis({
+              id: otherId,
+              contract_id: otherContractId,
+              clauses: [
+                makeClause({
+                  id: 'c-other',
+                  title: 'Other clause',
+                  evidences: [
+                    {
+                      chunk_id: 'p1-b1',
+                      page: 1,
+                      page_width: 595,
+                      page_height: 842,
+                      x0: 10,
+                      top: 10,
+                      x1: 100,
+                      bottom: 40,
+                    },
+                  ],
+                }),
+              ],
+            }),
+          )
+        }
+        return HttpResponse.json(makeAnalysis())
+      }),
+      http.get(`${env.apiBaseUrl}/api/v1/contracts/:id`, ({ params }) =>
+        HttpResponse.json(
+          makeContract({
+            id: String(params.id),
+            filename: params.id === otherContractId ? 'other.pdf' : 'financing.pdf',
+          }),
+        ),
+      ),
+    )
+
+    const user = userEvent.setup()
+    const { router } = renderRoutes(routes, [path])
+
+    await user.click(await screen.findByRole('button', { name: /acceleration/i }))
+    await waitFor(() => expect(screen.getByTestId('pdf-page')).toHaveAttribute('data-page', '2'))
+
+    await act(async () => {
+      await router.navigate(`/analyses/${otherId}`)
+    })
+
+    expect(await screen.findByText('Other clause')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByTestId('pdf-page')).toHaveAttribute('data-page', '1'))
   })
 
   it('offers calculation only for financing contracts', async () => {
