@@ -14,7 +14,7 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        // Permite usar um Chromium já instalado (ex.: PLAYWRIGHT_CHROMIUM_PATH=/usr/bin/google-chrome).
+
         launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined },
       },
     },

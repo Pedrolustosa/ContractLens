@@ -5,7 +5,6 @@ import { AppLayout } from './layout/app-layout'
 import type { RouteHandle } from './layout/navbar'
 import { RouteError } from './route-error'
 
-/** Carrega a página sob demanda (code splitting por rota). */
 const lazyPage =
   <T extends Record<string, ComponentType>>(load: () => Promise<T>, name: keyof T) =>
   async () => ({ Component: (await load())[name] })

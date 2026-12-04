@@ -9,7 +9,7 @@ import { StatusBadge } from './status-badge'
 
 interface ContractAnalysisActionProps {
   contractId: string
-  /** Análise mais recente do contrato, se existir. */
+
   latest?: AnalysisSummary
 }
 

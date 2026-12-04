@@ -4,7 +4,6 @@ import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-rout
 
 import { createQueryClient } from '@/app/providers'
 
-/** Renderiza rotas reais em memória com QueryClient novo (sem retry) por teste. */
 export function renderRoutes(routes: RouteObject[], initialEntries: string[] = ['/']) {
   const queryClient = createQueryClient()
   queryClient.setDefaultOptions({ queries: { retry: false } })

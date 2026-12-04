@@ -3,8 +3,6 @@ from pathlib import Path
 
 
 class LocalFileStorage:
-    """Storage em disco. Um adapter S3 pode implementar o mesmo port `FileStorage`."""
-
     def __init__(self, base_dir: Path) -> None:
         self._base_dir = base_dir
         self._base_dir.mkdir(parents=True, exist_ok=True)

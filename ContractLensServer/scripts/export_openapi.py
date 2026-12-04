@@ -1,8 +1,3 @@
-"""Exporta o OpenAPI da API para gerar os tipos do front (`make gen-api`).
-
-Uso: uv run python scripts/export_openapi.py ../ContractLensClient/openapi/openapi.json
-"""
-
 import json
 import sys
 from pathlib import Path

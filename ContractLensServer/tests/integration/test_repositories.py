@@ -5,21 +5,11 @@ from uuid import uuid4
 from fastapi import FastAPI
 
 from app.modules.analysis.domain.contract_types import ContractType
-from app.modules.analysis.domain.entities import (
-    Analysis,
-    BoundingBox,
-    Clause,
-    Evidence,
-    JobStatus,
-)
+from app.modules.analysis.domain.entities import Analysis, BoundingBox, Clause, Evidence, JobStatus
 from app.modules.analysis.domain.risk import RiskLevel
 from app.modules.analysis.infrastructure.repository import SqlAlchemyAnalysisUnitOfWork
 from app.modules.contracts.domain.entities import BoundingBox as ContractBox
-from app.modules.contracts.domain.entities import (
-    Contract,
-    PageSize,
-    TextChunk,
-)
+from app.modules.contracts.domain.entities import Contract, PageSize, TextChunk
 from app.modules.contracts.infrastructure.repository import SqlAlchemyContractsUnitOfWork
 from app.modules.financing.domain.entities import (
     AmortizationSystem,
@@ -40,7 +30,6 @@ async def test_contract_repository_roundtrip(app: FastAPI) -> None:
         TextChunk("p1-b1", 1, 1, "segundo", ContractBox(1, 20, 30, 40)),
         TextChunk("p1-b0", 1, 0, "primeiro", ContractBox(1, 2, 3, 4), kind="table"),
     ]
-
     async with SqlAlchemyContractsUnitOfWork(factory) as uow:
         await uow.contracts.add(contract, chunks)
         await uow.commit()
@@ -49,7 +38,6 @@ async def test_contract_repository_roundtrip(app: FastAPI) -> None:
         stored = await uow.contracts.get_chunks(contract.id)
         listed = await uow.contracts.list_all()
         missing = await uow.contracts.get(uuid4())
-
     assert loaded == contract
     assert [c.text for c in stored] == ["primeiro", "segundo"]
     assert stored[0].kind == "table" and stored[0].bbox == ContractBox(1, 2, 3, 4)
@@ -74,7 +62,6 @@ async def test_analysis_repository_roundtrip_and_filter(app: FastAPI) -> None:
         {"valores": "20%"},
         (evidence,),
     )
-
     async with SqlAlchemyAnalysisUnitOfWork(factory) as uow:
         await uow.analyses.add(analysis)
         await uow.analyses.add(other)
@@ -88,7 +75,6 @@ async def test_analysis_repository_roundtrip_and_filter(app: FastAPI) -> None:
         loaded = await uow.analyses.get(analysis.id)
         filtered = await uow.analyses.list_all(contract_id)
         everything = await uow.analyses.list_all()
-
     assert loaded is not None
     assert loaded.status == JobStatus.COMPLETED
     assert loaded.clauses == [clause]
@@ -109,7 +95,6 @@ async def test_financing_repository_upsert(app: FastAPI) -> None:
         extra_amortizations=(ExtraAmortization(12, Decimal("5000")),),
         declared=DeclaredValues(installment=Decimal("2900")),
     )
-
     async with SqlAlchemyFinancingUnitOfWork(factory) as uow:
         assert await uow.scenarios.get(analysis_id) is None
         await uow.scenarios.upsert(analysis_id, inputs)

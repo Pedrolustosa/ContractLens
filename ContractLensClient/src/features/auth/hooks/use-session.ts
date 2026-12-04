@@ -4,7 +4,6 @@ import { persist } from 'zustand/middleware'
 import { persistedSessionSchema } from '../schemas/session.schema'
 import type { SessionUser } from '../types'
 
-/** Sessão local. A API ainda não tem autenticação: o usuário padrão é um placeholder. */
 export const DEFAULT_USER: SessionUser = {
   name: 'Usuário ContractLens',
   email: 'usuario@contractlens.local',
@@ -37,7 +36,6 @@ export const useSession = create<SessionState>()(
   ),
 )
 
-/** Permissão simples: `*` libera tudo; itens sem permissão são públicos. */
 export function useCan(permission?: string): boolean {
   const permissions = useSession((state) => state.user?.permissions)
   if (!permission) return true

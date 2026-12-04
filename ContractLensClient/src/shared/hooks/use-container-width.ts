@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react'
 
-/** Mede a largura de um elemento via ResizeObserver (sem useEffect: usa ref callback). */
 export function useContainerWidth(): [number, (node: HTMLElement | null) => void | (() => void)] {
   const [width, setWidth] = useState(0)
   const ref = useCallback((node: HTMLElement | null) => {

@@ -18,7 +18,6 @@ async def calculate_financing(
     body: FinancingInputsIn,
     use_case: CalculateFinancing = Depends(calculate_financing_use_case),
 ) -> FinancingOut:
-    """Recalcula parcela, CET e custo total dos números confirmados e compara com o contrato."""
     return FinancingOut.from_outcome(await use_case.execute(analysis_id, body.to_domain()))
 
 

@@ -1,5 +1,3 @@
-"""Mapeamento único de erros de domínio para HTTP."""
-
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 

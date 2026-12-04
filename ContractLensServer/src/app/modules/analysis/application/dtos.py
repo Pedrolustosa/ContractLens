@@ -10,8 +10,6 @@ from app.modules.analysis.domain.risk import RiskLevel
 
 @dataclass(frozen=True, slots=True)
 class ChunkRef:
-    """Trecho enviado ao LLM; o `id` volta nas respostas para ligar o achado à posição no PDF."""
-
     id: str
     page: int
     text: str
@@ -34,9 +32,6 @@ class TextPart:
 @dataclass(frozen=True, slots=True)
 class ContractTextSnapshot:
     chunks: tuple[ChunkRef, ...]
-
-
-# --- Saídas estruturadas do LLM (validadas com Pydantic) ---
 
 
 class TypeDetection(BaseModel):

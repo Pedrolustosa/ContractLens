@@ -1,6 +1,3 @@
-"""Erros de domínio tipados. O mapeamento para HTTP fica em `shared/http.py`."""
-
-
 class DomainError(Exception):
     code = "domain_error"
 
@@ -27,6 +24,4 @@ class PayloadTooLargeError(DomainError):
 
 
 class ExternalServiceError(DomainError):
-    """Falha em serviço externo (LLM, fila, storage)."""
-
     code = "external_service_error"

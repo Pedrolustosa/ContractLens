@@ -21,8 +21,7 @@ router = APIRouter(prefix="/api/v1/contracts", tags=["contracts"])
 
 @router.post("", response_model=ContractOut, status_code=status.HTTP_201_CREATED)
 async def upload_contract(
-    file: UploadFile,
-    use_case: UploadContract = Depends(upload_contract_use_case),
+    file: UploadFile, use_case: UploadContract = Depends(upload_contract_use_case)
 ) -> ContractOut:
     content = await file.read()
     contract = await use_case.execute(filename=file.filename or "contrato.pdf", content=content)

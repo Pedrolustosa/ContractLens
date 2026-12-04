@@ -23,7 +23,6 @@ def test_high_rule_overrides_lower_proposed_level() -> None:
         RiskLevel.LOW,
         "",
     )
-
     assert result.level == RiskLevel.HIGH
     assert "aviso" in result.reason.lower()
 
@@ -35,13 +34,11 @@ def test_proposed_level_is_kept_when_higher_than_rules() -> None:
         RiskLevel.HIGH,
         "Distante.",
     )
-
     assert (result.level, result.reason) == (RiskLevel.HIGH, "Distante.")
 
 
 def test_penalty_percentage_thresholds() -> None:
     rules = spec("penalty").risk_rules
-
     assert (
         assess_risk(rules, "Multa de 20% sobre o contrato.", RiskLevel.LOW, "").level
         == RiskLevel.HIGH
@@ -55,14 +52,12 @@ def test_penalty_percentage_thresholds() -> None:
 
 def test_low_risk_without_reason_gets_default_text() -> None:
     result = assess_risk((), "Texto neutro.", RiskLevel.LOW, "")
-
     assert result.level == RiskLevel.LOW
     assert result.reason
 
 
 def test_rule_reason_is_used_when_level_matches_and_no_reason_given() -> None:
-    rule = RiskRule(r"teste", RiskLevel.MEDIUM, "Motivo da regra.")
-
+    rule = RiskRule("teste", RiskLevel.MEDIUM, "Motivo da regra.")
     assert assess_risk((rule,), "um teste", RiskLevel.MEDIUM, "").reason == "Motivo da regra."
 
 
@@ -79,7 +74,6 @@ def test_all_mvp_types_are_configured_with_unique_clause_keys() -> None:
 def test_financing_config_has_financing_clauses_and_figures() -> None:
     config = get_config(ContractType.FINANCING)
     keys = {s.key for s in config.clause_specs}
-
     assert {"cet", "amortization_system", "acceleration", "early_payoff", "collateral"} <= keys
     assert {"principal", "term_months", "installment"} <= {f.key for f in config.figure_specs}
 
@@ -97,5 +91,4 @@ def test_new_type_is_just_configuration(monkeypatch: pytest.MonkeyPatch) -> None
         clause_specs=UNIVERSAL_CLAUSES,
     )
     monkeypatch.setitem(CONTRACT_TYPE_CONFIGS, ContractType.UNKNOWN, custom)
-
     assert get_config(ContractType.UNKNOWN).label == "Personalizado"

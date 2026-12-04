@@ -51,8 +51,10 @@ def inputs_from_dict(data: dict[str, Any]) -> FinancingInputs:
         monthly_fee=Decimal(data["monthly_fee"]),
         upfront_fees=Decimal(data["upfront_fees"]),
         extra_amortizations=tuple(
-            ExtraAmortization(month=int(e["month"]), amount=Decimal(e["amount"]))
-            for e in data["extra_amortizations"]
+            
+                ExtraAmortization(month=int(e["month"]), amount=Decimal(e["amount"]))
+                for e in data["extra_amortizations"]
+            
         ),
         declared=DeclaredValues(
             installment=_opt_decimal(data["declared_installment"]),

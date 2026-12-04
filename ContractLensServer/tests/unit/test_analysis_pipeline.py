@@ -26,10 +26,7 @@ from app.modules.analysis.infrastructure.llm_structured import parse_structured
 from app.modules.contracts.domain.errors import ContractNotFoundError
 from app.shared.events import EventBus
 from tests.factories import chunk
-from tests.fakes import (
-    InMemoryAnalysisUnitOfWork,
-    StaticTextReader,
-)
+from tests.fakes import InMemoryAnalysisUnitOfWork, StaticTextReader
 
 RENTAL_TEXT = [
     chunk("p1-b0", "CONTRATO DE LOCAÇÃO. O LOCADOR cede ao LOCATÁRIO o imóvel locado."),
@@ -45,9 +42,7 @@ def test_parse_br_number() -> None:
 
 def test_split_into_parts_keeps_chunks_whole_and_ordered() -> None:
     chunks = [chunk(f"p1-b{i}", "x" * 40) for i in range(5)]
-
     parts = split_into_parts(chunks, max_chars=100)
-
     assert [len(p.chunks) for p in parts] == [2, 2, 1]
     assert [c.id for p in parts for c in p.chunks] == [c.id for c in chunks]
     assert [p.index for p in parts] == [0, 1, 2]
@@ -59,11 +54,9 @@ def test_build_sample_is_limited() -> None:
 
 async def test_fake_detects_each_contract_type() -> None:
     llm = FakeLLMGateway()
-
     rental = await llm.detect_contract_type("LOCADOR e LOCATÁRIO assinam o aluguel do imóvel.")
     financing = await llm.detect_contract_type("O CREDOR concede financiamento ao DEVEDOR. CET.")
     unknown = await llm.detect_contract_type("receita de bolo de cenoura")
-
     assert rental.contract_type == ContractType.RENTAL
     assert financing.contract_type == ContractType.FINANCING
     assert unknown.contract_type == ContractType.UNKNOWN
@@ -86,11 +79,9 @@ async def test_fake_extracts_quotes_with_chunk_ids_and_figures() -> None:
             ),
         ),
     )
-
     result = await llm.extract(
         ContractType.FINANCING, part, config.clause_specs, config.figure_specs
     )
-
     figures = {f.key: f.value for f in result.figures}
     assert figures == {
         "principal": "300000.00",
@@ -132,12 +123,10 @@ def test_consolidation_validates_ids_dedupes_and_sorts_by_risk() -> None:
             ]
         )
     ]
-
     clauses = consolidate_clauses(results, config, RENTAL_TEXT)
-
     assert [c.key for c in clauses] == ["auto_renewal", "payment"]
     assert clauses[0].risk == RiskLevel.HIGH
-    assert clauses[0].evidences[0].page == 2  # id inválido: achado pelo texto citado
+    assert clauses[0].evidences[0].page == 2
     assert [c.id for c in clauses] == ["c1", "c2"]
 
 
@@ -150,7 +139,7 @@ class FlakyLLM(FakeLLMGateway):
         self.calls = 0
         self._failures = failures
 
-    async def detect_contract_type(self, sample: str):  # type: ignore[no-untyped-def]
+    async def detect_contract_type(self, sample: str):
         self.calls += 1
         if self.calls <= self._failures:
             raise LLMOutputInvalidError("JSON inválido")
@@ -159,16 +148,13 @@ class FlakyLLM(FakeLLMGateway):
 
 async def test_retry_recovers_after_invalid_output() -> None:
     inner = FlakyLLM(failures=2)
-
     result = await RetryingLLMGateway(inner, max_retries=2).detect_contract_type("aluguel locador")
-
     assert result.contract_type == ContractType.RENTAL
     assert inner.calls == 3
 
 
 async def test_retry_gives_up_after_limit() -> None:
     inner = FlakyLLM(failures=99)
-
     with pytest.raises(LLMOutputInvalidError, match="3 tentativas"):
         await RetryingLLMGateway(inner, max_retries=2).detect_contract_type("x")
     assert inner.calls == 3
@@ -185,11 +171,7 @@ def test_parse_structured_accepts_fenced_json_and_rejects_garbage() -> None:
         parse_structured('{"contract_type": "outro", "confidence": 2}', TypeDetection)
 
 
-def build_run(
-    store: dict,
-    chunks=RENTAL_TEXT,
-    bus: EventBus | None = None,  # type: ignore[type-arg]
-) -> RunAnalysis:
+def build_run(store: dict, chunks=RENTAL_TEXT, bus: EventBus | None = None) -> RunAnalysis:
     return RunAnalysis(
         uow_factory=lambda: InMemoryAnalysisUnitOfWork(store),
         text_reader=StaticTextReader(chunks),
@@ -200,7 +182,7 @@ def build_run(
 
 
 async def test_run_analysis_completes_publishes_event_and_splits_long_contracts() -> None:
-    store: dict = {}  # type: ignore[type-arg]
+    store: dict = {}
     analysis = Analysis.create(uuid4())
     store[analysis.id] = analysis
     events: list[AnalysisCompleted] = []
@@ -210,9 +192,7 @@ async def test_run_analysis_completes_publishes_event_and_splits_long_contracts(
         events.append(event)
 
     bus.subscribe(AnalysisCompleted, collect)
-
     await build_run(store, bus=bus).execute(analysis.id)
-
     done = store[analysis.id]
     assert done.status == JobStatus.COMPLETED
     assert done.contract_type == ContractType.RENTAL
@@ -225,46 +205,39 @@ async def test_run_analysis_completes_publishes_event_and_splits_long_contracts(
 
 
 async def test_run_analysis_fails_with_clear_message_for_unknown_type() -> None:
-    store: dict = {}  # type: ignore[type-arg]
+    store: dict = {}
     analysis = Analysis.create(uuid4())
     store[analysis.id] = analysis
-
     await build_run(store, chunks=[chunk("p1-b0", "receita de bolo de cenoura")]).execute(
         analysis.id
     )
-
     assert store[analysis.id].status == JobStatus.FAILED
     assert "Tipos suportados" in (store[analysis.id].error or "")
 
 
 async def test_start_analysis_creates_pending_analysis() -> None:
-    store: dict = {}  # type: ignore[type-arg]
+    store: dict = {}
     use_case = StartAnalysis(InMemoryAnalysisUnitOfWork(store), StaticTextReader([]))
     contract_id = uuid4()
-
     analysis = await use_case.execute(contract_id)
-
     assert analysis.status == JobStatus.PENDING
     assert store[analysis.id].contract_id == contract_id
 
 
 async def test_start_analysis_requires_existing_contract() -> None:
     use_case = StartAnalysis(InMemoryAnalysisUnitOfWork({}), StaticTextReader([], exists=False))
-
     with pytest.raises(ContractNotFoundError):
         await use_case.execute(uuid4())
 
 
 async def test_interrupted_analyses_are_failed_on_startup() -> None:
-    store: dict = {}  # type: ignore[type-arg]
+    store: dict = {}
     running, pending, done = (Analysis.create(uuid4()) for _ in range(3))
     running.mark_running()
     done.status = JobStatus.COMPLETED
     for analysis in (running, pending, done):
         store[analysis.id] = analysis
-
     count = await FailInterruptedAnalyses(lambda: InMemoryAnalysisUnitOfWork(store)).execute()
-
     assert count == 2
     assert store[running.id].status == JobStatus.FAILED
     assert store[pending.id].status == JobStatus.FAILED

@@ -67,7 +67,6 @@ const orZero = (value: string): number => (value === '' ? 0 : parseDecimal(value
 const orUndefined = (value: string): number | undefined =>
   value === '' ? undefined : parseDecimal(value)
 
-/** Converte o formulário (textos pt-BR) no corpo da API; `confirmed` é sempre verdadeiro aqui. */
 export function toRequest(values: FinancingFormValues): FinancingRequest {
   return {
     confirmed: true,
@@ -90,7 +89,6 @@ export function toRequest(values: FinancingFormValues): FinancingRequest {
 const text = (value: number | null | undefined): string =>
   value === null || value === undefined ? '' : String(value)
 
-/** Valores iniciais: o que o usuário já confirmou antes ou, senão, o que foi extraído do PDF. */
 export function buildDefaults(
   figures: SourceFigure[],
   saved: Financing['inputs'] | undefined,

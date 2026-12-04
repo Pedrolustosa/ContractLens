@@ -16,7 +16,6 @@ function prefersDark(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches
 }
 
-/** Dark mode por classe: aplicado direto na ação do store, sem efeitos colaterais em componentes. */
 function applyTheme(theme: Theme): void {
   document.documentElement.classList.toggle('dark', theme === 'dark')
 }

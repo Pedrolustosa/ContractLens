@@ -4,16 +4,12 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy.engine import Connection
 
-import app.modules.analysis.infrastructure.models
-import app.modules.contracts.infrastructure.models
-import app.modules.financing.infrastructure.models  # noqa: F401  (registra as tabelas no metadata)
 from app.config import get_settings
 from app.shared.database import Base, build_engine
 
 config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name, disable_existing_loggers=False)
-
 target_metadata = Base.metadata
 
 

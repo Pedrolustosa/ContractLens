@@ -1,5 +1,3 @@
-"""Consolida as respostas parciais do LLM: valida ids, monta evidências e aplica regras de risco."""
-
 from collections.abc import Sequence
 
 from app.modules.analysis.application.dtos import (
@@ -30,7 +28,6 @@ def _evidence(chunk: ChunkRef) -> Evidence:
 def locate_evidences(
     chunk_ids: Sequence[str], quote: str, chunks: Sequence[ChunkRef]
 ) -> tuple[Evidence, ...]:
-    """Usa os ids devolvidos pelo LLM; se forem inválidos, procura o trecho pelo texto citado."""
     by_id = {chunk.id: chunk for chunk in chunks}
     found = [
         _evidence(by_id[chunk_id]) for chunk_id in dict.fromkeys(chunk_ids) if chunk_id in by_id
@@ -47,15 +44,12 @@ def locate_evidences(
 
 
 def consolidate_clauses(
-    results: Sequence[ExtractionResult],
-    config: ContractTypeConfig,
-    chunks: Sequence[ChunkRef],
+    results: Sequence[ExtractionResult], config: ContractTypeConfig, chunks: Sequence[ChunkRef]
 ) -> list[Clause]:
     specs: dict[str, ClauseSpec] = {spec.key: spec for spec in config.clause_specs}
     order = {spec.key: index for index, spec in enumerate(config.clause_specs)}
     seen: set[tuple[str, str]] = set()
     drafts: list[tuple[ClauseSpec, ExtractedClause, tuple[Evidence, ...]]] = []
-
     for result in results:
         for extracted in result.clauses:
             spec = specs.get(extracted.key)
@@ -67,7 +61,6 @@ def consolidate_clauses(
                 continue
             seen.add(signature)
             drafts.append((spec, extracted, locate_evidences(extracted.chunk_ids, quote, chunks)))
-
     assessed = []
     for spec, extracted, evidences in drafts:
         assessment = assess_risk(
@@ -77,7 +70,6 @@ def consolidate_clauses(
             extracted.risk_reason,
         )
         assessed.append((spec, extracted, evidences, assessment))
-
     assessed.sort(
         key=lambda item: (
             -item[3].level.rank,
@@ -102,17 +94,14 @@ def consolidate_clauses(
 
 
 def consolidate_figures(
-    results: Sequence[ExtractionResult],
-    config: ContractTypeConfig,
-    chunks: Sequence[ChunkRef],
+    results: Sequence[ExtractionResult], config: ContractTypeConfig, chunks: Sequence[ChunkRef]
 ) -> list[FinancingFigure]:
     labels = {spec.key: spec.label for spec in config.figure_specs}
     by_id = {chunk.id: chunk for chunk in chunks}
     figures: dict[str, FinancingFigure] = {}
     extracted_figures: list[ExtractedFigure] = [f for r in results for f in r.figures]
-
     for extracted in extracted_figures:
-        if extracted.key not in labels or extracted.key in figures or not extracted.value.strip():
+        if extracted.key not in labels or extracted.key in figures or (not extracted.value.strip()):
             continue
         evidences = locate_evidences(extracted.chunk_ids, extracted.raw_text, chunks)
         source = by_id.get(evidences[0].chunk_id) if evidences else None

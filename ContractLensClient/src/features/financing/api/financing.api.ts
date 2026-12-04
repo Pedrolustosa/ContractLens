@@ -7,7 +7,6 @@ export const financingKeys = {
   detail: (analysisId: string) => ['financing', analysisId] as const,
 }
 
-/** Retorna `null` quando ainda não há números confirmados para a análise. */
 export async function getFinancing(analysisId: string): Promise<Financing | null> {
   try {
     const { data } = await api.GET('/api/v1/analyses/{analysis_id}/financing', {

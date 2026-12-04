@@ -22,8 +22,6 @@ class ExtraAmortizationIO(BaseModel):
 
 
 class FinancingInputsIn(BaseModel):
-    """Números críticos já revisados pelo usuário. `confirmed` deve ser verdadeiro."""
-
     confirmed: Literal[True]
     principal: Decimal = Field(gt=0)
     annual_rate_percent: Decimal = Field(ge=0, le=200)
@@ -46,7 +44,10 @@ class FinancingInputsIn(BaseModel):
             monthly_fee=self.monthly_fee,
             upfront_fees=self.upfront_fees,
             extra_amortizations=tuple(
-                ExtraAmortization(month=e.month, amount=e.amount) for e in self.extra_amortizations
+                
+                    ExtraAmortization(month=e.month, amount=e.amount)
+                    for e in self.extra_amortizations
+                
             ),
             declared=DeclaredValues(
                 installment=self.declared_installment,

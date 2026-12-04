@@ -22,7 +22,6 @@ const HIGHLIGHT_STYLES: Record<RiskLevel, string> = {
   low: 'border-emerald-500 bg-emerald-500',
 }
 
-/** Converte as evidências das cláusulas em retângulos de destaque. */
 export function toHighlights(clauses: Clause[]): Highlight[] {
   return clauses.flatMap((clause) =>
     clause.evidences.map((evidence) => ({

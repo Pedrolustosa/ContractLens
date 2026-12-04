@@ -11,7 +11,7 @@ import { validatePdfFile } from '../schemas/upload.schema'
 interface UploadDropzoneProps {
   onFile: (file: File) => void
   disabled?: boolean
-  /** Erro vindo do envio (ex.: PDF escaneado), exibido junto da área. */
+
   error?: string | null
 }
 

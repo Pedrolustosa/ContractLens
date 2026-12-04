@@ -14,7 +14,6 @@ export const pdfFileSchema = z
     `O arquivo deve ter no máximo ${MAX_UPLOAD_MB} MB.`,
   )
 
-/** Retorna a mensagem de erro ou `null` se o arquivo é aceitável. */
 export function validatePdfFile(file: File): string | null {
   const result = pdfFileSchema.safeParse(file)
   return result.success ? null : (result.error.issues[0]?.message ?? 'Arquivo inválido.')

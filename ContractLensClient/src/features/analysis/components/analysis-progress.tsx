@@ -4,7 +4,6 @@ import { Spinner } from '@/shared/ui/spinner'
 
 import type { Analysis } from '../types'
 
-/** Estado do job em background: acompanha pending/running e mostra falhas com clareza. */
 export function AnalysisProgress({ analysis }: { analysis: Analysis }) {
   if (analysis.status === 'failed') {
     return (

@@ -30,7 +30,6 @@ async def start_analysis(
     use_case: StartAnalysis = Depends(start_analysis_use_case),
     run_analysis: RunAnalysis = Depends(get_run_analysis),
 ) -> AnalysisOut:
-    """Cria a análise e a processa após a resposta; acompanhe o `status` em GET /analyses/{id}."""
     analysis = await use_case.execute(contract_id)
     background.add_task(run_analysis.execute, analysis.id)
     return AnalysisOut.from_entity(analysis)
@@ -38,8 +37,7 @@ async def start_analysis(
 
 @router.get("/analyses", response_model=list[AnalysisSummaryOut])
 async def list_analyses(
-    contract_id: UUID | None = None,
-    use_case: ListAnalyses = Depends(list_analyses_use_case),
+    contract_id: UUID | None = None, use_case: ListAnalyses = Depends(list_analyses_use_case)
 ) -> list[AnalysisSummaryOut]:
     return [AnalysisSummaryOut.from_entity(a) for a in await use_case.execute(contract_id)]
 

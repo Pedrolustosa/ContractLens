@@ -4,7 +4,6 @@ import { useSearchParams } from 'react-router-dom'
 import { parseRiskFilter, type RiskFilter } from '../schemas/risk-filter.schema'
 import type { Clause } from '../types'
 
-/** Filtro por risco guardado na URL (`?risco=alto`), compartilhável e sem estado duplicado. */
 export function useClauseFilter(clauses: Clause[]) {
   const [params, setParams] = useSearchParams()
   const filter = parseRiskFilter(params.get('risco'))

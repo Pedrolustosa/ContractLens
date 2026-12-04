@@ -6,7 +6,6 @@ import { ANALYSIS_ID, CONTRACT_ID, makeAnalysis, makeContract, makeFinancing } f
 
 const url = (path: string) => `${env.apiBaseUrl}${path}`
 
-/** Handlers padrão (caminho feliz); cada teste sobrescreve com `server.use(...)`. */
 export const handlers = [
   http.get(url('/api/v1/contracts'), () => HttpResponse.json([makeContract()])),
   http.get(url('/api/v1/contracts/:id'), () => HttpResponse.json(makeContract())),

@@ -7,7 +7,6 @@ import { afterAll, afterEach, beforeAll } from 'vitest'
 
 import { server } from './mocks/server'
 
-// jsdom não implementa estas APIs
 globalThis.ResizeObserver ??= class {
   observe() {}
   unobserve() {}
@@ -24,8 +23,6 @@ globalThis.matchMedia ??= ((query: string) => ({
   dispatchEvent: () => false,
 })) as typeof matchMedia
 
-// O fetch do Node não aceita o File do jsdom em FormData: usa o FormData nativo e troca
-// o arquivo por um File nativo equivalente (o conteúdo não importa para o servidor simulado).
 class TestFormData extends NodeFormData {
   override append(name: string, value: unknown, filename?: string): void {
     if (typeof value === 'object' && value !== null && 'name' in value && 'type' in value) {

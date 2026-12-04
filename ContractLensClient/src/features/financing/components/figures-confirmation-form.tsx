@@ -21,7 +21,6 @@ interface FiguresConfirmationFormProps {
   onSubmit: (request: FinancingRequest) => void
 }
 
-/** Mostra, ao lado do campo, o trecho original do contrato de onde o número foi extraído. */
 function SourceTrace({ figures, keys }: { figures: SourceFigure[]; keys: string[] }) {
   const found = figures.filter((figure) => keys.includes(figure.key))
   if (found.length === 0) {

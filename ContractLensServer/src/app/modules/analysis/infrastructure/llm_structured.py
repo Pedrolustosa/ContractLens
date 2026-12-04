@@ -26,8 +26,7 @@ from app.modules.analysis.infrastructure.prompt_loader import (
 
 
 def parse_structured[T: BaseModel](raw: str, model: type[T]) -> T:
-    """Extrai o JSON da resposta (tolera cercas de código) e valida com Pydantic."""
-    start, end = raw.find("{"), raw.rfind("}")
+    start, end = (raw.find("{"), raw.rfind("}"))
     if start == -1 or end <= start:
         raise LLMOutputInvalidError("A resposta do modelo não contém JSON.")
     try:
@@ -62,8 +61,6 @@ def _summary_clauses_block(clauses: Sequence[Clause]) -> str:
 
 
 class StructuredLLMGateway(ABC):
-    """Implementa o port `LLMGateway` sobre qualquer provedor de texto: só falta `_complete`."""
-
     @property
     def prompt_version(self) -> str:
         return PROMPT_VERSION

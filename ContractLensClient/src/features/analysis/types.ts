@@ -8,7 +8,6 @@ export type Figure = components['schemas']['FigureOut']
 export type RiskLevel = Clause['risk']
 export type JobStatus = Analysis['status']
 
-/** Trecho a destacar no PDF, em pontos PDF, com o tamanho da página para escalar. */
 export interface Highlight {
   id: string
   clauseId: string

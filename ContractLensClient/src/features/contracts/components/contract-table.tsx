@@ -7,7 +7,7 @@ import type { Contract } from '../types'
 
 interface ContractTableProps {
   contracts: Contract[]
-  /** Ações por linha, fornecidas pela página (composição entre features). */
+
   renderActions?: (contract: Contract) => ReactNode
   renderStatus?: (contract: Contract) => ReactNode
 }

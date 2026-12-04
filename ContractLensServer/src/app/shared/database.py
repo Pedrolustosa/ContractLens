@@ -15,11 +15,10 @@ from sqlalchemy.orm import DeclarativeBase
 
 
 class Base(DeclarativeBase):
-    """Base declarativa de todos os modelos SQLAlchemy (somente camada de infraestrutura)."""
+    pass
 
 
 def build_engine(database_url: str) -> AsyncEngine:
-    """Cria o engine SQLite (aiosqlite) com pragmas de integridade e concorrência."""
     url = make_url(database_url)
     if url.database and url.database != ":memory:":
         Path(url.database).parent.mkdir(parents=True, exist_ok=True)
@@ -41,8 +40,6 @@ def build_session_factory(engine: AsyncEngine) -> async_sessionmaker[AsyncSessio
 
 
 class SqlAlchemyUnitOfWork:
-    """Unit of Work genérica: cada módulo herda e expõe seus repositórios."""
-
     session: AsyncSession
 
     def __init__(self, session_factory: Callable[[], AsyncSession]) -> None:

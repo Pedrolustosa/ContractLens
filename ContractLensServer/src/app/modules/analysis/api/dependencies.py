@@ -3,10 +3,7 @@ from typing import cast
 
 from fastapi import Depends, Request
 
-from app.modules.analysis.application.ports import (
-    AnalysisUnitOfWork,
-    ContractTextReader,
-)
+from app.modules.analysis.application.ports import AnalysisUnitOfWork, ContractTextReader
 from app.modules.analysis.application.use_cases import (
     GetAnalysis,
     ListAnalyses,

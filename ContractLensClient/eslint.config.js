@@ -11,7 +11,6 @@ const relativeParentImports = {
   message: 'Use o alias "@/" em vez de caminhos relativos que sobem pastas.',
 }
 
-/** no-restricted-imports por camada: app → pages → features → shared (nunca no sentido contrário). */
 const restrict = (patterns) => ({
   rules: { 'no-restricted-imports': ['error', { patterns: [relativeParentImports, ...patterns] }] },
 })
@@ -49,7 +48,6 @@ export default tseslint.config(
     ...tseslint.configs.disableTypeChecked,
   },
 
-  // shared não conhece features, pages nem app
   {
     files: ['src/shared/**/*.{ts,tsx}'],
     ...restrict([
@@ -60,12 +58,12 @@ export default tseslint.config(
       { group: ['@/pages/*', '@/app/*'], message: 'shared não pode depender de pages ou app.' },
     ]),
   },
-  // pages compõem features e shared, mas não importam do app
+
   {
     files: ['src/pages/**/*.{ts,tsx}'],
     ...restrict([{ group: ['@/app/*', '@/app/**'], message: 'pages não podem importar de app.' }]),
   },
-  // uma feature nunca importa outra feature (suba para shared ou componha na página)
+
   ...FEATURES.map((feature) => ({
     files: [`src/features/${feature}/**/*.{ts,tsx}`],
     ...restrict([
@@ -84,7 +82,6 @@ export default tseslint.config(
     ]),
   })),
 
-  // testes e mocks podem usar qualquer camada
   {
     files: ['**/*.test.{ts,tsx}', 'src/test/**/*.{ts,tsx}', 'e2e/**/*.ts'],
     rules: {

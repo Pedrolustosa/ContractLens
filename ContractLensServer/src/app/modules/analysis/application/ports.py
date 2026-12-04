@@ -15,8 +15,6 @@ from app.modules.analysis.domain.entities import Analysis, Clause
 
 
 class LLMGateway(Protocol):
-    """Port do LLM. Adapters: Anthropic, Bedrock e um fake determinístico para testes."""
-
     @property
     def prompt_version(self) -> str: ...
 
@@ -36,8 +34,6 @@ class LLMGateway(Protocol):
 
 
 class ContractTextReader(Protocol):
-    """Anti-corruption layer para o módulo `contracts`."""
-
     async def ensure_exists(self, contract_id: UUID) -> None: ...
 
     async def read(self, contract_id: UUID) -> ContractTextSnapshot: ...

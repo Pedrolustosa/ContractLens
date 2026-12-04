@@ -1,5 +1,3 @@
-"""Fábricas de PDFs de teste (texto selecionável, tabela e escaneado) e de objetos de domínio."""
-
 import io
 
 from pypdf import PdfWriter
@@ -13,7 +11,6 @@ from app.modules.analysis.domain.entities import BoundingBox
 
 
 def make_pdf(pages: list[list[str]]) -> bytes:
-    """Cada linha vira uma linha do PDF; string vazia gera um espaço (novo bloco)."""
     buffer = io.BytesIO()
     pdf = canvas.Canvas(buffer, pagesize=A4)
     for lines in pages:
@@ -29,7 +26,6 @@ def make_pdf(pages: list[list[str]]) -> bytes:
 
 
 def make_scanned_pdf() -> bytes:
-    """PDF sem camada de texto (página em branco), como um documento escaneado."""
     writer = PdfWriter()
     writer.add_blank_page(width=595, height=842)
     buffer = io.BytesIO()
@@ -78,7 +74,6 @@ FINANCING_PAGES: list[list[str]] = [
         "CLÁUSULA 9 - Fica eleito o foro da comarca de São Paulo para dirimir dúvidas deste contrato.",
     ],
 ]
-
 RENTAL_PAGES: list[list[str]] = [
     [
         "CONTRATO DE LOCAÇÃO RESIDENCIAL",
@@ -94,7 +89,6 @@ RENTAL_PAGES: list[list[str]] = [
         "Fica eleito o foro de eleição da comarca do Recife para resolver conflitos.",
     ]
 ]
-
 UNSUPPORTED_PAGES: list[list[str]] = [
     [
         "Receita de bolo de cenoura com cobertura de chocolate para a sobremesa de domingo.",

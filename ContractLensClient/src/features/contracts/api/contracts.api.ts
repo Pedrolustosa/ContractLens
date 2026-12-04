@@ -32,6 +32,5 @@ export async function uploadContract(file: File): Promise<Contract> {
   return unwrap(data)
 }
 
-/** URL do PDF original (usada pelo visualizador). */
 export const contractFileUrl = (contractId: string): string =>
   apiUrl(`/api/v1/contracts/${contractId}/file`)

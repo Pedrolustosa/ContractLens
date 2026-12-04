@@ -13,8 +13,6 @@ MAX_GAP_FACTOR = 0.8
 
 
 class PdfPlumberTextExtractor:
-    """Extrai blocos de texto e tabelas com página e posição (pontos PDF, topo esquerdo)."""
-
     def extract(self, content: bytes) -> ExtractedDocument:
         try:
             reader = PdfReader(io.BytesIO(content))
@@ -43,7 +41,7 @@ class PdfPlumberTextExtractor:
             cx = (line["x0"] + line["x1"]) / 2
             cy = (line["top"] + line["bottom"]) / 2
             return any(
-                x0 <= cx <= x1 and top <= cy <= bottom for x0, top, x1, bottom in table_boxes
+                (x0 <= cx <= x1 and top <= cy <= bottom for x0, top, x1, bottom in table_boxes)
             )
 
         blocks: list[tuple[str, BoundingBox, str]] = []
@@ -57,7 +55,6 @@ class PdfPlumberTextExtractor:
             current.append(line)
         if current:
             blocks.append(self._close_block(current))
-
         for table in tables:
             rows = [
                 " | ".join((cell or "").strip() for cell in row) for row in table.extract() if row
@@ -66,7 +63,6 @@ class PdfPlumberTextExtractor:
             if text:
                 x0, top, x1, bottom = table.bbox
                 blocks.append((text, BoundingBox(x0, top, x1, bottom), "table"))
-
         blocks.sort(key=lambda block: (block[1].top, block[1].x0))
         return [
             TextChunk(
@@ -96,4 +92,4 @@ class PdfPlumberTextExtractor:
             x1=max(float(line["x1"]) for line in lines),
             bottom=max(float(line["bottom"]) for line in lines),
         )
-        return text, bbox, "text"
+        return (text, bbox, "text")

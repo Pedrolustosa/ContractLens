@@ -1,5 +1,3 @@
-"""Cálculo financeiro (Price/SAC, CET, amortização extra) e comparação com o contrato."""
-
 from collections.abc import Sequence
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -41,18 +39,15 @@ def price_payment(principal: Decimal, rate: Decimal, term_months: int) -> Decima
 def build_schedule(
     inputs: FinancingInputs, rate: Decimal, *, with_extras: bool
 ) -> tuple[ScheduleRow, ...]:
-    """Tabela de amortização. Amortização extra reduz o prazo (parcela/amortização mantidas)."""
     extras: dict[int, Decimal] = {}
     if with_extras:
         for planned in inputs.extra_amortizations:
             extras[planned.month] = extras.get(planned.month, ZERO) + planned.amount
-
     principal = money(inputs.principal)
     payment = price_payment(principal, rate, inputs.term_months)
     sac_amortization = money(principal / inputs.term_months)
     balance = principal
     rows: list[ScheduleRow] = []
-
     for month in range(1, inputs.term_months + 1):
         if balance <= ZERO:
             break
@@ -80,14 +75,13 @@ def build_schedule(
 
 
 def _npv(rate: float, flows: Sequence[float]) -> float:
-    return sum(flow / (1.0 + rate) ** period for period, flow in enumerate(flows))
+    return sum((flow / (1.0 + rate) ** period for period, flow in enumerate(flows)))
 
 
 def solve_monthly_irr(flows: Sequence[float]) -> float:
-    """TIR mensal por bisseção. Mais estável que `npf.irr` em prazos longos (360+ fluxos)."""
     if _npv(0.0, flows) >= 0:
         return 0.0
-    low, high = 0.0, 1.0
+    low, high = (0.0, 1.0)
     for _ in range(200):
         mid = (low + high) / 2
         if _npv(mid, flows) < 0:
@@ -98,7 +92,6 @@ def solve_monthly_irr(flows: Sequence[float]) -> float:
 
 
 def cet_annual_percent(inputs: FinancingInputs, baseline: Sequence[ScheduleRow]) -> Decimal:
-    """CET: TIR do fluxo líquido recebido x parcelas pagas (com seguros e tarifas), anualizada."""
     received = float(money(inputs.principal) - money(inputs.upfront_fees))
     flows = [received, *(-float(row.installment + row.fee) for row in baseline)]
     annual = (1.0 + solve_monthly_irr(flows)) ** 12 - 1.0

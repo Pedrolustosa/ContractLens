@@ -1,5 +1,3 @@
-"""Dublês em memória para testar casos de uso sem banco."""
-
 from collections.abc import Sequence
 from types import TracebackType
 from typing import Self

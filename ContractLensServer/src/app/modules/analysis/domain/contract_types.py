@@ -1,5 +1,3 @@
-"""Tipos de contrato como configuração: novo tipo = nova entrada em `CONTRACT_TYPE_CONFIGS`."""
-
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -42,7 +40,6 @@ class ContractTypeConfig:
 
 _MEDIUM = RiskLevel.MEDIUM
 _HIGH = RiskLevel.HIGH
-
 UNIVERSAL_CLAUSES: tuple[ClauseSpec, ...] = (
     ClauseSpec(
         "parties",
@@ -75,15 +72,14 @@ UNIVERSAL_CLAUSES: tuple[ClauseSpec, ...] = (
         ),
         (
             RiskRule(
-                r"(sem|independente(mente)? de) (previo )?(aviso|notificacao)",
+                "(sem|independente(mente)? de) (previo )?(aviso|notificacao)",
                 _HIGH,
                 "Renova sem exigir aviso prévio, o que dificulta o cancelamento a tempo.",
             ),
             RiskRule(
-                r"renov|prorrog",
+                "renov|prorrog",
                 _MEDIUM,
-                "A renovação automática pode prender você a novo período se não houver "
-                "cancelamento a tempo.",
+                "A renovação automática pode prender você a novo período se não houver cancelamento a tempo.",
             ),
         ),
     ),
@@ -94,17 +90,17 @@ UNIVERSAL_CLAUSES: tuple[ClauseSpec, ...] = (
         ("multa", "clausula penal", "penalidade"),
         (
             RiskRule(
-                r"\b([1-9]\d|\d{3,})(,\d+)?\s*%",
+                "\\b([1-9]\\d|\\d{3,})(,\\d+)?\\s*%",
                 _HIGH,
                 "Percentual de multa elevado (a partir de 10%).",
             ),
             RiskRule(
-                r"multa (integral|total)|valor integral",
+                "multa (integral|total)|valor integral",
                 _HIGH,
                 "Multa integral, sem proporcionalidade ao tempo restante.",
             ),
             RiskRule(
-                r"\d+(,\d+)?\s*%|\d+ \(?\w+\)? (alugueis|mensalidades|parcelas)",
+                "\\d+(,\\d+)?\\s*%|\\d+ \\(?\\w+\\)? (alugueis|mensalidades|parcelas)",
                 _MEDIUM,
                 "Confira se a multa é proporcional ao descumprimento.",
             ),
@@ -117,7 +113,7 @@ UNIVERSAL_CLAUSES: tuple[ClauseSpec, ...] = (
         ("rescisao", "rescindir", "rescindido", "resilicao", "denuncia do contrato"),
         (
             RiskRule(
-                r"unilateral|a qualquer tempo|imotivad|sem justa causa",
+                "unilateral|a qualquer tempo|imotivad|sem justa causa",
                 _MEDIUM,
                 "Rescisão unilateral ou imotivada: veja quem pode usá-la e com que aviso.",
             ),
@@ -130,7 +126,7 @@ UNIVERSAL_CLAUSES: tuple[ClauseSpec, ...] = (
         ("foro", "comarca"),
         (
             RiskRule(
-                r"foro de eleicao|elege(m)? o foro|fica eleito o foro",
+                "foro de eleicao|elege(m)? o foro|fica eleito o foro",
                 _MEDIUM,
                 "Foro de eleição: verifique se é compatível com o seu domicílio.",
             ),
@@ -143,7 +139,6 @@ UNIVERSAL_CLAUSES: tuple[ClauseSpec, ...] = (
         ("confidencial", "sigilo", "nao divulgar"),
     ),
 )
-
 RENTAL_CONFIG = ContractTypeConfig(
     type=ContractType.RENTAL,
     label="Aluguel",
@@ -157,10 +152,9 @@ RENTAL_CONFIG = ContractTypeConfig(
             ("reajuste", "igpm", "igp-m", "ipca", "indice de correcao"),
             (
                 RiskRule(
-                    r"reajust\w*.{0,60}(semestral|trimestral|mensalmente)",
+                    "reajust\\w*.{0,60}(semestral|trimestral|mensalmente)",
                     _MEDIUM,
-                    "Reajuste em prazo menor que 12 meses pode ser contestado; costuma-se "
-                    "exigir periodicidade mínima anual.",
+                    "Reajuste em prazo menor que 12 meses pode ser contestado; costuma-se exigir periodicidade mínima anual.",
                 ),
             ),
         ),
@@ -171,7 +165,7 @@ RENTAL_CONFIG = ContractTypeConfig(
             ("fiador", "caucao", "seguro fianca", "titulo de capitalizacao", "garantia"),
             (
                 RiskRule(
-                    r"fiador.{0,120}(renuncia|beneficio de ordem)",
+                    "fiador.{0,120}(renuncia|beneficio de ordem)",
                     _MEDIUM,
                     "O fiador abre mão do benefício de ordem e responde diretamente pela dívida.",
                 ),
@@ -179,7 +173,6 @@ RENTAL_CONFIG = ContractTypeConfig(
         ),
     ),
 )
-
 SERVICES_CONFIG = ContractTypeConfig(
     type=ContractType.SERVICES,
     label="Prestação de serviços",
@@ -199,7 +192,7 @@ SERVICES_CONFIG = ContractTypeConfig(
             ("responsabilidade", "indeniza", "perdas e danos"),
             (
                 RiskRule(
-                    r"ilimitad|integral|solidari",
+                    "ilimitad|integral|solidari",
                     _HIGH,
                     "Responsabilidade ilimitada ou solidária pode gerar custo muito acima do contrato.",
                 ),
@@ -213,7 +206,6 @@ SERVICES_CONFIG = ContractTypeConfig(
         ),
     ),
 )
-
 FINANCING_FIGURES: tuple[FigureSpec, ...] = (
     FigureSpec("principal", "Valor financiado", "Valor principal financiado (R$), ex.: 300000.00"),
     FigureSpec("nominal_rate_annual", "Taxa nominal (a.a.)", "Taxa nominal anual em %, ex.: 9.50"),
@@ -225,7 +217,6 @@ FINANCING_FIGURES: tuple[FigureSpec, ...] = (
     FigureSpec("cet_annual", "CET declarado (a.a.)", "Custo Efetivo Total anual em %, ex.: 10.35"),
     FigureSpec("amortization_system", "Sistema de amortização", "'sac' ou 'price'"),
 )
-
 FINANCING_CONFIG = ContractTypeConfig(
     type=ContractType.FINANCING,
     label="Financiamento",
@@ -280,7 +271,7 @@ FINANCING_CONFIG = ContractTypeConfig(
             ),
             (
                 RiskRule(
-                    r"igp-?m", _MEDIUM, "O IGP-M pode oscilar bastante e elevar saldo e parcelas."
+                    "igp-?m", _MEDIUM, "O IGP-M pode oscilar bastante e elevar saldo e parcelas."
                 ),
             ),
         ),
@@ -291,7 +282,7 @@ FINANCING_CONFIG = ContractTypeConfig(
             ("seguro", "tarifa", "taxa de administracao", "taxa de avaliacao"),
             (
                 RiskRule(
-                    r"obrigatori|tarifa de (avaliacao|cadastro)",
+                    "obrigatori|tarifa de (avaliacao|cadastro)",
                     _MEDIUM,
                     "Confira se seguros e tarifas são obrigatórios e se você pode escolher a seguradora.",
                 ),
@@ -305,10 +296,12 @@ FINANCING_CONFIG = ContractTypeConfig(
             ("juros de mora", "multa moratoria", "atraso no pagamento", "inadimplemento"),
             (
                 RiskRule(
-                    r"multa[^.]{0,40}\b(1\d|[2-9]\d)\s*%", _HIGH, "Multa por atraso acima de 10%."
+                    "multa[^.]{0,40}\\b(1\\d|[2-9]\\d)\\s*%",
+                    _HIGH,
+                    "Multa por atraso acima de 10%.",
                 ),
                 RiskRule(
-                    r"\d+(,\d+)?\s*%",
+                    "\\d+(,\\d+)?\\s*%",
                     _MEDIUM,
                     "Encargos por atraso elevam o custo se houver inadimplência.",
                 ),
@@ -321,12 +314,12 @@ FINANCING_CONFIG = ContractTypeConfig(
             ("vencimento antecipado", "vencera antecipadamente", "antecipadamente"),
             (
                 RiskRule(
-                    r"qualquer (descumprimento|atraso|inadimplemento)|independentemente de (notificacao|aviso)|sem (previa )?notificacao",
+                    "qualquer (descumprimento|atraso|inadimplemento)|independentemente de (notificacao|aviso)|sem (previa )?notificacao",
                     _HIGH,
                     "Vencimento antecipado por qualquer descumprimento ou sem notificação prévia.",
                 ),
                 RiskRule(
-                    r"vencimento antecipado|antecipadamente",
+                    "vencimento antecipado|antecipadamente",
                     _MEDIUM,
                     "Todo o saldo pode vencer de uma vez em certas hipóteses.",
                 ),
@@ -344,11 +337,11 @@ FINANCING_CONFIG = ContractTypeConfig(
             ),
             (
                 RiskRule(
-                    r"vedad|nao (sera )?permitid|proibid",
+                    "vedad|nao (sera )?permitid|proibid",
                     _HIGH,
                     "Restringe a quitação ou amortização antecipada.",
                 ),
-                RiskRule(r"tarifa|taxa|multa", _MEDIUM, "Há custo para antecipar o pagamento."),
+                RiskRule("tarifa|taxa|multa", _MEDIUM, "Há custo para antecipar o pagamento."),
             ),
         ),
         ClauseSpec(
@@ -358,7 +351,7 @@ FINANCING_CONFIG = ContractTypeConfig(
             ("alienacao fiduciaria", "hipoteca", "garantia", "aval"),
             (
                 RiskRule(
-                    r"alienacao fiduciaria",
+                    "alienacao fiduciaria",
                     _MEDIUM,
                     "Alienação fiduciária: o bem fica em garantia e pode ser retomado se houver inadimplência.",
                 ),
@@ -367,7 +360,6 @@ FINANCING_CONFIG = ContractTypeConfig(
     ),
     figure_specs=FINANCING_FIGURES,
 )
-
 CONTRACT_TYPE_CONFIGS: dict[ContractType, ContractTypeConfig] = {
     config.type: config for config in (RENTAL_CONFIG, SERVICES_CONFIG, FINANCING_CONFIG)
 }

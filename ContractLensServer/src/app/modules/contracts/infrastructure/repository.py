@@ -26,7 +26,10 @@ def _to_entity(model: ContractModel) -> Contract:
         sha256=model.sha256,
         page_count=model.page_count,
         pages=tuple(
-            PageSize(page=int(p["page"]), width=p["width"], height=p["height"]) for p in model.pages
+            
+                PageSize(page=int(p["page"]), width=p["width"], height=p["height"])
+                for p in model.pages
+            
         ),
         created_at=ensure_utc(model.created_at),
     )
@@ -64,19 +67,21 @@ class SqlAlchemyContractRepository:
         )
         await self._session.flush()
         self._session.add_all(
-            ContractChunkModel(
-                contract_id=contract.id,
-                chunk_id=chunk.id,
-                page=chunk.page,
-                position=chunk.order,
-                kind=chunk.kind,
-                text=chunk.text,
-                x0=chunk.bbox.x0,
-                top=chunk.bbox.top,
-                x1=chunk.bbox.x1,
-                bottom=chunk.bbox.bottom,
-            )
-            for chunk in chunks
+            
+                ContractChunkModel(
+                    contract_id=contract.id,
+                    chunk_id=chunk.id,
+                    page=chunk.page,
+                    position=chunk.order,
+                    kind=chunk.kind,
+                    text=chunk.text,
+                    x0=chunk.bbox.x0,
+                    top=chunk.bbox.top,
+                    x1=chunk.bbox.x1,
+                    bottom=chunk.bbox.bottom,
+                )
+                for chunk in chunks
+            
         )
 
     async def get(self, contract_id: UUID) -> Contract | None:

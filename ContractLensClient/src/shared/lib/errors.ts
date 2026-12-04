@@ -9,7 +9,6 @@ export class ApiError extends Error {
     this.status = status
   }
 
-  /** Converte o payload de erro da API (`{ error: { code, message } }`) em ApiError. */
   static async fromResponse(response: Response): Promise<ApiError> {
     try {
       const body: unknown = await response.clone().json()
@@ -21,8 +20,8 @@ export class ApiError extends Error {
           return new ApiError('validation_error', 'Os dados enviados são inválidos.', 422)
         }
       }
-    } catch {
-      // corpo não era JSON
+    } catch (parseError: unknown) {
+      void parseError
     }
     return new ApiError('http_error', `Erro inesperado (${response.status}).`, response.status)
   }

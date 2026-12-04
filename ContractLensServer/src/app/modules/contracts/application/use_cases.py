@@ -38,10 +38,8 @@ class UploadContract:
             raise FileTooLargeError(f"O arquivo excede o limite de {limit_mb} MB.")
         if not content.startswith(PDF_MAGIC):
             raise InvalidPdfError("O arquivo enviado não é um PDF válido.")
-
         document = await asyncio.to_thread(self._extractor.extract, content)
         ensure_selectable_text(list(document.chunks))
-
         contract = Contract.create(
             filename=filename,
             size_bytes=len(content),
@@ -77,8 +75,6 @@ class GetContract:
 
 
 class GetContractText:
-    """Texto com página e posição: consumido pelo módulo `analysis` via adapter."""
-
     def __init__(self, uow: ContractsUnitOfWork) -> None:
         self._uow = uow
 

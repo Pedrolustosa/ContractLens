@@ -1,10 +1,3 @@
-"""Tabelas iniciais: contracts, contract_chunks, analyses, financing_scenarios
-
-Revision ID: 0001
-Revises:
-Create Date: 2026-12-04
-"""
-
 from collections.abc import Sequence
 
 import sqlalchemy as sa
@@ -29,7 +22,6 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
     )
     op.create_index("ix_contracts_created_at", "contracts", ["created_at"])
-
     op.create_table(
         "contract_chunks",
         sa.Column(
@@ -48,7 +40,6 @@ def upgrade() -> None:
         sa.Column("x1", sa.Float(), nullable=False),
         sa.Column("bottom", sa.Float(), nullable=False),
     )
-
     op.create_table(
         "analyses",
         sa.Column("id", sa.Uuid(), primary_key=True),
@@ -66,7 +57,6 @@ def upgrade() -> None:
     op.create_index("ix_analyses_contract_id", "analyses", ["contract_id"])
     op.create_index("ix_analyses_status", "analyses", ["status"])
     op.create_index("ix_analyses_created_at", "analyses", ["created_at"])
-
     op.create_table(
         "financing_scenarios",
         sa.Column("analysis_id", sa.Uuid(), primary_key=True),

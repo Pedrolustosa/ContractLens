@@ -7,19 +7,13 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Configuração lida do ambiente / `.env` (ver `.env.example`)."""
-
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
-
     app_env: Literal["local", "test", "production"] = "local"
     log_level: str = "INFO"
-
     database_url: str = "sqlite+aiosqlite:///./data/app.db"
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
-
     storage_dir: Path = Path("./data/storage")
     max_upload_mb: int = 20
-
     llm_provider: Literal["fake", "anthropic", "bedrock"] = "fake"
     llm_max_retries: int = 2
     llm_max_output_tokens: int = 4096
@@ -27,7 +21,6 @@ class Settings(BaseSettings):
     anthropic_model: str = "claude-sonnet-5-5"
     bedrock_region: str = "us-east-1"
     bedrock_model_id: str = "anthropic.claude-sonnet-5-5-v1:0"
-
     analysis_part_max_chars: int = 12000
 
     @field_validator("cors_origins", mode="before")

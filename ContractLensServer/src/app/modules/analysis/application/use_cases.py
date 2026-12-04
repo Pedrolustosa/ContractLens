@@ -11,7 +11,7 @@ from app.modules.analysis.application.ports import (
     ContractTextReader,
     LLMGateway,
 )
-from app.modules.analysis.domain.contract_types import ContractType, get_config
+from app.modules.analysis.domain.contract_types import get_config
 from app.modules.analysis.domain.entities import Analysis, JobStatus
 from app.modules.analysis.domain.errors import AnalysisNotFoundError
 from app.modules.analysis.domain.events import AnalysisCompleted
@@ -22,8 +22,6 @@ logger = structlog.get_logger()
 
 
 class StartAnalysis:
-    """Cria a análise (status `pending`); quem chama a processa depois, em background."""
-
     def __init__(self, uow: AnalysisUnitOfWork, text_reader: ContractTextReader) -> None:
         self._uow = uow
         self._text_reader = text_reader
@@ -38,8 +36,6 @@ class StartAnalysis:
 
 
 class RunAnalysis:
-    """Executa a análise: tipo, cláusulas por partes, risco e resumo. Nunca propaga falhas."""
-
     def __init__(
         self,
         uow_factory: Callable[[], AnalysisUnitOfWork],
@@ -62,7 +58,6 @@ class RunAnalysis:
             analysis.mark_running(self._llm.prompt_version)
             await uow.analyses.save(analysis)
             await uow.commit()
-
         try:
             await self._analyze(analysis)
         except DomainError as exc:
@@ -71,11 +66,9 @@ class RunAnalysis:
         except Exception:
             logger.exception("analysis_crashed", analysis_id=str(analysis_id))
             analysis.fail("Falha inesperada ao analisar o contrato.")
-
         async with self._uow_factory() as uow:
             await uow.analyses.save(analysis)
             await uow.commit()
-
         if analysis.contract_type is not None and analysis.error is None:
             await self._event_bus.publish(
                 AnalysisCompleted(
@@ -91,10 +84,7 @@ class RunAnalysis:
         text = await self._text_reader.read(analysis.contract_id)
         detection = await self._llm.detect_contract_type(build_sample(text.chunks))
         contract_type = detection.contract_type
-        if contract_type == ContractType.UNKNOWN:
-            get_config(contract_type)  # levanta UnsupportedContractTypeError com a mensagem
         config = get_config(contract_type)
-
         results: list[ExtractionResult] = []
         for part in split_into_parts(text.chunks, self._part_max_chars):
             results.append(
@@ -102,21 +92,15 @@ class RunAnalysis:
                     contract_type, part, config.clause_specs, config.figure_specs
                 )
             )
-
         clauses = consolidate_clauses(results, config, text.chunks)
         figures = consolidate_figures(results, config, text.chunks)
         summary = await self._llm.summarize(contract_type, clauses)
         analysis.complete(
-            contract_type=contract_type,
-            summary=summary.summary,
-            clauses=clauses,
-            figures=figures,
+            contract_type=contract_type, summary=summary.summary, clauses=clauses, figures=figures
         )
 
 
 class FailInterruptedAnalyses:
-    """Na subida: análises que ficaram `pending`/`running` num reinício não terminam mais."""
-
     def __init__(self, uow_factory: Callable[[], AnalysisUnitOfWork]) -> None:
         self._uow_factory = uow_factory
 

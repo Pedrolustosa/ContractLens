@@ -7,7 +7,6 @@ from app.modules.analysis.infrastructure.llm_fake import FakeLLMGateway
 
 
 def build_llm_gateway(settings: Settings) -> LLMGateway:
-    """Escolhe o adapter pelo `.env` (`LLM_PROVIDER`) e aplica retentativas limitadas."""
     gateway: LLMGateway
     match settings.llm_provider:
         case "anthropic":

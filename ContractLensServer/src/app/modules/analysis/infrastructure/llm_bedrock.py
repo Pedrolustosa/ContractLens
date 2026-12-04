@@ -9,8 +9,6 @@ from app.shared.errors import ExternalServiceError
 
 
 class BedrockLLMGateway(StructuredLLMGateway):
-    """Usa a Converse API do Amazon Bedrock (credenciais AWS padrão do ambiente)."""
-
     def __init__(
         self, *, region: str, model_id: str, max_tokens: int, client: Any | None = None
     ) -> None:
@@ -19,6 +17,7 @@ class BedrockLLMGateway(StructuredLLMGateway):
         self._max_tokens = max_tokens
 
     async def _complete(self, *, system: str, user: str) -> str:
+
         def call() -> str:
             response = self._client.converse(
                 modelId=self._model_id,

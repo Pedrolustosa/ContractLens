@@ -11,7 +11,6 @@ import { renderRoutes } from '@/test/render'
 
 import { AnalysisPage } from './analysis-page'
 
-// pdf.js não roda no jsdom: o visualizador real é exercitado no e2e.
 vi.mock('react-pdf', () => ({
   pdfjs: { GlobalWorkerOptions: {} },
   Document: ({

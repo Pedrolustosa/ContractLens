@@ -9,7 +9,6 @@ const percent = new Intl.NumberFormat('pt-BR', {
 
 export const formatCurrency = (value: number): string => currency.format(value)
 
-/** Recebe o número já em percentual (ex.: 9.5 -> "9,50%"). */
 export const formatPercent = (value: number): string => `${percent.format(value)}%`
 
 export function formatDate(iso: string): string {
@@ -22,7 +21,6 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-/** Aceita "300.000,00", "300000,5" e "300000.50". Retorna NaN se inválido. */
 export function parseDecimal(input: string): number {
   const text = input.trim().replace(/[R$\s%]/g, '')
   if (text === '') return Number.NaN

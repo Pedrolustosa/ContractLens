@@ -12,6 +12,16 @@ import { Alert } from '@/shared/ui/alert'
 import { Card } from '@/shared/ui/card'
 import { Spinner } from '@/shared/ui/spinner'
 
+function indexLatestAnalysisByContract(analyses: AnalysisSummary[]) {
+  const latestByContract = new Map<string, AnalysisSummary>()
+  for (const analysis of analyses) {
+    if (!latestByContract.has(analysis.contract_id)) {
+      latestByContract.set(analysis.contract_id, analysis)
+    }
+  }
+  return latestByContract
+}
+
 export function ContractsPage() {
   const contracts = useContracts()
   const analyses = useAnalyses()
@@ -25,12 +35,7 @@ export function ContractsPage() {
     )
   }
 
-  // A API devolve as análises da mais nova para a mais antiga: a primeira de cada contrato é a atual.
-  const latestByContract = new Map<string, AnalysisSummary>()
-  for (const analysis of analyses.data) {
-    if (!latestByContract.has(analysis.contract_id))
-      latestByContract.set(analysis.contract_id, analysis)
-  }
+  const latestByContract = indexLatestAnalysisByContract(analyses.data)
 
   return (
     <div className="mx-auto max-w-5xl">

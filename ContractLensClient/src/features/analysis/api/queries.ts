@@ -4,7 +4,6 @@ import { analysisKeys, getAnalysis, listAnalyses, startAnalysis } from './analys
 
 const POLL_INTERVAL_MS = 1500
 
-/** Consulta a análise e, enquanto o job está em andamento, repete até concluir ou falhar. */
 export function useAnalysis(analysisId: string | undefined) {
   return useQuery({
     queryKey: analysisKeys.detail(analysisId ?? ''),

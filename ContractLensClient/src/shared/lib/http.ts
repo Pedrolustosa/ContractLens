@@ -7,7 +7,6 @@ import { ApiError } from './errors'
 
 let accessTokenProvider: () => string | null = () => null
 
-/** Registrado pelo bootstrap (`app/providers`) para o client não depender de features. */
 export function setAccessTokenProvider(provider: () => string | null): void {
   accessTokenProvider = provider
 }
@@ -31,10 +30,9 @@ const middleware: Middleware = {
   },
 }
 
-/** Cliente HTTP único, tipado a partir do OpenAPI do FastAPI (`npm run gen-api`). */
 export const api = createClient<paths>({
   baseUrl: env.apiBaseUrl,
-  // resolve o fetch global a cada chamada (permite interceptação em testes)
+
   fetch: (request) => globalThis.fetch(request),
 })
 api.use(middleware)
@@ -43,7 +41,6 @@ export function apiUrl(path: string): string {
   return `${env.apiBaseUrl}${path}`
 }
 
-/** O middleware lança em respostas não-OK; aqui só garantimos o tipo de `data`. */
 export function unwrap<T>(data: T | undefined): T {
   if (data === undefined)
     throw new ApiError('empty_response', 'A resposta do servidor veio vazia.', 0)

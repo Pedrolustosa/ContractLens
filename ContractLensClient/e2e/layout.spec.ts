@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
 
-/** O e2e de layout não depende do servidor: a API é simulada na rede do navegador. */
 async function mockApi(page: Page) {
   await page.route('**/api/v1/**', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),

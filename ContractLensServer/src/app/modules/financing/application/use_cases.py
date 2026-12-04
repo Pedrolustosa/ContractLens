@@ -12,7 +12,6 @@ from app.modules.financing.domain.errors import FinancingNotFoundError
 
 
 def yearly_summary(schedule: Sequence[ScheduleRow]) -> tuple[YearSummary, ...]:
-    """Agrega a tabela mensal por ano de contrato (alimenta o gráfico de amortização)."""
     if not schedule:
         return ()
     frame = pd.DataFrame(
@@ -31,14 +30,16 @@ def yearly_summary(schedule: Sequence[ScheduleRow]) -> tuple[YearSummary, ...]:
         balance=("balance", "last"),
     )
     return tuple(
-        YearSummary(
-            year=int(year),
-            interest=Decimal(row["interest"]),
-            amortization=Decimal(row["amortization"]),
-            paid=Decimal(row["paid"]),
-            closing_balance=Decimal(row["balance"]),
+        (
+            YearSummary(
+                year=int(year),
+                interest=Decimal(row["interest"]),
+                amortization=Decimal(row["amortization"]),
+                paid=Decimal(row["paid"]),
+                closing_balance=Decimal(row["balance"]),
+            )
+            for year, row in grouped.iterrows()
         )
-        for year, row in grouped.iterrows()
     )
 
 
@@ -48,8 +49,6 @@ def _outcome(inputs: FinancingInputs) -> FinancingOutcome:
 
 
 class CalculateFinancing:
-    """Recalcula a partir dos números confirmados e guarda a confirmação da análise."""
-
     def __init__(self, uow: FinancingUnitOfWork) -> None:
         self._uow = uow
 

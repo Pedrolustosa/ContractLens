@@ -10,7 +10,6 @@ import { renderRoutes } from '@/test/render'
 
 import { FinancingPage } from './financing-page'
 
-// ResponsiveContainer não mede nada no jsdom
 vi.mock('recharts', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>()
   return { ...actual, ResponsiveContainer: () => <div data-testid="chart" /> }

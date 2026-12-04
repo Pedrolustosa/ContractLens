@@ -15,10 +15,7 @@ class AmortizationSystem(StrEnum):
 
 class RateKind(StrEnum):
     NOMINAL = "nominal"
-    """Taxa nominal anual: a taxa mensal é a nominal dividida por 12."""
-
     EFFECTIVE = "effective"
-    """Taxa efetiva anual: a taxa mensal é a raiz 12ª de (1 + taxa)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,16 +26,12 @@ class ExtraAmortization:
 
 @dataclass(frozen=True, slots=True)
 class DeclaredValues:
-    """Valores que o contrato declara, usados na comparação."""
-
     installment: Decimal | None = None
     cet_annual_percent: Decimal | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class FinancingInputs:
-    """Números confirmados pelo usuário (ou corrigidos por ele) antes do cálculo."""
-
     principal: Decimal
     annual_rate_percent: Decimal
     rate_kind: RateKind
@@ -79,7 +72,6 @@ class ScheduleRow:
 
     @property
     def payment(self) -> Decimal:
-        """Total desembolsado no mês (parcela + seguros/tarifas + amortização extra)."""
         return self.installment + self.fee + self.extra
 
 

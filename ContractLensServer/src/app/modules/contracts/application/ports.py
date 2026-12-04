@@ -24,9 +24,7 @@ class FileStorage(Protocol):
 
 
 class PdfTextExtractor(Protocol):
-    def extract(self, content: bytes) -> ExtractedDocument:
-        """Extrai texto/tabelas com página e posição. Levanta `InvalidPdfError` se ilegível."""
-        ...
+    def extract(self, content: bytes) -> ExtractedDocument: ...
 
 
 class ContractsUnitOfWork(Protocol):

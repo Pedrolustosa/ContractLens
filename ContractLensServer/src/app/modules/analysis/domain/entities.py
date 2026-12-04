@@ -32,8 +32,6 @@ class BoundingBox:
 
 @dataclass(frozen=True, slots=True)
 class Evidence:
-    """Onde o achado está no PDF: página, posição e dimensão da página (para escalar)."""
-
     chunk_id: str
     page: int
     page_width: float

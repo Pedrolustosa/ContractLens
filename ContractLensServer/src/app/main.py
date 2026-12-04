@@ -1,5 +1,3 @@
-"""Composition root: monta adapters, casos de uso e routers."""
-
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from functools import partial
@@ -31,16 +29,13 @@ from app.shared.logging import configure_logging
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level, json_output=settings.app_env == "production")
-
     engine = build_engine(settings.database_url)
     session_factory = build_session_factory(engine)
     event_bus = EventBus()
     event_bus.subscribe(AnalysisCompleted, log_analysis_completed)
-
     contracts_uow_factory = partial(SqlAlchemyContractsUnitOfWork, session_factory)
     analysis_uow_factory = partial(SqlAlchemyAnalysisUnitOfWork, session_factory)
     text_reader = ContractsModuleTextReader(lambda: GetContractText(contracts_uow_factory()))
-
     run_analysis = RunAnalysis(
         uow_factory=analysis_uow_factory,
         text_reader=text_reader,
@@ -68,7 +63,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
     register_exception_handlers(app)
-
     app.state.settings = settings
     app.state.engine = engine
     app.state.session_factory = session_factory

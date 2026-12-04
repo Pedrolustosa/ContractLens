@@ -9,7 +9,6 @@ from app.shared.database import Base
 
 class ContractModel(Base):
     __tablename__ = "contracts"
-
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
     filename: Mapped[str] = mapped_column(String(255))
     storage_key: Mapped[str] = mapped_column(String(255))
@@ -22,7 +21,6 @@ class ContractModel(Base):
 
 class ContractChunkModel(Base):
     __tablename__ = "contract_chunks"
-
     contract_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, ForeignKey("contracts.id", ondelete="CASCADE"), primary_key=True
     )

@@ -17,8 +17,6 @@ logger = structlog.get_logger()
 
 
 class RetryingLLMGateway:
-    """Repete chamadas cuja saída não passou na validação Pydantic (tentativas limitadas)."""
-
     def __init__(self, inner: LLMGateway, max_retries: int) -> None:
         self._inner = inner
         self._max_retries = max_retries
@@ -52,8 +50,7 @@ class RetryingLLMGateway:
         figure_specs: Sequence[FigureSpec],
     ) -> ExtractionResult:
         return await self._with_retry(
-            "extract",
-            lambda: self._inner.extract(contract_type, part, clause_specs, figure_specs),
+            "extract", lambda: self._inner.extract(contract_type, part, clause_specs, figure_specs)
         )
 
     async def summarize(

@@ -8,8 +8,6 @@ from app.modules.contracts.application.use_cases import GetContractText
 
 
 class ContractsModuleTextReader:
-    """Adapter (anti-corruption layer): traduz o texto do módulo `contracts` para `analysis`."""
-
     def __init__(self, use_case_factory: Callable[[], GetContractText]) -> None:
         self._use_case_factory = use_case_factory
 
@@ -21,17 +19,19 @@ class ContractsModuleTextReader:
         sizes = {page.page: page for page in text.contract.pages}
         return ContractTextSnapshot(
             chunks=tuple(
-                ChunkRef(
-                    id=chunk.id,
-                    page=chunk.page,
-                    text=chunk.text,
-                    kind=chunk.kind,
-                    bbox=BoundingBox(
-                        chunk.bbox.x0, chunk.bbox.top, chunk.bbox.x1, chunk.bbox.bottom
-                    ),
-                    page_width=sizes[chunk.page].width,
-                    page_height=sizes[chunk.page].height,
-                )
-                for chunk in text.chunks
+                
+                    ChunkRef(
+                        id=chunk.id,
+                        page=chunk.page,
+                        text=chunk.text,
+                        kind=chunk.kind,
+                        bbox=BoundingBox(
+                            chunk.bbox.x0, chunk.bbox.top, chunk.bbox.x1, chunk.bbox.bottom
+                        ),
+                        page_width=sizes[chunk.page].width,
+                        page_height=sizes[chunk.page].height,
+                    )
+                    for chunk in text.chunks
+                
             )
         )
