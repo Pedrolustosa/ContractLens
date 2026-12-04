@@ -35,7 +35,7 @@ export function AmortizationChart({ financing }: { financing: Financing }) {
       <div role="img" aria-label={t('financing.chartAria')} className="h-80 p-4">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
-            <CartesianGrid stroke="var(--color-border-subtle)" strokeDasharray="3 3" />
+            <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" />
             <XAxis dataKey="month" tick={{ fontSize: 12 }} />
             <YAxis
               tickFormatter={(value: number) => compact.format(value)}
@@ -49,7 +49,7 @@ export function AmortizationChart({ financing }: { financing: Financing }) {
               }
               contentStyle={{
                 background: 'var(--color-surface-raised)',
-                border: '1px solid var(--color-border-subtle)',
+                border: '1px solid var(--color-border)',
                 borderRadius: 8,
               }}
             />
@@ -66,7 +66,7 @@ export function AmortizationChart({ financing }: { financing: Financing }) {
                 name={t('financing.chartExtras')}
                 dataKey="withExtras"
                 dot={false}
-                stroke="var(--color-brand-600)"
+                stroke="var(--color-brand)"
                 strokeWidth={2}
               />
             )}

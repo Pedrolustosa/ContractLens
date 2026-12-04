@@ -42,10 +42,10 @@ export function ClauseList({
             aria-pressed={filter === value}
             onClick={() => onFilterChange(value)}
             className={cn(
-              'cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+              'cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-150',
               filter === value
-                ? 'border-brand-600 bg-brand-600 text-white'
-                : 'border-border-subtle text-fg-muted hover:bg-surface-muted',
+                ? 'border-brand bg-brand text-brand-fg'
+                : 'border-border text-fg-muted hover:bg-surface-muted',
             )}
           >
             {label} ({counts[value]})
@@ -69,8 +69,8 @@ export function ClauseList({
                   className={cn(
                     'flex w-full cursor-pointer flex-col gap-2 rounded-lg border p-3 text-left transition-colors',
                     selected
-                      ? 'border-brand-500 bg-brand-50 dark:bg-brand-950'
-                      : 'border-border-subtle hover:bg-surface-muted',
+                      ? 'border-brand bg-brand-50 dark:bg-brand-950/40'
+                      : 'border-border hover:bg-surface-muted',
                   )}
                 >
                   <span className="flex flex-wrap items-center justify-between gap-2">
@@ -86,7 +86,7 @@ export function ClauseList({
                   </span>
                   <span className="text-sm">{clause.plain_summary}</span>
                   <span className="text-xs text-fg-muted">{clause.risk_reason}</span>
-                  <blockquote className="border-l-2 border-border-subtle pl-3 text-xs text-fg-muted italic">
+                  <blockquote className="border-l-2 border-border pl-3 text-xs text-fg-muted italic">
                     {clause.quote}
                   </blockquote>
                 </button>

@@ -1,3 +1,4 @@
+import { FileText } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
@@ -10,8 +11,10 @@ import {
 import { ContractTable, useContracts } from '@/features/contracts'
 import { getErrorMessage } from '@/shared/lib/errors'
 import { Alert } from '@/shared/ui/alert'
+import { linkButtonClassName } from '@/shared/ui/button-styles'
 import { Card } from '@/shared/ui/card'
-import { Spinner } from '@/shared/ui/spinner'
+import { EmptyState } from '@/shared/ui/empty-state'
+import { Skeleton } from '@/shared/ui/skeleton'
 
 function indexLatestAnalysisByContract(analyses: AnalysisSummary[]) {
   const latestByContract = new Map<string, AnalysisSummary>()
@@ -28,7 +31,13 @@ export function ContractsPage() {
   const contracts = useContracts()
   const analyses = useAnalyses()
 
-  if (contracts.isPending || analyses.isPending) return <Spinner />
+  if (contracts.isPending || analyses.isPending) {
+    return (
+      <div className="mx-auto max-w-5xl">
+        <Skeleton className="h-72" />
+      </div>
+    )
+  }
   if (contracts.isError || analyses.isError) {
     return (
       <Alert tone="error" title={t('contracts.loadError')}>
@@ -43,15 +52,15 @@ export function ContractsPage() {
     <div className="mx-auto max-w-5xl">
       <Card>
         {contracts.data.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 p-10 text-center">
-            <p className="font-medium">{t('contracts.empty')}</p>
-            <Link
-              to="/upload"
-              className="inline-flex h-10 items-center rounded-lg bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700"
-            >
-              {t('nav.upload')}
-            </Link>
-          </div>
+          <EmptyState
+            icon={FileText}
+            title={t('contracts.empty')}
+            action={
+              <Link to="/upload" className={linkButtonClassName('primary', 'md')}>
+                {t('nav.upload')}
+              </Link>
+            }
+          />
         ) : (
           <ContractTable
             contracts={contracts.data}

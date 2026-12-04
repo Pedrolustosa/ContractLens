@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useMatches } from 'react-router-dom'
 
 import { UserAvatar, useSession } from '@/features/auth'
-import { LanguageSelect } from '@/shared/i18n/language-select'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
+import { LanguageSelect } from '@/shared/i18n/language-select'
 import { Button } from '@/shared/ui/button'
 import {
   DropdownMenu,
@@ -73,7 +73,7 @@ function UserMenu() {
         <button
           type="button"
           aria-label={t('auth.userMenu')}
-          className="cursor-pointer rounded-full focus-visible:outline-2"
+          className="cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         >
           <UserAvatar name={user.name} />
         </button>
@@ -104,7 +104,7 @@ export function Navbar() {
   const setMobileOpen = useLayoutStore((state) => state.setMobileSidebarOpen)
 
   return (
-    <header className="flex h-navbar shrink-0 items-center gap-2 border-b border-border-subtle bg-surface-raised px-3 lg:px-6">
+    <header className="flex h-navbar shrink-0 items-center gap-2 border-b border-border bg-surface-raised px-3 lg:px-6">
       <Button
         variant="ghost"
         size="icon"
@@ -125,7 +125,7 @@ export function Navbar() {
       >
         <PanelLeft className="size-5" aria-hidden />
       </Button>
-      <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{title}</h1>
+      <h1 className="min-w-0 flex-1 truncate text-lg font-semibold tracking-tight">{title}</h1>
       <LanguageSelect className="hidden sm:inline-flex" />
       <ThemeToggle />
       <UserMenu />

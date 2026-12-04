@@ -15,7 +15,7 @@ export function RouteError() {
       <Alert tone="error" title={t('common.somethingWrong')}>
         {message}
       </Alert>
-      <Link to="/" className="text-sm font-medium text-brand-600 underline">
+      <Link to="/" className="text-sm font-medium text-brand underline">
         {t('common.backToDashboard')}
       </Link>
     </div>

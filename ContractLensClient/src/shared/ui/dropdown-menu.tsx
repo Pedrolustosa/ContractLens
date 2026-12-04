@@ -9,7 +9,7 @@ export const DropdownMenuSeparator = ({
   className,
   ...props
 }: ComponentProps<typeof Primitive.Separator>) => (
-  <Primitive.Separator className={cn('my-1 h-px bg-border-subtle', className)} {...props} />
+  <Primitive.Separator className={cn('my-1 h-px bg-border', className)} {...props} />
 )
 
 export function DropdownMenuContent({
@@ -22,7 +22,7 @@ export function DropdownMenuContent({
         align="end"
         sideOffset={8}
         className={cn(
-          'z-50 min-w-52 rounded-lg border border-border-subtle bg-surface-raised p-1 text-sm text-fg shadow-lg',
+          'z-50 min-w-52 rounded-xl border border-border bg-surface-raised p-1 text-sm text-fg shadow-md',
           className,
         )}
         {...props}
@@ -35,7 +35,7 @@ export function DropdownMenuItem({ className, ...props }: ComponentProps<typeof 
   return (
     <Primitive.Item
       className={cn(
-        'flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 outline-none select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[highlighted]:bg-surface-muted',
+        'flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 outline-none select-none transition-colors duration-150 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[highlighted]:bg-surface-muted',
         className,
       )}
       {...props}

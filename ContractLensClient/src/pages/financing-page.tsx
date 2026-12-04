@@ -16,7 +16,7 @@ import {
 } from '@/features/financing'
 import { getErrorMessage } from '@/shared/lib/errors'
 import { Alert } from '@/shared/ui/alert'
-import { Spinner } from '@/shared/ui/spinner'
+import { Skeleton } from '@/shared/ui/skeleton'
 
 export function FinancingPage() {
   const { t } = useTranslation()
@@ -33,7 +33,14 @@ export function FinancingPage() {
   }))
   const defaults = useConfirmationDefaults(figures, financing.data?.inputs)
 
-  if (analysis.isPending || financing.isPending) return <Spinner />
+  if (analysis.isPending || financing.isPending) {
+    return (
+      <div className="mx-auto flex max-w-5xl flex-col gap-4">
+        <Skeleton className="h-8 w-40" />
+        <Skeleton className="h-96" />
+      </div>
+    )
+  }
   if (analysis.isError || financing.isError) {
     return (
       <Alert tone="error" title={t('financing.loadError')}>
@@ -51,7 +58,7 @@ export function FinancingPage() {
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <Link
         to={`/analyses/${analysisId}`}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:underline"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"
       >
         <ArrowLeft className="size-4" aria-hidden /> {t('financing.back')}
       </Link>

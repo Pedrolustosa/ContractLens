@@ -122,6 +122,10 @@ To use a real LLM, edit `ContractLensServer/.env`: `LLM_PROVIDER=anthropic` with
 - **Theme:** semantic tokens in `src/index.css` (`@theme`); dark mode via `dark` class, persisted.
 - **Commits:** Conventional Commits in English.
 
+### Design tokens (client)
+
+Cool slate neutrals + brand blue (`brand-600` `#2A4EE0` light / `#5D86FF` dark). Surfaces: `surface` → `surface-muted` → `surface-raised`. Text: `fg` / `fg-muted` / `fg-subtle`. Borders: `border` / `border-strong`. Soft semantics: `success-soft*`, `warning-soft*`, `danger-soft*`, `info-soft*` (bg, fg, border). Focus: `focus-ring`. Typography: IBM Plex Sans (+ Mono for tabular). Contrast targets: body text ≥ 4.5:1 on `surface`; primary button `brand-fg` on `brand` ≥ 4.5:1; focus ring ≥ 3:1.
+
 ## Adding a sidebar item
 
 1. Create the page under `ContractLensClient/src/pages/` (named export) and register a lazy route in `src/app/router.tsx` with `handle: { titleKey }`.
