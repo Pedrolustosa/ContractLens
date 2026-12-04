@@ -1,5 +1,5 @@
 from decimal import Decimal
-from typing import Any
+from typing import Any, TypedDict, cast
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,6 +16,24 @@ from app.shared.database import SqlAlchemyUnitOfWork
 from app.shared.timestamps import utcnow
 
 
+class ExtraAmortizationRecord(TypedDict):
+    month: int
+    amount: str
+
+
+class FinancingInputsRecord(TypedDict):
+    principal: str
+    annual_rate_percent: str
+    rate_kind: str
+    term_months: int
+    system: str
+    monthly_fee: str
+    upfront_fees: str
+    extra_amortizations: list[ExtraAmortizationRecord]
+    declared_installment: str | None
+    declared_cet_annual_percent: str | None
+
+
 def _opt(value: Decimal | None) -> str | None:
     return None if value is None else str(value)
 
@@ -24,7 +42,7 @@ def _opt_decimal(value: str | None) -> Decimal | None:
     return None if value is None else Decimal(value)
 
 
-def inputs_to_dict(inputs: FinancingInputs) -> dict[str, Any]:
+def inputs_to_dict(inputs: FinancingInputs) -> FinancingInputsRecord:
     return {
         "principal": str(inputs.principal),
         "annual_rate_percent": str(inputs.annual_rate_percent),
@@ -41,7 +59,7 @@ def inputs_to_dict(inputs: FinancingInputs) -> dict[str, Any]:
     }
 
 
-def inputs_from_dict(data: dict[str, Any]) -> FinancingInputs:
+def inputs_from_dict(data: FinancingInputsRecord) -> FinancingInputs:
     return FinancingInputs(
         principal=Decimal(data["principal"]),
         annual_rate_percent=Decimal(data["annual_rate_percent"]),
@@ -51,10 +69,8 @@ def inputs_from_dict(data: dict[str, Any]) -> FinancingInputs:
         monthly_fee=Decimal(data["monthly_fee"]),
         upfront_fees=Decimal(data["upfront_fees"]),
         extra_amortizations=tuple(
-            
-                ExtraAmortization(month=int(e["month"]), amount=Decimal(e["amount"]))
-                for e in data["extra_amortizations"]
-            
+            ExtraAmortization(month=int(e["month"]), amount=Decimal(e["amount"]))
+            for e in data["extra_amortizations"]
         ),
         declared=DeclaredValues(
             installment=_opt_decimal(data["declared_installment"]),
@@ -69,11 +85,11 @@ class SqlAlchemyFinancingScenarioRepository:
 
     async def get(self, analysis_id: UUID) -> FinancingInputs | None:
         model = await self._session.get(FinancingScenarioModel, analysis_id)
-        return inputs_from_dict(model.inputs) if model else None
+        return inputs_from_dict(cast(FinancingInputsRecord, model.inputs)) if model else None
 
     async def upsert(self, analysis_id: UUID, inputs: FinancingInputs) -> None:
         model = await self._session.get(FinancingScenarioModel, analysis_id)
-        payload = inputs_to_dict(inputs)
+        payload = cast(dict[str, Any], inputs_to_dict(inputs))
         if model is None:
             self._session.add(
                 FinancingScenarioModel(analysis_id=analysis_id, inputs=payload, updated_at=utcnow())

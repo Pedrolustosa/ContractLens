@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, TypedDict, cast
 from uuid import UUID
 
 from sqlalchemy import select
@@ -20,7 +20,36 @@ from app.shared.database import SqlAlchemyUnitOfWork
 from app.shared.timestamps import ensure_utc
 
 
-def _evidence_to_dict(evidence: Evidence) -> dict[str, Any]:
+class EvidenceRecord(TypedDict):
+    chunk_id: str
+    page: int
+    page_width: float
+    page_height: float
+    bbox: list[float]
+
+
+class ClauseRecord(TypedDict):
+    id: str
+    key: str
+    title: str
+    quote: str
+    plain_summary: str
+    risk: str
+    risk_reason: str
+    values: dict[str, str]
+    evidences: list[EvidenceRecord]
+
+
+class FigureRecord(TypedDict):
+    key: str
+    label: str
+    value: str
+    raw_text: str
+    quote: str
+    evidences: list[EvidenceRecord]
+
+
+def _evidence_to_dict(evidence: Evidence) -> EvidenceRecord:
     return {
         "chunk_id": evidence.chunk_id,
         "page": evidence.page,
@@ -30,7 +59,7 @@ def _evidence_to_dict(evidence: Evidence) -> dict[str, Any]:
     }
 
 
-def _evidence_from_dict(data: dict[str, Any]) -> Evidence:
+def _evidence_from_dict(data: EvidenceRecord) -> Evidence:
     x0, top, x1, bottom = data["bbox"]
     return Evidence(
         chunk_id=data["chunk_id"],
@@ -41,7 +70,7 @@ def _evidence_from_dict(data: dict[str, Any]) -> Evidence:
     )
 
 
-def _clause_to_dict(clause: Clause) -> dict[str, Any]:
+def _clause_to_dict(clause: Clause) -> ClauseRecord:
     return {
         "id": clause.id,
         "key": clause.key,
@@ -55,7 +84,7 @@ def _clause_to_dict(clause: Clause) -> dict[str, Any]:
     }
 
 
-def _clause_from_dict(data: dict[str, Any]) -> Clause:
+def _clause_from_dict(data: ClauseRecord) -> Clause:
     return Clause(
         id=data["id"],
         key=data["key"],
@@ -69,7 +98,7 @@ def _clause_from_dict(data: dict[str, Any]) -> Clause:
     )
 
 
-def _figure_to_dict(figure: FinancingFigure) -> dict[str, Any]:
+def _figure_to_dict(figure: FinancingFigure) -> FigureRecord:
     return {
         "key": figure.key,
         "label": figure.label,
@@ -80,7 +109,7 @@ def _figure_to_dict(figure: FinancingFigure) -> dict[str, Any]:
     }
 
 
-def _figure_from_dict(data: dict[str, Any]) -> FinancingFigure:
+def _figure_from_dict(data: FigureRecord) -> FinancingFigure:
     return FinancingFigure(
         key=data["key"],
         label=data["label"],
@@ -101,8 +130,8 @@ def _to_entity(model: AnalysisModel) -> Analysis:
         prompt_version=model.prompt_version,
         contract_type=ContractType(model.contract_type) if model.contract_type else None,
         summary=model.summary,
-        clauses=[_clause_from_dict(c) for c in model.clauses],
-        figures=[_figure_from_dict(f) for f in model.figures],
+        clauses=[_clause_from_dict(cast(ClauseRecord, c)) for c in model.clauses],
+        figures=[_figure_from_dict(cast(FigureRecord, f)) for f in model.figures],
         error=model.error,
     )
 
@@ -112,8 +141,8 @@ def _apply(model: AnalysisModel, analysis: Analysis) -> None:
     model.status = analysis.status.value
     model.contract_type = analysis.contract_type.value if analysis.contract_type else None
     model.summary = analysis.summary
-    model.clauses = [_clause_to_dict(c) for c in analysis.clauses]
-    model.figures = [_figure_to_dict(f) for f in analysis.figures]
+    model.clauses = cast(list[dict[str, Any]], [_clause_to_dict(c) for c in analysis.clauses])
+    model.figures = cast(list[dict[str, Any]], [_figure_to_dict(f) for f in analysis.figures])
     model.error = analysis.error
     model.prompt_version = analysis.prompt_version
     model.created_at = analysis.created_at
