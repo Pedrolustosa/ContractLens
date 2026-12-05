@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useState } from 'react'
 
 import { getErrorMessage } from '@/shared/lib/errors'
 
@@ -12,18 +12,17 @@ export function useContractFile(contractId: string | undefined) {
     enabled: Boolean(contractId),
     staleTime: Infinity,
   })
+  const [fileUrl, setFileUrl] = useState<string | null>(null)
 
-  const fileUrl = useMemo(() => {
-    if (!query.data) return null
-    return URL.createObjectURL(query.data)
+  useEffect(() => {
+    if (!query.data) {
+      setFileUrl(null)
+      return
+    }
+    const url = URL.createObjectURL(query.data)
+    setFileUrl(url)
+    return () => URL.revokeObjectURL(url)
   }, [query.data])
-
-  useEffect(
-    () => () => {
-      if (fileUrl) URL.revokeObjectURL(fileUrl)
-    },
-    [fileUrl],
-  )
 
   return {
     fileUrl,

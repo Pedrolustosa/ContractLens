@@ -81,6 +81,7 @@ export function PdfViewer({
       >
         <Document
           file={fileUrl}
+          suspense={false}
           loading={<Spinner label={t('analysis.loadingPdf')} className="p-6" />}
           error={<Alert tone="error">{t('analysis.pdfError')}</Alert>}
           onLoadSuccess={({ numPages: total }) => {
@@ -92,6 +93,7 @@ export function PdfViewer({
               pageNumber={safePage}
               width={pageWidth}
               renderAnnotationLayer={false}
+              suspense={false}
             />
             {pageHighlights.map((highlight) => {
               const selected = highlight.clauseId === selectedClauseId
