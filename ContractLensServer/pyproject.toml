@@ -19,6 +19,7 @@ dependencies = [
     "pyjwt>=2.15.1",
     "pypdf>=7.2.0",
     "python-multipart>=0.0.34",
+    "reportlab>=5.1.3",
     "sqlalchemy[asyncio]>=2.1.9",
     "structlog>=26.1.0",
     "uvicorn[standard]>=0.55.0",
@@ -31,7 +32,6 @@ dev = [
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
-    "reportlab>=5.1.3",
     "ruff>=0.17.6",
     "types-pyjwt>=1.7.1",
 ]
@@ -42,6 +42,10 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/app"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/app/modules/reports/infrastructure/assets/Vera.ttf" = "app/modules/reports/infrastructure/assets/Vera.ttf"
+"src/app/modules/reports/infrastructure/assets/VeraBd.ttf" = "app/modules/reports/infrastructure/assets/VeraBd.ttf"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
@@ -88,6 +92,7 @@ containers = [
   "app.modules.analysis",
   "app.modules.financing",
   "app.modules.auth",
+  "app.modules.reports",
 ]
 
 [[tool.importlinter.contracts]]
@@ -98,6 +103,7 @@ source_modules = [
   "app.modules.analysis.domain",
   "app.modules.financing.domain",
   "app.modules.auth.domain",
+  "app.modules.reports.domain",
 ]
 forbidden_modules = [
   "fastapi", "starlette", "sqlalchemy", "pydantic", "alembic", "anthropic", "boto3",
@@ -113,10 +119,11 @@ source_modules = [
   "app.modules.analysis.application",
   "app.modules.financing.application",
   "app.modules.auth.application",
+  "app.modules.reports.application",
 ]
 forbidden_modules = [
   "fastapi", "starlette", "sqlalchemy", "alembic", "anthropic", "boto3", "pdfplumber", "pypdf",
-  "app.shared.database", "app.shared.http", "app.shared.logging",
+  "reportlab", "app.shared.database", "app.shared.http", "app.shared.logging",
 ]
 allow_indirect_imports = true
 
@@ -128,6 +135,7 @@ modules = [
   "app.modules.analysis",
   "app.modules.financing",
   "app.modules.auth",
+  "app.modules.reports",
 ]
 ignore_imports = [
   "app.modules.analysis.infrastructure.contract_text_reader -> app.modules.contracts.application.dtos",
@@ -135,6 +143,13 @@ ignore_imports = [
   "app.modules.financing.infrastructure.analysis_access -> app.modules.analysis.application.use_cases",
   "app.modules.financing.infrastructure.analysis_access -> app.modules.analysis.domain.contract_types",
   "app.modules.financing.infrastructure.analysis_access -> app.modules.analysis.domain.errors",
+  "app.modules.reports.infrastructure.analysis_source -> app.modules.analysis.application.use_cases",
+  "app.modules.reports.infrastructure.analysis_source -> app.modules.analysis.domain.entities",
+  "app.modules.reports.infrastructure.analysis_source -> app.modules.analysis.domain.errors",
+  "app.modules.reports.infrastructure.analysis_source -> app.modules.contracts.application.use_cases",
+  "app.modules.reports.infrastructure.analysis_source -> app.modules.contracts.domain.errors",
+  "app.modules.reports.infrastructure.financing_source -> app.modules.financing.application.use_cases",
+  "app.modules.reports.infrastructure.financing_source -> app.modules.financing.domain.errors",
 ]
 
 [[tool.importlinter.contracts]]

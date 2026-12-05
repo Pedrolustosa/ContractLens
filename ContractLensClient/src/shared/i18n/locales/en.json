@@ -166,6 +166,10 @@
     "loadingPdf": "Loading PDF…",
     "pdfError": "Could not load the PDF."
   },
+  "reports": {
+    "download": "Baixar relatório (PDF)",
+    "generating": "Gerando relatório…"
+  },
   "financing": {
     "loadError": "Could not load financing",
     "notFinancing": "This analysis is not for a financing contract.",

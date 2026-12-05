@@ -166,6 +166,10 @@
     "loadingPdf": "Carregando PDF…",
     "pdfError": "Não foi possível carregar o PDF."
   },
+  "reports": {
+    "download": "Baixar relatório (PDF)",
+    "generating": "Gerando relatório…"
+  },
   "financing": {
     "loadError": "Não foi possível carregar o financiamento",
     "notFinancing": "Esta análise não é de um contrato de financiamento.",

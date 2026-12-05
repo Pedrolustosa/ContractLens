@@ -96,6 +96,7 @@ Everything runs locally: FastAPI + SQLite on the backend and React + Vite on the
 - Visual evidence highlighting in the PDF viewer
 - Financing recalculation (Price/SAC, CET, extra amortization) with human confirmation
 - Contract management: search, sort, pagination, reanalysis, and cascade delete
+- On-demand analysis PDF report (`reports` module): summary, risk-ordered clauses, optional financing comparison — not stored on disk or in the database
 - Owner-scoped data (`owner_id`); cross-user access returns **404**
 - i18n (pt-BR / en) and light/dark theme
 
@@ -106,9 +107,10 @@ Everything runs locally: FastAPI + SQLite on the backend and React + Vite on the
 | Layer | Technologies |
 | --- | --- |
 | API | FastAPI, Pydantic, JWT |
-| Domain | Modular hexagonal monolith (`auth`, `contracts`, `analysis`, `financing`) |
+| Domain | Modular hexagonal monolith (`auth`, `contracts`, `analysis`, `financing`, `reports`) |
 | Persistence | SQLAlchemy async + SQLite (WAL) + Alembic |
 | Extraction | pdfplumber |
+| Reports | reportlab (Platypus), generated on demand |
 | LLM | `LLMGateway` port (Fake by default, Anthropic or Bedrock) |
 | Quality | Ruff, mypy, import-linter, pytest |
 
@@ -135,6 +137,7 @@ graph TB
   fastapi --> contracts[contracts]
   fastapi --> analysis[analysis]
   fastapi --> financing[financing]
+  fastapi --> reports[reports]
 
   auth --> sqlite[(SQLite + UoW)]
   contracts --> sqlite
@@ -144,6 +147,7 @@ graph TB
   analysis --> llm[LLMGateway]
   analysis --> jobs[BackgroundTasks]
   financing --> sqlite
+  reports --> reportlab[reportlab PDF]
 
   llm --> claude[Claude]
   llm --> bedrock[AWS Bedrock]
@@ -169,13 +173,15 @@ graph LR
   analysis -->|AnalysisDeleted| financing[financing]
   analysis -->|contract_text_reader| contracts
   financing -->|AnalysisAccessPolicy| analysis
+  reports[reports] -->|ACL GetAnalysis GetContract| analysis
+  reports -->|ACL GetFinancing| financing
 ```
 
 | Concern | How it works |
 | --- | --- |
 | **Layer rules** | `api \| infrastructure` → `application` → `domain`. Domain and application never import FastAPI, SQLAlchemy, or SDKs. Enforced by import-linter (`uv run lint-imports`). |
 | **Auth** | `POST /api/v1/auth/register`, `/login`, `/me`. Argon2 passwords + JWT HS256 (`SECRET_KEY`, `ACCESS_TOKEN_EXPIRE_MINUTES`). |
-| **Module isolation** | `analysis` reads text via `contract_text_reader`. `financing` checks ownership via `AnalysisAccessPolicy`. |
+| **Module isolation** | `analysis` reads text via `contract_text_reader`. `financing` checks ownership via `AnalysisAccessPolicy`. `reports` reads analysis/financing/contracts only through anticorruption adapters. |
 | **LLM port** | `LLMGateway` with Fake / Anthropic / Bedrock. Output validated with Pydantic + retries. Final risk = **max**(model, rules). |
 | **Background jobs** | `POST /api/v1/contracts/{id}/analyses` returns `202` and runs after the response. Unfinished jobs become `failed` on restart. |
 | **Reanalysis** | Another `pending`/`running` analysis for the same contract → **409**. |
@@ -293,6 +299,7 @@ If the API is not on `localhost:8000`, set `API_PROXY_TARGET` when running the c
 | `GET /api/v1/contracts` | Search (`search`), sort (`sort`), pagination (`page`, `page_size`). Response: `{ items, total, page, page_size }` |
 | `GET /api/v1/analyses` | Filters `contract_ids`, `status`, `has_high_risk` + pagination with the same envelope. With `contract_ids`, returns only the latest analysis per contract |
 | `POST /api/v1/contracts/{id}/analyses` | Starts analysis (`202`). Conflict with an in-progress analysis → `409` |
+| `GET /api/v1/analyses/{id}/report` | On-demand PDF report (`application/pdf`, `Content-Disposition: attachment`). Incomplete analysis → `409`. Not persisted |
 | `DELETE /api/v1/contracts/{id}` | Removes contract/chunks (`204`) and triggers cascade via events |
 
 Main contract list parameters:
