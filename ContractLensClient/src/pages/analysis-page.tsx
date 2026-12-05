@@ -15,6 +15,7 @@ import {
   type Clause,
 } from '@/features/analysis'
 import { useContract, useContractFile } from '@/features/contracts'
+import { DownloadReportButton } from '@/features/reports'
 import { getErrorMessage } from '@/shared/lib/errors'
 import { Alert } from '@/shared/ui/alert'
 import { linkButtonClassName } from '@/shared/ui/button-styles'
@@ -72,14 +73,17 @@ export function AnalysisPage() {
             </span>
           </p>
         </div>
-        {data.contract_type === 'financing' && (
-          <Link
-            to={`/analyses/${data.id}/financing`}
-            className={linkButtonClassName('primary', 'md')}
-          >
-            <Calculator className="size-4" aria-hidden /> {t('analysis.confirmFigures')}
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <DownloadReportButton analysisId={data.id} />
+          {data.contract_type === 'financing' && (
+            <Link
+              to={`/analyses/${data.id}/financing`}
+              className={linkButtonClassName('primary', 'md')}
+            >
+              <Calculator className="size-4" aria-hidden /> {t('analysis.confirmFigures')}
+            </Link>
+          )}
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
